@@ -133,7 +133,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
                 </Link>
                 <Link
                   to="/review"
-                  className="type-nav-cta inline-flex h-10 items-center justify-center px-2 text-base text-accent underline decoration-pencil decoration-2 underline-offset-4 hover:decoration-ink sm:h-12"
+                  className="type-nav-cta inline-flex h-10 items-center justify-center px-2 text-base text-accent underline decoration-brand-light decoration-2 underline-offset-4 hover:decoration-ink sm:h-12"
                 >
                   Review mistakes
                 </Link>
@@ -171,8 +171,8 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
                 </div>
               </div>
 
-              <div className="rounded-sm bg-jade/[0.06] px-3 py-3 ring-1 ring-jade/[0.12]">
-                <div className="kicker text-jade">Streak</div>
+              <div className="rounded-sm bg-accent/[0.06] px-3 py-3 ring-1 ring-accent/[0.12]">
+                <div className="kicker text-accent-deep">Streak</div>
                 {loading ? (
                   <SkeletonLine className="mt-2 h-9 w-20" />
                 ) : (
@@ -180,7 +180,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
                     <span
                       className={clsx(
                         'stat-num text-2xl font-semibold sm:text-3xl',
-                        data.currentStreak > 0 ? 'text-jade' : 'text-ink'
+                        data.currentStreak > 0 ? 'text-accent' : 'text-ink'
                       )}
                     >
                       {data.currentStreak}

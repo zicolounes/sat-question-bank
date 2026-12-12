@@ -25,7 +25,7 @@ export function MobileBottomNav() {
                 <span
                   className={clsx(
                     'text-[10px] font-semibold ',
-                    isActive ? 'text-white' : accent ? 'text-pencil' : 'text-white/55'
+                    isActive ? 'text-white' : accent ? 'text-brand-light' : 'text-white/55'
                   )}
                 >
                   {label}
@@ -33,7 +33,7 @@ export function MobileBottomNav() {
                 <span
                   className={clsx(
                     'h-0.5 w-5 rounded-full transition-opacity',
-                    isActive ? 'bg-pencil opacity-100' : 'opacity-0'
+                    isActive ? 'bg-brand-light opacity-100' : 'opacity-0'
                   )}
                   aria-hidden
                 />

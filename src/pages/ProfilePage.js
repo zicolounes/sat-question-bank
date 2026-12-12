@@ -105,7 +105,7 @@ export function ProfilePage({ studentId }) {
       const { default: html2canvas } = await import('html2canvas');
       const el = cardRef.current;
       if (!el) return;
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#F7F4EC', logging: false });
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#F5F8FF', logging: false });
       const a = document.createElement('a');
       a.download = `sat-bank-milestone-${milestone}.png`;
       a.href = canvas.toDataURL('image/png');
