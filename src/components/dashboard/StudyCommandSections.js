@@ -78,11 +78,34 @@ export function TodaysPlanBlock({
       })
     : '/practice';
 
+  // New students (no attempts this week): one full-width card instead of two half-empty ones.
+  if (!loading && !merged) {
+    return (
+      <Card className="overflow-hidden border-ink/10">
+        <div className="flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div>
+            <h3 className="font-display text-xl font-bold tracking-tight text-ink">Build your baseline</h3>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-mist">
+              Answer a handful of questions this week. Then you&apos;ll see a recommended skill to sharpen here,
+              with your weakest skills ranked beside it.
+            </p>
+          </div>
+          <Link
+            to="/practice"
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded px-5 text-[15.94px] font-medium tracking-tight bg-accent text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            Start practicing →
+          </Link>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
-      <div className="lg:col-span-7">
+      <div className="flex flex-col lg:col-span-7">
         <div className="on-band-label kicker mb-2">Recommended set</div>
-        <Card className="overflow-hidden border-ink/10">
+        <Card className="flex-1 overflow-hidden border-ink/10">
           {loading ? (
             <div className="flex items-center gap-3 px-6 py-10 text-sm text-mist">
               <Spinner />
@@ -117,38 +140,18 @@ export function TodaysPlanBlock({
                 ) : null}
               </div>
             </div>
-          ) : (
-            <div className="px-6 py-7 sm:px-8">
-              <h3 className="font-display text-xl font-bold tracking-tight text-ink">Build your baseline</h3>
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-mist">
-                After a handful of questions this week, we will recommend a skill to sharpen and rank what needs the
-                most reps.
-              </p>
-              <div className="mt-6">
-                <Link
-                  to="/practice"
-                  className="inline-flex h-11 items-center justify-center rounded px-5 text-[15.94px] font-medium tracking-tight bg-accent text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                >
-                  Start practicing →
-                </Link>
-              </div>
-            </div>
-          )}
+          ) : null}
         </Card>
       </div>
 
-      <div className="lg:col-span-5">
+      <div className="flex flex-col lg:col-span-5">
         <div className="on-band-label kicker mb-2">Weakest skills</div>
-        <Card className="overflow-hidden">
+        <Card className="flex-1 overflow-hidden">
           {loading ? (
             <div className="flex items-center gap-3 px-5 py-8 text-sm text-mist">
               <Spinner />
               <span className="text-[11.69px]">Loading skills</span>
             </div>
-          ) : !weakTopics.length ? (
-            <p className="px-5 py-6 text-sm leading-relaxed text-mist">
-              Ranked skills appear once you have a few attempts on record this week.
-            </p>
           ) : (
             <ul className="divide-y divide-rule">
               {weakTopics.map((t) => (
@@ -172,6 +175,11 @@ export function TodaysPlanBlock({
                   </div>
                 </li>
               ))}
+              {weakTopics.length < 3 ? (
+                <li className="px-5 py-4 text-[12.75px] leading-relaxed text-mist">
+                  More skills show up here as you practice more topics this week.
+                </li>
+              ) : null}
             </ul>
           )}
         </Card>
