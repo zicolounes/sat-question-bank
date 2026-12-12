@@ -3,9 +3,9 @@ export const FONT_LAB_STORAGE_KEY = 'satBank.fontLab.v1';
 
 export function defaultFontStacks() {
   return {
-    sans: "'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif",
-    display: "'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif",
-    mono: "'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif",
+    sans: "'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif",
+    display: "'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif",
+    mono: "'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif",
   };
 }
 

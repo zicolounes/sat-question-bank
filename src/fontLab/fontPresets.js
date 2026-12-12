@@ -11,10 +11,10 @@
 export const FONT_LAB_PRESETS = [
   {
     id: 'lls-default',
-    label: 'Bricolage Grotesque + Atkinson Hyperlegible Next (default)',
+    label: 'Mona Sans (default)',
     googleHref: '',
-    cssFamily: "'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif",
-    displayFamily: "'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif",
+    cssFamily: "'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif",
+    displayFamily: "'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif",
   },
   {
     id: 'system',
