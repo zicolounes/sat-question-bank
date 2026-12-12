@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 /*
- * Type: Bricolage Grotesque for headings (warm, a little quirky) and Atkinson Hyperlegible Next
- * for everything else. Atkinson was designed for legibility, which matters on long reading passages.
+ * Type: Mona Sans (GitHub's typeface) throughout. Headings use its wider cut and heavier weight;
+ * body text stays at normal width for long reading passages.
  * Both are self-hosted from @fontsource (imported in src/index.js).
  *
  * Colour: all blue. Near-white blue pages, blue-black text, the brand blue (#0337E1) for the
@@ -21,8 +21,8 @@
     --brand: #0337e1;
     --navy: #0a1633;
     /** Overridden by Font Lab (localStorage) — see `src/fontLab/fontLabPrefs.js`. */
-    --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-sans);
   }
 
@@ -61,14 +61,14 @@
   h3,
   .font-display {
     font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.02em;
-    font-variation-settings: 'opsz' 32;
+    letter-spacing: -0.015em;
+    font-stretch: 112%;
   }
 
-  /* Keep numbers aligned without switching to a mono font. */
+  /* Mona Sans's tabular figures are drawn in a monospace style, so keep its normal figures. */
   .tabular-nums {
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum';
+    font-variant-numeric: normal;
+    font-feature-settings: normal;
   }
 
   /** Subtle blue caret matches accent. */
@@ -116,8 +116,8 @@
 
   /** Numeric stat — mono + tight tracking. */
   .stat-num {
-    font-feature-settings: 'tnum', 'zero';
-    font-variant-numeric: tabular-nums;
+    font-feature-settings: normal;
+    font-variant-numeric: normal;
     letter-spacing: -0.02em;
   }
 
@@ -165,6 +165,16 @@
  * Brand: the blue LL tile, and the blue Practice button.
  * IDs + !important resist forced-colors and aggressive extension overrides.
  */
+.band-navy .on-band-title {
+  color: #ffffff;
+}
+.band-navy .on-band-muted {
+  color: #b9c8f5;
+}
+.band-navy .on-band-label {
+  color: #9db4fe;
+}
+
 .brand-mark,
 #sat-brand-mark {
   forced-color-adjust: none !important;
@@ -234,4 +244,12 @@
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
+}
+
+/* Mona Sans's tabular figures are drawn in a monospace style (slashed zero), which reads as code.
+   Use its normal figures everywhere, including Tailwind's tabular-nums utility. */
+.tabular-nums,
+.stat-num {
+  font-variant-numeric: normal !important;
+  font-feature-settings: normal !important;
 }

@@ -81,7 +81,7 @@ export function TodaysPlanBlock({
   return (
     <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
       <div className="lg:col-span-7">
-        <div className="kicker mb-2">Recommended set</div>
+        <div className="on-band-label kicker mb-2">Recommended set</div>
         <Card className="overflow-hidden border-ink/10">
           {loading ? (
             <div className="flex items-center gap-3 px-6 py-10 text-sm text-mist">
@@ -90,10 +90,7 @@ export function TodaysPlanBlock({
             </div>
           ) : merged ? (
             <div className="px-6 py-6 sm:px-8 sm:py-8">
-              <div className="text-[11.69px] text-mist">
-                Next best practice
-              </div>
-              <h3 className="font-display mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              <h3 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                 {subjectDisplay(merged.subject)}
                 <span className="text-mist"> · </span>
                 {merged.label}
@@ -141,7 +138,7 @@ export function TodaysPlanBlock({
       </div>
 
       <div className="lg:col-span-5">
-        <div className="kicker mb-2">Weakest skills</div>
+        <div className="on-band-label kicker mb-2">Weakest skills</div>
         <Card className="overflow-hidden">
           {loading ? (
             <div className="flex items-center gap-3 px-5 py-8 text-sm text-mist">

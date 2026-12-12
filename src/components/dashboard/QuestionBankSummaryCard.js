@@ -42,7 +42,6 @@ export function QuestionBankSummaryCard({ questions, isAdmin, className }) {
     <Card className={clsx('overflow-hidden', className)}>
       <div className="flex items-baseline justify-between px-6 py-3">
         <div>
-          <div className="kicker">Bank</div>
           <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink">
             Question library
           </h2>

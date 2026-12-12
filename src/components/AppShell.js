@@ -257,15 +257,15 @@ export function AppShell({
 
       {!testLocked ? <MobileBottomNav /> : null}
 
-      <footer className="band-bleed hidden bg-canvas lg:block">
+      <footer className="band-bleed hidden bg-navy lg:block">
         <div
           className={clsx(
             'mx-auto flex w-full flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6',
             APP_CONTENT_MAX
           )}
         >
-          <div className="kicker">Lounes Learning SAT Prep · {new Date().getFullYear()}</div>
-          <div className="kicker">
+          <div className="kicker !text-[#9DB4FE]">SAT Prep Platform · Lounes Learning · {new Date().getFullYear()}</div>
+          <div className="kicker !text-[#9DB4FE]">
             {isAdmin ? 'Built for focused reps · Firebase' : 'Built for focused SAT practice'}
           </div>
         </div>

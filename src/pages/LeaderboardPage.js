@@ -35,7 +35,7 @@ export function LeaderboardPage({ studentId }) {
 
   return (
     <div className="pb-0">
-      <PageBand tone="light" flushTop>
+      <PageBand tone="navy" flushTop>
         <PageIntro
           kicker="Leaderboard"
           title="Top of the class"

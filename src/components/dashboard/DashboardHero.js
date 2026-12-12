@@ -94,7 +94,6 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
       <div className="grid gap-4 pt-1 sm:gap-5 sm:pt-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,44rem)] lg:items-start lg:gap-8 xl:gap-10">
         <div className="flex flex-col pt-2 sm:pt-4 lg:pt-12">
           <div>
-            <div className="kicker">{loading ? 'Syncing' : 'Today'}</div>
             {loading ? (
             <div className="space-y-3">
               <SkeletonLine className="h-12 w-[88%] max-w-2xl" />

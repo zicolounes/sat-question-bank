@@ -10,16 +10,11 @@ import { PageBand, PageIntro } from '../components/PageBand';
 import { HoverTip } from '../components/ui/HoverTip';
 import { computeCurrentStreak, computeLongestStreak } from '../lib/practiceStreaks';
 
+// eslint-disable-next-line no-unused-vars
 function SectionLabel({ index, title, sub }) {
   return (
     <div className="mb-3">
-      <div className="kicker">
-        <span className="text-accent">{index}</span>
-        <span className="text-mist/90"> / {title}</span>
-      </div>
-      {sub ? (
-        <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink">{sub}</h2>
-      ) : null}
+      <h2 className="font-display text-xl font-bold tracking-tight text-ink">{sub || title}</h2>
     </div>
   );
 }
@@ -180,7 +175,7 @@ export function ProgressPage({ studentId }) {
 
   return (
     <div className="pb-0">
-      <PageBand tone="light" flushTop>
+      <PageBand tone="navy" flushTop>
         <PageIntro
           kicker="Progress"
           title="Where you are"

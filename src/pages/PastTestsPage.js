@@ -102,7 +102,7 @@ function PastTestsIndex({ studentId }) {
 
   return (
     <div className="pb-0">
-      <PageBand tone="light" flushTop>
+      <PageBand tone="navy" flushTop>
         <PageIntro
           kicker="Practice tests"
           title="Past practice tests"
@@ -172,7 +172,7 @@ function PastTestDetail({ studentId }) {
   if (!attempt) {
     return (
       <div className="pb-0">
-        <PageBand tone="light" flushTop>
+        <PageBand tone="navy" flushTop>
           <PageIntro kicker="Practice tests" title="Attempt not found" />
           <Button variant="secondary" onClick={() => navigate('/tests')}>
             Back to history
@@ -188,7 +188,7 @@ function PastTestDetail({ studentId }) {
 
   return (
     <div className="pb-0">
-      <PageBand tone="light" flushTop>
+      <PageBand tone="navy" flushTop>
         <PageIntro
           kicker="Practice test"
           title="Full-length SAT practice"

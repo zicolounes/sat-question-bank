@@ -17,19 +17,19 @@ export function PageContent({ children, className }) {
   );
 }
 
-/** Page masthead — kicker, title, optional subtitle and trailing actions. */
+/** Page masthead — title, optional subtitle and trailing actions. (`kicker` is accepted but no longer shown.) */
+// eslint-disable-next-line no-unused-vars
 export function PageIntro({ kicker, title, sub, actions, children }) {
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          {kicker ? <div className="kicker">{kicker}</div> : null}
           {title ? (
-            <h1 className="font-display mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-4xl">
+            <h1 className="on-band-title font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-4xl">
               {title}
             </h1>
           ) : null}
-          {sub ? <p className="mt-3 max-w-2xl text-sm text-mist">{sub}</p> : null}
+          {sub ? <p className="on-band-muted mt-3 max-w-2xl text-sm text-mist">{sub}</p> : null}
         </div>
         {actions ? <div className="shrink-0">{actions}</div> : null}
       </div>
@@ -44,7 +44,7 @@ export function PageBand({ tone = 'light', children, className, flushTop = false
     <section
       className={clsx(
         'band-bleed',
-        tone === 'light' ? 'bg-canvas' : 'bg-canvas-deep',
+        tone === 'navy' ? 'band-navy bg-navy' : tone === 'light' ? 'bg-canvas' : 'bg-canvas-deep',
         className
       )}
     >

@@ -24,6 +24,8 @@ module.exports = {
         /** Hairlines. */
         rule: '#D3DDF7',
         ruleStrong: '#AFC0EE',
+        /** Dark blues for the header, mastheads, section bands and footer. */
+        navy: { DEFAULT: '#0A1633', mid: '#12285F' },
         /** Brand blue (logo, Practice button) and a light blue for use on the dark header. */
         brand: { DEFAULT: '#0337E1', light: '#8FA9FF', soft: '#DCE5FF' },
 

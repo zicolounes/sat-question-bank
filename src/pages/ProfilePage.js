@@ -25,15 +25,11 @@ import { MilestoneShareCard } from '../components/MilestoneShareCard';
 import { HoverTip } from '../components/ui/HoverTip';
 import { PageBand, PageIntro } from '../components/PageBand';
 
+// eslint-disable-next-line no-unused-vars
 function SectionLabel({ index, title, sub }) {
   return (
     <div className="mb-3">
-      <div className="kicker">
-        {index} / {title}
-      </div>
-      {sub ? (
-        <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink">{sub}</h2>
-      ) : null}
+      <h2 className="font-display text-xl font-bold tracking-tight text-ink">{sub || title}</h2>
     </div>
   );
 }
@@ -165,13 +161,13 @@ export function ProfilePage({ studentId }) {
 
   return (
     <div className="pb-0">
-      <PageBand tone="light" flushTop>
+      <PageBand tone="navy" flushTop>
         <PageIntro kicker="Profile" title="Profile & progression">
           {publicProfile?.displayName ? (
-            <p className="mt-3 text-sm text-mist">
-              <span className="font-semibold text-ink">{publicProfile.displayName}</span>
+            <p className="on-band-muted mt-3 text-sm text-mist">
+              <span className="on-band-title font-semibold text-ink">{publicProfile.displayName}</span>
               {publicProfile?.activeTitle ? (
-                <span className="ml-2 text-[12.75px] text-accent">
+                <span className="on-band-label ml-2 text-[12.75px] text-accent">
                   · {publicProfile.activeTitle}
                 </span>
               ) : null}

@@ -25,13 +25,10 @@ export function ChallengesSection({ challenges, loading, className }) {
   return (
     <section className={clsx('space-y-4', className)}>
       <div className="flex items-baseline justify-between pb-2">
-        <div>
-          <div className="kicker">Challenges</div>
-          <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink">
-            Built from today’s reps
-          </h2>
-        </div>
-        <div className="hidden text-[11.69px] text-mist sm:block">
+        <h2 className="on-band-title font-display text-xl font-bold tracking-tight text-ink">
+          Challenges
+        </h2>
+        <div className="on-band-muted hidden text-[11.69px] text-mist sm:block">
           No filler XP
         </div>
       </div>
@@ -59,7 +56,7 @@ export function ChallengesSection({ challenges, loading, className }) {
                   className={clsx(
                     'group relative flex h-full flex-col transition-colors',
                     'hover:border-ink',
-                    c.status === 'locked' && 'opacity-[0.85]'
+                    c.status === 'locked' && '!bg-canvas-deep'
                   )}
                 >
                   <div className={clsx('h-px w-full', st.rule)} aria-hidden />

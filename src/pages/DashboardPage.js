@@ -18,18 +18,13 @@ import { useStudentDashboardStats } from '../hooks/useStudentDashboardStats';
 import { useUserProfile } from '../context/UserProfileContext';
 import { PageBand, PageContent } from '../components/PageBand';
 
-/** Small editorial heading for in-page sections. */
+/** Heading for in-page sections. */
 function SectionLabel({ title, sub, right }) {
   return (
     <div className="mb-3 flex items-baseline justify-between pb-1">
-      <div>
-        <div className="kicker">{title}</div>
-        {sub ? (
-          <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink">{sub}</h2>
-        ) : null}
-      </div>
+      <h2 className="on-band-title font-display text-xl font-bold tracking-tight text-ink">{sub || title}</h2>
       {right ? (
-        <div className="text-[11.69px] font-semibold text-mist">{right}</div>
+        <div className="on-band-muted text-[11.69px] font-semibold text-mist">{right}</div>
       ) : null}
     </div>
   );
@@ -126,7 +121,7 @@ export function DashboardPage({ studentId }) {
           </PageBand>
 
 
-          <PageBand tone="dark">
+          <PageBand tone="navy">
             <SectionLabel
               title="Today's plan"
               sub="What to work on next"
@@ -153,7 +148,7 @@ export function DashboardPage({ studentId }) {
             />
           </PageBand>
 
-          <PageBand tone="dark">
+          <PageBand tone="navy">
             <ChallengesSection challenges={dashboard.challenges} loading={showStatsLoading} />
           </PageBand>
 
