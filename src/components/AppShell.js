@@ -15,7 +15,8 @@ const CORE_NAV = [
 ];
 
 /** One content band site-wide — wide enough to avoid empty side gutters on desktop. */
-const APP_CONTENT_MAX = 'max-w-[min(94vw,calc(100vw-1rem))]';
+/** Content column: capped and centered so wide screens don't push everything to the left edge. */
+const APP_CONTENT_MAX = 'max-w-[84rem]';
 
 function ChromeSecondaryStrip({ ariaLabel, children, className }) {
   return (

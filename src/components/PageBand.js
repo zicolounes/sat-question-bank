@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 
-export const PAGE_CONTENT_MAX = 'max-w-[min(94vw,calc(100vw-1rem))]';
+/** Content column: capped and centered so wide screens don't push everything to the left edge. */
+export const PAGE_CONTENT_MAX = 'max-w-[84rem]';
 
 /** Centered page column (use on standard pages). */
 export function PageContent({ children, className }) {

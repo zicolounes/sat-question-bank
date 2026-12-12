@@ -53,11 +53,6 @@ export function DashboardPage({ studentId }) {
     setPlanPickIdx(dailyRecommendedWeakIndex >= 0 ? dailyRecommendedWeakIndex : 0);
   }, [weakTopicsKey, commandCenterDayKey, dailyRecommendedWeakIndex]);
 
-  function swapPlanTopic() {
-    const n = dashboard.weakTopics?.length ?? 0;
-    if (n <= 1) return;
-    setPlanPickIdx((i) => (i + 1) % n);
-  }
 
 
   return (
@@ -131,7 +126,6 @@ export function DashboardPage({ studentId }) {
               weakTopics={dashboard.weakTopics}
               recommendedPractice={dashboard.recommendedPractice}
               pickIndex={planPickIdx}
-              onSwapTopic={swapPlanTopic}
             />
           </PageBand>
 

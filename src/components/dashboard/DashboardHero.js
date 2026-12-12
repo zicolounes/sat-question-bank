@@ -85,14 +85,11 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
 
   return (
     <section className={clsx('relative', className)}>
-      <div className="flex items-baseline justify-end pb-0.5">
-        <div className="kicker hidden sm:block">
-          {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
-        </div>
-      </div>
-
-      <div className="grid gap-4 pt-1 sm:gap-5 sm:pt-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,44rem)] lg:items-start lg:gap-8 xl:gap-10">
-        <div className="flex flex-col pt-2 sm:pt-4 lg:pt-12">
+      <div className="grid gap-4 pt-2 sm:gap-5 sm:pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,34rem)] lg:items-center lg:gap-10 xl:gap-14">
+        <div className="flex flex-col">
+          <div className="kicker mb-3 hidden sm:block">
+            {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+          </div>
           <div>
             {loading ? (
             <div className="space-y-3">
@@ -144,7 +141,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
           <ResumeSessionCard session={lastSession} loading={loading} stacked distinct />
         </div>
 
-        <aside className="lg:pt-5 lg:self-stretch">
+        <aside>
           <Card className="flex h-full flex-col border border-rule/80 bg-eased-accent-wash p-4 shadow-soft ring-1 ring-accent/[0.12] sm:p-6 lg:p-7">
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div className="rounded-sm bg-accent/[0.07] px-3 py-3 ring-1 ring-accent/[0.14]">
