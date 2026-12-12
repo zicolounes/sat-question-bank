@@ -71,14 +71,14 @@ export function QuestionBankSummaryCard({ questions, isAdmin, className }) {
           <div className="text-[11.69px]">
             <span className="text-emerald-700">E {easy}</span>
             <span className="text-mist/50"> · </span>
-            <span className="text-accent">M {medium}</span>
+            <span className="text-amber-700">M {medium}</span>
             <span className="text-mist/50"> · </span>
             <span className="text-red-700">H {hard}</span>
           </div>
         </div>
         <div className="mt-3 flex h-1 overflow-hidden bg-ink/[0.07]">
           <div className="bg-emerald-500" style={{ width: `${(easy / diffTotal) * 100}%` }} />
-          <div className="bg-accent" style={{ width: `${(medium / diffTotal) * 100}%` }} />
+          <div className="bg-amber-400" style={{ width: `${(medium / diffTotal) * 100}%` }} />
           <div className="bg-red-500" style={{ width: `${(hard / diffTotal) * 100}%` }} />
         </div>
       </div>

@@ -2,6 +2,7 @@ import React from 'react';
 import clsx from 'clsx';
 import { Card } from '../ui/Card';
 import { filterQuestions } from '../../lib/filtering';
+import { difficultyMultiSelectClasses } from '../ui/Badge';
 
 const SUBJECT_CHOICES = [
   { value: 'Both', label: 'Both sections', sub: 'Math and Reading and Writing' },
@@ -50,8 +51,9 @@ function Step({ n, title, hint, children }) {
   );
 }
 
-/** Toggle chip with an optional match count. */
-function Chip({ active, disabled, count, onClick, children }) {
+/** Toggle chip with an optional match count. `tone` = Easy | Medium | Hard | any for difficulty colors. */
+function Chip({ active, disabled, count, onClick, tone, children }) {
+  const toneClass = tone && !(disabled && !active) ? difficultyMultiSelectClasses(tone, active) : null;
   return (
     <button
       type="button"
@@ -61,7 +63,9 @@ function Chip({ active, disabled, count, onClick, children }) {
       className={clsx(
         'inline-flex min-h-[2.5rem] items-center gap-2 rounded-md border px-3.5 py-2 text-left text-sm font-medium transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-        active
+        toneClass
+          ? toneClass
+          : active
           ? 'border-accent bg-accent text-white'
           : disabled
             ? 'cursor-not-allowed border-rule bg-paper text-mist/70'
@@ -75,7 +79,14 @@ function Chip({ active, disabled, count, onClick, children }) {
       ) : null}
       <span>{children}</span>
       {count != null ? (
-        <span className={clsx('text-xs font-semibold', active ? 'text-white/75' : 'text-mist')}>{count}</span>
+        <span
+          className={clsx(
+            'text-xs font-semibold',
+            !active ? 'opacity-70' : tone === 'Medium' ? 'text-ink/65' : 'text-white/75'
+          )}
+        >
+          {count}
+        </span>
       ) : null}
     </button>
   );
@@ -239,7 +250,12 @@ export function PracticeSetBuilder({
 
           <Step n={3} title="Set the difficulty" hint="Pick one or more. Leave blank for a mix.">
             <div className="flex flex-wrap gap-2">
-              <Chip active={!difficulties.length} count={countFor({ difficulties: [] })} onClick={() => onDifficultiesChange([])}>
+              <Chip
+                tone="any"
+                active={!difficulties.length}
+                count={countFor({ difficulties: [] })}
+                onClick={() => onDifficultiesChange([])}
+              >
                 Any
               </Chip>
               {DIFFICULTY_CHOICES.map((d) => {
@@ -248,6 +264,7 @@ export function PracticeSetBuilder({
                 return (
                   <Chip
                     key={d}
+                    tone={d}
                     active={active}
                     count={n}
                     disabled={!active && n === 0}

@@ -10,21 +10,21 @@ function badgeBase(className) {
 
 const DIFFICULTY_BADGE = {
   Easy: 'border-emerald-300 bg-emerald-50 text-emerald-800',
-  Medium: 'border-ruleStrong bg-canvas-deep text-accent-deep',
+  Medium: 'border-amber-300 bg-amber-50 text-amber-900',
   Hard: 'border-red-300 bg-red-50 text-red-800',
 };
 
-/** Pills for MultiSelect when `variant="difficulty"` — matches badge hues. */
+/** Difficulty colors everywhere: Easy green, Medium yellow, Hard red (always with the word, never color alone). */
 export function difficultyMultiSelectClasses(option, active) {
   const o = String(option ?? '');
   if (active) {
     if (o === 'Easy') return 'border-emerald-700 bg-emerald-700 text-white';
-    if (o === 'Medium') return 'border-accent bg-accent text-white';
+    if (o === 'Medium') return 'border-amber-500 bg-amber-400 text-ink';
     if (o === 'Hard') return 'border-red-700 bg-red-600 text-white';
     return 'border-ink bg-ink text-white';
   }
   if (o === 'Easy') return 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100';
-  if (o === 'Medium') return 'border-ruleStrong bg-canvas-deep text-accent-deep hover:bg-accent-soft';
+  if (o === 'Medium') return 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100';
   if (o === 'Hard') return 'border-red-300 bg-red-50 text-red-800 hover:bg-red-100';
   return 'border-rule bg-paper text-ink hover:bg-canvas/60';
 }

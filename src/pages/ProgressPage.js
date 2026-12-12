@@ -27,19 +27,19 @@ const PACE_MINI_CARD =
 
 const DIFF_BAR = {
   Easy: 'bg-emerald-600',
-  Medium: 'bg-accent',
+  Medium: 'bg-amber-400',
   Hard: 'bg-red-600',
 };
 
 const DIFF_ROW_BG = {
   Easy: 'bg-emerald-50/80',
-  Medium: 'bg-canvas-deep',
+  Medium: 'bg-amber-50/70',
   Hard: 'bg-red-50/60',
 };
 
 const DIFF_KICKER = {
   Easy: 'text-emerald-800',
-  Medium: 'text-accent-deep',
+  Medium: 'text-amber-800',
   Hard: 'text-red-800',
 };
 

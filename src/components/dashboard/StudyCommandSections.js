@@ -5,6 +5,13 @@ import { Card } from '../ui/Card';
 import { Spinner } from '../ui/Spinner';
 import { DashProgressBar } from './DashProgressBar';
 
+/** Easy green, Medium yellow, Hard red — same as the difficulty badges. */
+const DIFFICULTY_TAG = {
+  Easy: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+  Medium: 'border-amber-300 bg-amber-50 text-amber-900',
+  Hard: 'border-red-300 bg-red-50 text-red-800',
+};
+
 function subjectDisplay(subject) {
   if (subject === 'English') return 'Reading and Writing';
   if (subject === 'Math') return 'Math';
@@ -153,7 +160,14 @@ export function TodaysPlanBlock({
 
             <ul className="mt-6 flex flex-wrap gap-2 text-sm font-medium text-ink">
               <li className="rounded-sm bg-canvas-deep px-3 py-1.5">{merged.suggestedCount ?? 8} questions</li>
-              <li className="rounded-sm bg-canvas-deep px-3 py-1.5">{merged.suggestedDifficulty || 'Medium'}</li>
+              <li
+                className={clsx(
+                  'rounded-sm border px-3 py-1.5',
+                  DIFFICULTY_TAG[merged.suggestedDifficulty || 'Medium'] ?? 'border-transparent bg-canvas-deep'
+                )}
+              >
+                {merged.suggestedDifficulty || 'Medium'}
+              </li>
               <li className="rounded-sm bg-canvas-deep px-3 py-1.5">About {minutes} minutes</li>
             </ul>
 
