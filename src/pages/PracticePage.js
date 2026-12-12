@@ -5,12 +5,9 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 import { Input } from '../components/ui/Input';
-import { MultiSelectPills } from '../components/ui/MultiSelectPills';
-import { Select } from '../components/ui/Select';
 import { Spinner } from '../components/ui/Spinner';
 import {
   ANSWER_CHOICES,
-  DIFFICULTIES,
   SAT_TAXONOMY,
   findDomainForSkill,
   findSubjectAndDomainForSkill,
@@ -36,6 +33,7 @@ import { FormattedText } from '../components/FormattedText';
 import { ChoiceOptionImage } from '../components/ChoiceOptionImage';
 import { QuestionReportModal } from '../components/QuestionReportModal';
 import { DifficultyBadge } from '../components/ui/Badge';
+import { PracticeSetBuilder } from '../components/practice/PracticeSetBuilder';
 import { loadLastSession, saveInProgressPractice, saveLastPracticeRound } from '../lib/lastSession';
 
 function shuffle(arr) {
@@ -740,173 +738,38 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
   }
 
   if (mode === 'config') {
-    const sessionSize = Math.max(1, Math.min(Number(count) || 1, pool.length || 1));
-    const activeParts = [
-      subject !== 'Both' ? subject : null,
-      domains?.length ? `${domains.length} domain${domains.length === 1 ? '' : 's'}` : null,
-      skills?.length ? `${skills.length} skill${skills.length === 1 ? '' : 's'}` : null,
-      difficulties?.length
-        ? difficulties.length === 1
-          ? difficulties[0]
-          : `${difficulties.length} difficulties`
-        : null,
-    ].filter(Boolean);
+    // Any change to the set clears a pre-picked list (e.g. "retry misses") so the filters take over.
+    const edit = (setter) => (value) => {
+      setFixedIdsPool(null);
+      setter(value);
+    };
     return (
       <div className="space-y-5 pb-4 sm:space-y-8 sm:pb-6">
         <SectionHeader
           kicker="Practice"
-          title="Practice"
-          sub="Choose questions by subject, skill and difficulty. You see the answer after each question."
-          right={`${pool.length} in pool`}
+          title="Build your set"
+          sub="Pick what to practice in four quick steps. Every choice is optional except the section."
         />
-
-        <Card className="overflow-hidden">
-          {/* Summary strip — same flat language as results / dashboard */}
-          <div className="grid grid-cols-1 divide-y divide-rule border-b border-rule bg-canvas sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="relative px-5 py-4 sm:px-6 sm:py-5">
-              <div className="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden />
-              <div className="pl-3">
-                <div className="kicker">Pool</div>
-                <div className="mt-1.5 stat-num text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
-                  {pool.length}
-                </div>
-                <div className="mt-1 text-[11.69px] text-mist">
-                  Match filters
-                </div>
-              </div>
-            </div>
-            <div className="relative px-5 py-4 sm:px-6 sm:py-5">
-              <div className="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden />
-              <div className="pl-3">
-                <div className="kicker">Length</div>
-                <div className="mt-1.5 stat-num text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
-                  {sessionSize}
-                </div>
-                <div className="mt-1 text-[11.69px] text-mist">
-                  Cap {Math.max(1, pool.length)}
-                </div>
-              </div>
-            </div>
-            <div className="relative px-5 py-4 sm:px-6 sm:py-5">
-              <div className="absolute inset-y-0 left-0 w-1 bg-jade" aria-hidden />
-              <div className="min-w-0 pl-3">
-                <div className="kicker">Focus</div>
-                <div className="mt-1.5 truncate font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
-                  {subject === 'Both' ? 'Math + English' : subject}
-                </div>
-                <div className="mt-1 text-[11.69px] text-mist">Subject</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-b border-rule bg-paper px-6 py-5 sm:px-8 sm:py-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="min-w-0">
-                <div className="kicker">Filters</div>
-                <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                  Build your set
-                </h2>
-                {!activeParts.length ? (
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mist">
-                    No filters applied — the full pool is eligible. Narrow by subject, difficulty,
-                    domain, or skill.
-                  </p>
-                ) : null}
-                {activeParts.length ? (
-                  <ul className="mt-4 flex flex-wrap gap-2 sm:gap-2.5">
-                    {activeParts.map((part) => (
-                      <li key={part}>
-                        <span className="inline-flex items-center rounded-full border border-rule bg-canvas px-3 py-1.5 text-xs font-medium text-ink">
-                          {part}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-              <Button variant="secondary" className="shrink-0 self-start sm:self-auto" onClick={clearAllFilters}>
-                Clear all
-              </Button>
-            </div>
-          </div>
-
-          <div className="space-y-8 bg-paper px-5 py-7 sm:px-8 sm:py-8 lg:space-y-9">
-            <div className="rounded-md border border-rule bg-canvas p-5 sm:p-6">
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-end lg:grid-cols-12 lg:gap-x-6 xl:gap-x-8">
-                <div className="md:col-span-1 lg:col-span-3">
-                  <Field label="Subject">
-                    <Select value={subject} onChange={(e) => setSubject(e.target.value)}>
-                      <option value="Both">Both</option>
-                      <option value="Math">Math only</option>
-                      <option value="English">English only</option>
-                    </Select>
-                  </Field>
-                </div>
-                <div className="md:col-span-1 lg:col-span-3">
-                  <Field label="Questions" hint={`Up to ${Math.max(1, pool.length)}`}>
-                    <Input
-                      type="number"
-                      min={1}
-                      max={Math.max(1, pool.length)}
-                      value={count}
-                      onChange={(e) => setCount(e.target.value)}
-                      className="min-h-[2.75rem] text-base tabular-nums"
-                    />
-                  </Field>
-                </div>
-                <div className="md:col-span-2 lg:col-span-6">
-                  <Field label="Difficulty">
-                    <MultiSelectPills
-                      options={DIFFICULTIES}
-                      selected={difficulties}
-                      onChange={setDifficulties}
-                      variant="difficulty"
-                    />
-                  </Field>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
-              <section className="flex min-h-[12rem] flex-col rounded-md border border-rule bg-canvas p-5 sm:min-h-[13rem] sm:p-6">
-                <div className="kicker mb-3">Domain</div>
-                <div className="min-h-0 flex-1">
-                  <MultiSelectPills
-                    options={domainOptions}
-                    selected={domains}
-                    onChange={setDomains}
-                    emptyLabel="Pick a subject to see domains."
-                  />
-                </div>
-              </section>
-              <section
-                className={clsx(
-                  'flex min-h-[12rem] flex-col rounded-md border border-rule p-5 sm:min-h-[13rem] sm:p-6',
-                  !domains.length ? 'bg-paper opacity-70' : 'bg-canvas'
-                )}
-              >
-                <div className="kicker mb-3">Skill</div>
-                <div className="min-h-0 flex-1">
-                  <MultiSelectPills
-                    options={skillOptions}
-                    selected={skills}
-                    onChange={setSkills}
-                    disabled={!domains.length}
-                    emptyLabel="Select one or more domains first."
-                  />
-                </div>
-              </section>
-            </div>
-
-            <div className="border-t border-rule bg-canvas px-2 py-6 sm:px-4 sm:py-7">
-              <div className="mx-auto w-full max-w-lg">
-                <Button className="w-full" disabled={!pool.length} onClick={start} size="lg">
-                  Start session →
-                </Button>
-              </div>
-            </div>
-          </div>
-        </Card>
+        <PracticeSetBuilder
+          questions={questions}
+          visualOnly={visualOnly}
+          fixedCount={Array.isArray(fixedIdsPool) ? fixedIdsPool.length : null}
+          subject={subject}
+          onSubjectChange={edit(setSubject)}
+          domains={domains}
+          onDomainsChange={edit(setDomains)}
+          domainOptions={domainOptions}
+          skills={skills}
+          onSkillsChange={edit(setSkills)}
+          skillOptions={skillOptions}
+          difficulties={difficulties}
+          onDifficultiesChange={edit(setDifficulties)}
+          count={count}
+          onCountChange={setCount}
+          poolSize={pool.length}
+          onStart={start}
+          onClear={clearAllFilters}
+        />
       </div>
     );
   }
