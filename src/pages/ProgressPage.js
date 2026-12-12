@@ -7,40 +7,12 @@ import { useUserProfile } from '../context/UserProfileContext';
 import { useStudentProgressStats } from '../hooks/useStudentProgressStats';
 import { DashProgressBar } from '../components/dashboard/DashProgressBar';
 import { PageBand, PageIntro } from '../components/PageBand';
-import { HoverTip } from '../components/ui/HoverTip';
 import { computeCurrentStreak, computeLongestStreak } from '../lib/practiceStreaks';
-
-// eslint-disable-next-line no-unused-vars
-function SectionLabel({ index, title, sub }) {
-  return (
-    <div className="mb-3">
-      <h2 className="font-display text-xl font-bold tracking-tight text-ink">{sub || title}</h2>
-    </div>
-  );
-}
-
-const STAT_COLUMN_PANEL =
-  'overflow-hidden rounded-md border border-rule bg-eased-to-deep shadow-soft ring-1 ring-accent/[0.14]';
-
-const PACE_MINI_CARD =
-  'rounded-md border border-rule bg-paper/95 p-5 shadow-soft ring-1 ring-accent/[0.1]';
 
 const DIFF_BAR = {
   Easy: 'bg-emerald-600',
   Medium: 'bg-amber-400',
   Hard: 'bg-red-600',
-};
-
-const DIFF_ROW_BG = {
-  Easy: 'bg-emerald-50/80',
-  Medium: 'bg-amber-50/70',
-  Hard: 'bg-red-50/60',
-};
-
-const DIFF_KICKER = {
-  Easy: 'text-emerald-800',
-  Medium: 'text-amber-800',
-  Hard: 'text-red-800',
 };
 
 /** `YYYY-MM-DD` → short label for heatmap cells */
@@ -83,6 +55,40 @@ export function ProgressPage({ studentId }) {
   const { publicProfile } = useUserProfile();
   const { loading, error, stats } = useStudentProgressStats({ studentId, questions });
 
+  if (qLoading || loading) {
+    return (
+      <div className="pb-0">
+        <PageBand tone="light" flushTop>
+          <Card className="p-6">
+            <div className="flex items-center gap-3 text-sm text-mist">
+              <Spinner />
+              <span className="text-[11.69px]">Loading progress</span>
+            </div>
+          </Card>
+        </PageBand>
+      </div>
+    );
+  }
+
+  if (qError || error || !stats) {
+    const msg = String((qError || error)?.message ?? (qError || error) ?? 'Missing stats');
+    return (
+      <div className="pb-0">
+        <PageBand tone="light" flushTop>
+          <Card className="p-6">
+            <div className="kicker text-accent">Error</div>
+            <div className="mt-2 text-sm text-ink">{msg}</div>
+          </Card>
+        </PageBand>
+      </div>
+    );
+  }
+
+  return <ProgressView stats={stats} publicProfile={publicProfile} />;
+}
+
+/** Progress page body; takes loaded stats so it can render without Firestore. */
+export function ProgressView({ stats, publicProfile }) {
   const [skillSort, setSkillSort] = React.useState({
     key: 'attempts',
     dir: 'desc',
@@ -125,35 +131,6 @@ export function ProgressPage({ studentId }) {
     };
   }, [stats?.dailyVolume, publicProfile?.streakGraceDayKey]);
 
-  if (qLoading || loading) {
-    return (
-      <div className="pb-0">
-        <PageBand tone="light" flushTop>
-          <Card className="p-6">
-            <div className="flex items-center gap-3 text-sm text-mist">
-              <Spinner />
-              <span className="text-[11.69px]">Loading progress</span>
-            </div>
-          </Card>
-        </PageBand>
-      </div>
-    );
-  }
-
-  if (qError || error || !stats) {
-    const msg = String((qError || error)?.message ?? (qError || error) ?? 'Missing stats');
-    return (
-      <div className="pb-0">
-        <PageBand tone="light" flushTop>
-          <Card className="p-6">
-            <div className="kicker text-accent">Error</div>
-            <div className="mt-2 text-sm text-ink">{msg}</div>
-          </Card>
-        </PageBand>
-      </div>
-    );
-  }
-
   const vol = stats.dailyVolume ?? [];
   const maxVol = Math.max(1, ...vol.map((d) => d.count));
   const lifeQ = Number(publicProfile?.questionsAnswered) || 0;
@@ -161,10 +138,13 @@ export function ProgressPage({ studentId }) {
   const lifePct = lifeQ ? Math.round((lifeCorrect / lifeQ) * 100) : 0;
   const paceSub = stats.pace?.bySubject ?? {};
   const paceDiff = stats.pace?.byDifficulty ?? {};
+  const last30 = stats.totalsLast30 ?? { attempts: 0, pct: 0 };
+  const activeDays = vol.filter((d) => d.count > 0).length;
 
   function fmtPace(avg) {
-    if (avg == null || !Number.isFinite(avg)) return '—';
-    return `${avg}s`;
+    if (avg == null || !Number.isFinite(avg)) return null;
+    const s = Math.round(avg);
+    return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min` : `${s} sec`;
   }
 
   function accuracyTone(pct) {
@@ -173,335 +153,230 @@ export function ProgressPage({ studentId }) {
     return 'text-mist';
   }
 
+  const kpis = [
+    { label: 'Questions answered', value: lifeQ.toLocaleString(), sub: 'All time' },
+    { label: 'Accuracy', value: `${lifePct}%`, sub: `${lifeCorrect.toLocaleString()} correct, all time` },
+    { label: 'Last 30 days', value: (last30.attempts ?? 0).toLocaleString(), sub: `questions · ${last30.pct ?? 0}% correct` },
+    {
+      label: 'Current streak',
+      value: `${streakMeta.current} ${streakMeta.current === 1 ? 'day' : 'days'}`,
+      sub: `Longest this month: ${streakMeta.longest}`,
+    },
+    {
+      label: 'Best day',
+      value: `${stats.bestDay?.count ?? 0}`,
+      sub: stats.bestDay?.dayKey ? `questions on ${heatmapDayTooltip(stats.bestDay.dayKey, 0).split(' · ')[0]}` : 'questions',
+    },
+  ];
+
+  const sectionRows = [
+    { key: 'Math', label: 'Math', dot: 'bg-accent' },
+    { key: 'English', label: 'Reading and Writing', dot: 'bg-iris' },
+  ].map((r) => ({ ...r, s: stats.subject?.[r.key] ?? { attempts: 0, correct: 0, pct: 0 }, pace: fmtPace(paceSub[r.key]?.avgSeconds) }));
+  {
+    // Third row so both breakdown cards have three rows that line up.
+    const attempts = sectionRows.reduce((n, r) => n + (r.s.attempts || 0), 0);
+    const correct = sectionRows.reduce((n, r) => n + (r.s.correct || 0), 0);
+    const timed = ['Math', 'English'].filter((k) => Number.isFinite(paceSub[k]?.avgSeconds));
+    const w = timed.reduce((n, k) => n + (stats.subject?.[k]?.attempts || 0), 0);
+    const avg = w ? timed.reduce((n, k) => n + paceSub[k].avgSeconds * (stats.subject?.[k]?.attempts || 0), 0) / w : null;
+    sectionRows.push({
+      key: 'all',
+      label: 'All sections',
+      dot: 'bg-ink',
+      s: { attempts, correct, pct: attempts ? Math.round((correct / attempts) * 100) : 0 },
+      pace: fmtPace(avg),
+    });
+  }
+  const difficultyRows = ['Easy', 'Medium', 'Hard'].map((d) => ({
+    key: d,
+    label: d,
+    dot: DIFF_BAR[d],
+    s: stats.difficulty?.[d] ?? { attempts: 0, correct: 0, pct: 0 },
+    pace: fmtPace(paceDiff[d]?.avgSeconds),
+  }));
+
+  function BreakdownCard({ title, rows }) {
+    return (
+      <Card className="flex flex-col p-6 sm:p-7">
+        <h2 className="font-display text-xl font-bold tracking-tight text-ink">{title}</h2>
+        <p className="mt-1 text-sm text-mist">Last 30 days</p>
+        <ul className="mt-6 flex flex-1 flex-col gap-6">
+          {rows.map((r) => (
+            <li key={r.key}>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="flex items-center gap-2 font-semibold text-ink">
+                  <span aria-hidden className={clsx('h-2.5 w-2.5 rounded-full', r.dot)} />
+                  {r.label}
+                </span>
+                <span className={clsx('text-2xl font-semibold', accuracyTone(r.s.pct))}>{r.s.pct}%</span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-sm bg-canvas-deep">
+                <div
+                  className={clsx('h-1.5 rounded-sm', r.dot)}
+                  style={{ width: `${r.s.attempts ? Math.min(100, (r.s.correct / r.s.attempts) * 100) : 0}%` }}
+                />
+              </div>
+              <div className="mt-1.5 flex justify-between gap-3 text-[13px] text-mist">
+                <span>
+                  {r.s.correct} of {r.s.attempts} correct
+                </span>
+                <span>{r.pace ? `${r.pace} per question` : 'No timing yet'}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    );
+  }
+
+  const SORT_COLS = [
+    { key: 'skill', label: 'Skill', className: 'w-full' },
+    { key: 'attempts', label: 'Questions', className: 'text-right' },
+    { key: 'pct', label: 'Accuracy', className: 'sm:min-w-[12rem]' },
+  ];
+
   return (
     <div className="pb-0">
       <PageBand tone="navy" flushTop>
-        <PageIntro
-          kicker="Progress"
-          title="Progress"
-          sub="Your lifetime totals and the last 30 days of practice."
-        />
-      </PageBand>
-
-      <PageBand tone="dark">
-        {/* 01 Lifetime */}
-        <section>
-        <SectionLabel index="01" title="Lifetime" sub="Lifetime totals" />
-        <div className="grid grid-cols-2 divide-x divide-rule border border-rule bg-paper">
-          {[
-            {
-              k: 'Total Q',
-              v: <span className="stat-num">{lifeQ}</span>,
-              accent: true,
-            },
-            {
-              k: 'Lifetime accuracy',
-              v: (
-                <span className="stat-num">
-                  {lifeCorrect}/{lifeQ}
-                  <span className="text-[12.75px] text-mist"> · {lifePct}%</span>
-                </span>
-              ),
-            },
-          ].map((cell) => (
-            <div key={cell.k} className="relative px-4 py-5 sm:px-5">
-              {cell.accent ? (
-                <div className="absolute left-0 top-0 h-full w-px bg-accent" aria-hidden />
-              ) : null}
-              <div className="kicker">{cell.k}</div>
-              <div className="mt-2 text-lg font-semibold text-ink">{cell.v}</div>
+        <PageIntro title="Progress" sub="Your lifetime totals and the last 30 days of practice." />
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md bg-white/10 md:grid-cols-5">
+          {kpis.map((k, i) => (
+            <div
+              key={k.label}
+              className={clsx('bg-navy-mid/60 px-5 py-4', i === kpis.length - 1 && 'col-span-2 md:col-span-1')}
+            >
+              <dt className="text-sm font-medium text-white/75">{k.label}</dt>
+              <dd className="mt-1 font-display text-3xl font-bold tracking-tight text-white">{k.value}</dd>
+              <dd className="mt-0.5 text-[13px] text-white/75">{k.sub}</dd>
             </div>
           ))}
-        </div>
-      </section>
+        </dl>
       </PageBand>
 
       <PageBand tone="light">
-      {/* 02 Activity */}
-      <section>
-        <SectionLabel index="02" title="Activity" sub="Daily activity, last 30 days" />
-        <div className={clsx(STAT_COLUMN_PANEL, 'border-l-[3px] border-l-accent p-6')}>
-          <div className="mb-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-sm bg-accent/[0.06] px-4 py-3 ring-1 ring-accent/[0.12]">
-              <div className="kicker text-accent">Current streak</div>
-              <div className="stat-num mt-1 text-2xl font-semibold text-ink">
-                {streakMeta.current}
-                <span className="text-[12.75px] font-normal text-mist"> days</span>
-              </div>
-            </div>
-            <div className="rounded-sm bg-canvas-deep/80 px-4 py-3 ring-1 ring-rule/60">
-              <div className="kicker text-sky">Longest (window)</div>
-              <div className="stat-num mt-1 text-2xl font-semibold text-ink">
-                {streakMeta.longest}
-                <span className="text-[12.75px] font-normal text-mist"> days</span>
-              </div>
-            </div>
-            <div className="rounded-sm bg-canvas-deep/80 px-4 py-3 ring-1 ring-rule/60">
-              <div className="kicker">Best day</div>
-              <div className="mt-1 text-sm text-ink">
-                <span className="stat-num font-semibold text-accent">{stats.bestDay?.count ?? 0}</span>
-                <span className="text-mist"> · {stats.bestDay?.dayKey || '—'}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-sm bg-canvas-deep/50 px-4 py-5 ring-1 ring-rule/50">
-            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-              <div className="kicker text-accent">Daily volume</div>
-              <div className="text-[10.63px] text-mist">
-                Oldest → newest · hover a square for that day
-              </div>
-            </div>
-            <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-x-2 gap-y-3">
-              {vol.map((d) => {
-                const intensity = d.count / maxVol;
-                return (
-                  <div key={d.dayKey} className="flex min-w-0 flex-col items-center gap-1">
-                    <HoverTip
-                      content={heatmapDayTooltip(d.dayKey, d.count)}
-                      className="w-full"
-                      fullWidth
-                      highlight={false}
-                      placement="top"
-                    >
-                      <div
-                        className={clsx(
-                          'aspect-square w-full cursor-default rounded-sm border border-rule/80 transition-shadow',
-                          'group-hover:ring-2 group-hover:ring-accent/45 group-hover:ring-offset-1 group-hover:ring-offset-canvas-deep/50',
-                          d.count > 0 ? 'border-accent/30 bg-accent' : 'bg-canvas-deep'
-                        )}
-                        style={{ opacity: d.count > 0 ? 0.22 + intensity * 0.78 : 1 }}
-                      />
-                    </HoverTip>
-                    <span className="pointer-events-none w-full truncate text-center text-[9.56px] leading-none text-mist sm:text-[10.63px]">
-                      {heatmapDayLabel(d.dayKey)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="mt-4 text-xs text-mist">
-              Grid reads left to right, top to bottom ({vol.length} days). Darker blue means more questions that day.
+        <Card className="p-6 sm:p-7">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h2 className="font-display text-xl font-bold tracking-tight text-ink">Questions per day</h2>
+            <p className="text-sm text-mist">
+              Practiced on <span className="font-semibold text-ink">{activeDays}</span> of the last {vol.length} days
             </p>
           </div>
-
-          <div className="mt-6 border-t border-rule/80 pt-6">
-            <div className="kicker text-accent">Last 30 days (totals)</div>
-            <div className="stat-num mt-1 text-lg text-ink">
-              <span className="text-accent">{stats.totalsLast30?.attempts ?? 0}</span>
-              <span className="text-[12.75px] font-normal text-mist"> attempts · </span>
-              <span className={clsx('font-semibold', accuracyTone(stats.totalsLast30?.pct ?? 0))}>
-                {stats.totalsLast30?.pct ?? 0}
-              </span>
-              <span className="text-[12.75px] font-normal text-mist">% accuracy</span>
+          <div className="mt-6 flex gap-3">
+            <div className="flex h-48 flex-col justify-between pb-6 text-right text-xs text-mist" aria-hidden>
+              <span>{maxVol}</span>
+              <span>{Math.round(maxVol / 2)}</span>
+              <span>0</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="relative flex items-end gap-[3px] border-b border-rule sm:gap-1" style={{ height: '10.5rem' }}>
+                <div className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-rule" aria-hidden />
+                <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-rule" aria-hidden />
+                {vol.map((d, i) => (
+                  <div key={d.dayKey} className="group relative flex h-full min-w-0 flex-1 items-end">
+                    <div
+                      role="img"
+                      aria-label={heatmapDayTooltip(d.dayKey, d.count)}
+                      className={clsx(
+                        'w-full rounded-t-sm transition-colors',
+                        d.count > 0 ? 'bg-accent group-hover:bg-accent-hover' : 'bg-rule'
+                      )}
+                      style={{ height: d.count > 0 ? `${Math.max(3, (d.count / maxVol) * 100)}%` : '2px' }}
+                    />
+                    <span
+                      aria-hidden
+                      className={clsx(
+                        'pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap',
+                        // Keep the tooltip on screen: anchor it inward near either edge of the chart.
+                        i < vol.length / 3 ? 'left-0' : i > (vol.length * 2) / 3 ? 'right-0' : 'left-1/2 -translate-x-1/2',
+                        ' rounded-md border border-ruleStrong bg-paper px-3 py-1.5 text-[13px] text-ink opacity-0 shadow-soft transition-opacity group-hover:opacity-100'
+                      )}
+                    >
+                      {heatmapDayTooltip(d.dayKey, d.count)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 flex gap-[3px] text-xs text-mist sm:gap-1" aria-hidden>
+                {vol.map((d, i) => (
+                  <span key={d.dayKey} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center">
+                    {i % 7 === 0 || (i === vol.length - 1 && i % 7 >= 4) ? heatmapDayLabel(d.dayKey) : ''}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </Card>
       </PageBand>
 
       <PageBand tone="dark">
-        <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
-      {/* 03 Subjects */}
-      <section className="min-w-0">
-        <SectionLabel index="03" title="Subjects" sub="By subject, last 30 days" />
-        <div className={clsx(STAT_COLUMN_PANEL, 'border-l-[3px] border-l-accent')}>
-          {[
-            { label: 'Math', key: 'Math' },
-            { label: 'Reading & Writing', key: 'English' },
-          ].map((row) => {
-            const s = stats.subject?.[row.key] ?? { attempts: 0, correct: 0, pct: 0 };
-            const isMath = row.key === 'Math';
-            return (
-              <div
-                key={row.key}
-                className={clsx(
-                  'grid gap-4 border-t border-rule/80 px-5 py-4 first:border-t-0 sm:grid-cols-[1fr_auto] sm:items-center',
-                  isMath ? 'bg-accent/[0.05]' : 'bg-iris/[0.04]'
-                )}
-              >
-                <div>
-                  <div className={clsx('kicker', isMath ? 'text-accent' : 'text-iris')}>{row.label}</div>
-                  <div className="mt-1 text-[11.69px] text-mist">
-                    <span className="stat-num text-ink">{s.attempts}</span> attempts ·{' '}
-                    <span className={clsx('stat-num font-semibold', isMath ? 'text-accent' : 'text-iris')}>
-                      {s.pct}%
-                    </span>{' '}
-                    accuracy
-                  </div>
-                </div>
-                <div className="min-w-[120px]">
-                  <DashProgressBar
-                    value={s.correct}
-                    max={Math.max(1, s.attempts)}
-                    height="h-1"
-                    palette="accent"
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 04 Difficulty */}
-      <section className="min-w-0">
-        <SectionLabel index="04" title="Difficulty" sub="By difficulty" />
-        <div className={clsx(STAT_COLUMN_PANEL, 'border-l-[3px] border-l-sky')}>
-          {['Easy', 'Medium', 'Hard'].map((d) => {
-            const s = stats.difficulty?.[d] ?? { attempts: 0, correct: 0, pct: 0 };
-            return (
-              <div
-                key={d}
-                className={clsx(
-                  'grid gap-4 border-t border-rule/80 px-5 py-4 first:border-t-0 sm:grid-cols-[1fr_auto] sm:items-center',
-                  DIFF_ROW_BG[d]
-                )}
-              >
-                <div>
-                  <div className={clsx('kicker', DIFF_KICKER[d])}>{d}</div>
-                  <div className="mt-1 text-[11.69px] text-mist">
-                    <span className="stat-num text-ink">{s.attempts}</span> attempts ·{' '}
-                    <span className="stat-num font-semibold text-accent">{s.pct}%</span>
-                  </div>
-                </div>
-                <div className="min-w-[120px]">
-                  <div className="h-1 w-full overflow-hidden rounded-sm bg-accent/[0.12]">
-                    <div
-                      className={clsx('h-1 rounded-sm', DIFF_BAR[d])}
-                      style={{
-                        width: `${s.attempts ? Math.min(100, (s.correct / s.attempts) * 100) : 0}%`,
-                        minWidth: s.correct > 0 ? 2 : 0,
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 05 Pace */}
-      <section className="min-w-0">
-        <SectionLabel index="05" title="Pace" sub="Average time per question" />
-        <div className={PACE_MINI_CARD}>
-          <div className="grid gap-6 sm:grid-cols-2 sm:gap-0">
-            <div className="sm:border-r sm:border-rule/80 sm:pr-6">
-              <div className="kicker text-accent">By subject</div>
-              <div className="mt-4 space-y-2">
-              {['Math', 'English'].map((k) => {
-                const isMath = k === 'Math';
-                return (
-                  <div
-                    key={k}
-                    className={clsx(
-                      'flex items-baseline justify-between gap-3 rounded-sm px-2 py-2.5',
-                      isMath ? 'bg-accent/[0.05]' : 'bg-iris/[0.04]'
-                    )}
-                  >
-                    <span className={clsx('text-sm font-medium', isMath ? 'text-accent' : 'text-iris')}>
-                      {k === 'English' ? 'R&W' : k}
-                    </span>
-                    <span className="stat-num shrink-0 text-lg text-ink">{fmtPace(paceSub[k]?.avgSeconds)}</span>
-                  </div>
-                );
-              })}
-              </div>
-            </div>
-            <div className="sm:pl-6">
-              <div className="kicker text-accent">By difficulty</div>
-              <div className="mt-4 space-y-2">
-              {['Easy', 'Medium', 'Hard'].map((k) => (
-                <div
-                  key={k}
-                  className={clsx(
-                    'flex items-baseline justify-between gap-3 rounded-sm px-2 py-2.5',
-                    DIFF_ROW_BG[k]
-                  )}
-                >
-                  <span className={clsx('text-sm font-medium', DIFF_KICKER[k])}>{k}</span>
-                  <span className="stat-num shrink-0 text-lg text-ink">{fmtPace(paceDiff[k]?.avgSeconds)}</span>
-                </div>
-              ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <BreakdownCard title="By section" rows={sectionRows} />
+          <BreakdownCard title="By difficulty" rows={difficultyRows} />
         </div>
       </PageBand>
 
       <PageBand tone="light">
-      {/* 06 Skills */}
-      <section>
-        <SectionLabel index="06" title="Skills" sub="By skill, last 30 days" />
-        <div className={clsx(STAT_COLUMN_PANEL, 'overflow-x-auto border-l-[3px] border-l-accent')}>
-          {sortedSkills.length === 0 ? (
-            <div className="p-6 text-sm text-mist">No skills with attempts in this window yet.</div>
-          ) : (
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-rule/80 bg-accent/[0.08] text-[10.63px]">
-                  {[
-                    { key: 'subject', label: 'Subject' },
-                    { key: 'domain', label: 'Domain' },
-                    { key: 'skill', label: 'Skill' },
-                    { key: 'attempts', label: 'Attempts' },
-                    { key: 'pct', label: 'Accuracy' },
-                  ].map((col) => (
-                    <th key={col.key} className="px-4 py-3">
-                      <button
-                        type="button"
-                        className={clsx(
-                          'transition-colors',
-                          skillSort.key === col.key
-                            ? 'font-semibold text-accent'
-                            : 'text-mist hover:text-accent'
-                        )}
-                        onClick={() => toggleSkillSort(col.key)}
-                      >
-                        {col.label}
-                        {skillSort.key === col.key ? (skillSort.dir === 'desc' ? ' ↓' : ' ↑') : ''}
-                      </button>
-                    </th>
-                  ))}
-                  <th className="px-4 py-3 text-mist">Bar</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedSkills.map((r, i) => (
-                  <tr
-                    key={`${r.subject}|${r.domain}|${r.skill}`}
-                    className={clsx(
-                      'border-b border-rule/60 transition-colors last:border-0 hover:bg-accent/[0.06]',
-                      i % 2 === 0 ? 'bg-paper' : 'bg-accent/[0.03]'
-                    )}
-                  >
-                    <td className="px-4 py-3 font-medium text-accent">{r.subject}</td>
-                    <td className="px-4 py-3 text-mist">{r.domain}</td>
-                    <td className="px-4 py-3 font-medium text-ink">{r.skill}</td>
-                    <td className="stat-num px-4 py-3 text-ink">{r.attempts}</td>
-                    <td className={clsx('stat-num px-4 py-3 font-semibold', accuracyTone(r.pct))}>
-                      {r.pct}%
-                    </td>
-                    <td className="px-4 py-3">
-                      <DashProgressBar
-                        value={r.correct}
-                        max={Math.max(1, r.attempts)}
-                        height="h-1"
-                        palette="accent"
-                      />
-                    </td>
+        <section>
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-xl font-bold tracking-tight text-ink">By skill, last 30 days</h2>
+            <p className="text-sm text-mist">Click a column to sort.</p>
+          </div>
+          <Card className="overflow-x-auto">
+            {sortedSkills.length === 0 ? (
+              <div className="p-6 text-sm text-mist">No skills with attempts in this window yet.</div>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-rule">
+                    {SORT_COLS.map((col) => (
+                      <th key={col.key} className={clsx('px-3 py-3 font-semibold sm:px-5', col.className)}>
+                        <button
+                          type="button"
+                          className={clsx(
+                            'whitespace-nowrap rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                            skillSort.key === col.key ? 'text-accent' : 'text-mist hover:text-ink'
+                          )}
+                          onClick={() => toggleSkillSort(col.key)}
+                        >
+                          {col.label}
+                          {skillSort.key === col.key ? (skillSort.dir === 'desc' ? ' ↓' : ' ↑') : ''}
+                        </button>
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </section>
+                </thead>
+                <tbody>
+                  {sortedSkills.map((r) => (
+                    <tr
+                      key={`${r.subject}|${r.domain}|${r.skill}`}
+                      className="border-b border-rule/60 transition-colors last:border-0 hover:bg-canvas-dim"
+                    >
+                      <td className="px-3 py-3.5 sm:px-5">
+                        <div className="font-semibold text-ink">{r.skill}</div>
+                        <div className="mt-0.5 text-[13px] text-mist">
+                          {r.subject === 'English' ? 'Reading and Writing' : r.subject} · {r.domain}
+                        </div>
+                      </td>
+                      <td className="px-3 py-3.5 text-right text-base font-medium text-ink sm:px-5">{r.attempts}</td>
+                      <td className="px-3 py-3.5 sm:px-5">
+                        <div className="flex items-center gap-3">
+                          <span className={clsx('w-11 shrink-0 text-base font-semibold', accuracyTone(r.pct))}>
+                            {r.pct}%
+                          </span>
+                          <div className="hidden flex-1 sm:block">
+                            <DashProgressBar value={r.correct} max={Math.max(1, r.attempts)} height="h-1.5" palette="byPercent" />
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Card>
+        </section>
       </PageBand>
-
     </div>
   );
 }
