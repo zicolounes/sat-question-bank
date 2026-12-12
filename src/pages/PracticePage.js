@@ -108,38 +108,16 @@ function parseScoreDomainKey(fullKey) {
 }
 
 /**
- * Score tile color: soft red only for 0–20%, then orange → yellow through ~80%,
- * yellow → green 80–90%, saturated green 90–100%.
+ * Score tile color: one blue scale. Pale blue for low scores, deepening to the brand blue
+ * (#0337E1, hsl 226 97% 45%) at 100%.
  */
 function scoreResultCellStyle(pct) {
-  const p = Math.max(0, Math.min(100, pct));
-  let hue;
-  let sat;
-  let light;
+  const p = Math.max(0, Math.min(100, pct)) / 100;
+  const hue = 222 + p * 4;
+  const sat = 70 + p * 27;
+  const light = 88 - p * 43;
 
-  if (p <= 20) {
-    const u = p / 20;
-    hue = 4;
-    sat = 56 - u * 4;
-    light = 42 + u * 5;
-  } else if (p <= 80) {
-    const u = (p - 20) / 60;
-    hue = 16 + u * 40;
-    sat = 60 + u * 8;
-    light = 47 + u * 7;
-  } else if (p <= 90) {
-    const u = (p - 80) / 10;
-    hue = 56 + u * 36;
-    sat = 68 - u * 6;
-    light = 54 + u * 3;
-  } else {
-    const u = (p - 90) / 10;
-    hue = 92 + u * 44;
-    sat = 62 + u * 16;
-    light = 57 + u * 5;
-  }
-
-  const ink = '#1C1E22';
+  const ink = '#0A1633';
   const paper = '#ffffff';
   const useDarkText = light >= 52;
   return {
@@ -798,7 +776,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
               </div>
             </div>
             <div className="relative px-5 py-4 sm:px-6 sm:py-5">
-              <div className="absolute inset-y-0 left-0 w-1 bg-honey" aria-hidden />
+              <div className="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden />
               <div className="pl-3">
                 <div className="kicker">Length</div>
                 <div className="mt-1.5 stat-num text-2xl font-semibold tabular-nums text-ink sm:text-3xl">

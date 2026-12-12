@@ -23,7 +23,7 @@ export function MultiSelectPills({
   onChange,
   disabled,
   emptyLabel = 'No options',
-  /** When `"difficulty"`, Easy/Medium/Hard pills use green / amber / red tones. */
+  /** When `"difficulty"`, Easy/Medium/Hard pills use green / blue / red tones. */
   variant,
 }) {
   const selectedSet = new Set(selected ?? []);

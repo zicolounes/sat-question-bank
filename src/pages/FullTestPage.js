@@ -211,9 +211,9 @@ function IntroScreen({ onStartScope, poolCheck, loading }) {
           </div>
           
           {poolCheck?.warnings?.length > 0 && (
-            <div className="border border-amber-300 bg-amber-50 p-4 text-sm">
-              <div className="font-semibold text-amber-800">Limited Question Pool</div>
-              <ul className="mt-2 text-amber-700 space-y-1">
+            <div className="border border-blue-300 bg-blue-50 p-4 text-sm">
+              <div className="font-semibold text-blue-800">Limited Question Pool</div>
+              <ul className="mt-2 text-blue-700 space-y-1">
                 {poolCheck.warnings.slice(0, 3).map((w, i) => (
                   <li key={i}>• {w}</li>
                 ))}
@@ -322,7 +322,7 @@ function QuestionCard({ question, answer, onAnswer, flagged, onToggleFlag, disab
             className={clsx(
               'flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-medium transition-colors',
               flagged
-                ? 'border-amber-400 bg-amber-50 text-amber-700'
+                ? 'border-blue-400 bg-blue-50 text-blue-700'
                 : 'border-rule bg-paper text-mist hover:border-ink hover:text-ink'
             )}
           >
@@ -425,8 +425,8 @@ function QuestionNav({ questions, answers, flagged, currentIndex, onNavigate }) 
               'flex h-8 w-8 items-center justify-center rounded text-xs font-medium transition-colors',
               isCurrent && 'ring-2 ring-accent ring-offset-1',
               hasAnswer && !isFlagged && 'bg-ink text-white',
-              hasAnswer && isFlagged && 'bg-amber-500 text-white',
-              !hasAnswer && isFlagged && 'border-2 border-amber-500 bg-amber-50 text-amber-700',
+              hasAnswer && isFlagged && 'bg-blue-500 text-white',
+              !hasAnswer && isFlagged && 'border-2 border-blue-500 bg-blue-50 text-blue-700',
               !hasAnswer && !isFlagged && 'border border-rule bg-paper text-mist hover:border-ink'
             )}
           >
@@ -554,7 +554,7 @@ function ModuleScreen({
               Answered
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-4 w-4 rounded border-2 border-amber-500 bg-amber-50" />
+              <span className="h-4 w-4 rounded border-2 border-blue-500 bg-blue-50" />
               Flagged
             </div>
           </div>

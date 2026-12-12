@@ -42,7 +42,7 @@ export function StreakCard({ data, loading, className }) {
           )}
         </div>
         <div className="px-4 py-5">
-          <div className="kicker text-jade">This wk</div>
+          <div className="kicker text-accent-deep">This wk</div>
           {loading ? (
             <div className="mt-2 h-7 w-10 animate-pulse rounded-sm bg-ink/[0.06]" />
           ) : (
@@ -56,7 +56,7 @@ export function StreakCard({ data, loading, className }) {
 
       <div className="px-5 py-4">
         {!loading ? (
-          <DashProgressBar value={activeThisWeek} max={7} height="h-px" palette="jade" />
+          <DashProgressBar value={activeThisWeek} max={7} height="h-px" palette="accent" />
         ) : null}
         <div className="mt-3 grid grid-cols-7 gap-1.5">
           {DAY_LABELS.map((label, i) => (
@@ -70,7 +70,7 @@ export function StreakCard({ data, loading, className }) {
                   loading
                     ? 'border-rule bg-canvas/40'
                     : days[i]
-                      ? 'border-jade bg-jade text-white'
+                      ? 'border-accent bg-accent text-white'
                       : 'border-rule bg-paper text-mist/40'
                 )}
                 title={loading ? '' : days[i] ? 'You practiced' : 'No log'}

@@ -33,7 +33,7 @@ export function QuestionBankSummaryCard({ questions, isAdmin, className }) {
 
   const tiles = [
     { label: 'Total', value: total, tone: 'text-ink', rule: 'bg-ink' },
-    { label: 'Math', value: math, tone: 'text-jade', rule: 'bg-jade' },
+    { label: 'Math', value: math, tone: 'text-accent-deep', rule: 'bg-accent-deep' },
     { label: 'R&W', value: english, tone: 'text-iris', rule: 'bg-iris' },
     { label: 'Topics', value: topicsCovered, tone: 'text-accent', rule: 'bg-accent' },
   ];
@@ -72,14 +72,14 @@ export function QuestionBankSummaryCard({ questions, isAdmin, className }) {
           <div className="text-[11.69px]">
             <span className="text-emerald-700">E {easy}</span>
             <span className="text-mist/50"> · </span>
-            <span className="text-amber-700">M {medium}</span>
+            <span className="text-blue-700">M {medium}</span>
             <span className="text-mist/50"> · </span>
             <span className="text-red-700">H {hard}</span>
           </div>
         </div>
         <div className="mt-3 flex h-1 overflow-hidden bg-ink/[0.07]">
           <div className="bg-emerald-500" style={{ width: `${(easy / diffTotal) * 100}%` }} />
-          <div className="bg-amber-500" style={{ width: `${(medium / diffTotal) * 100}%` }} />
+          <div className="bg-blue-500" style={{ width: `${(medium / diffTotal) * 100}%` }} />
           <div className="bg-red-500" style={{ width: `${(hard / diffTotal) * 100}%` }} />
         </div>
       </div>
