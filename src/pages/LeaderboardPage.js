@@ -38,8 +38,8 @@ export function LeaderboardPage({ studentId }) {
       <PageBand tone="navy" flushTop>
         <PageIntro
           kicker="Leaderboard"
-          title="Top of the class"
-          sub="Ranked by total XP. Practice consistently and your name moves up — titles are earned from badges on your profile."
+          title="Leaderboard"
+          sub="Students ranked by total XP. Titles come from badges earned on your profile."
         />
       </PageBand>
 
@@ -108,7 +108,7 @@ export function LeaderboardPage({ studentId }) {
             </ul>
             {!rows.length ? (
               <div className="px-6 py-10 text-center text-sm text-mist">
-                No entries yet — practice to appear on the board.
+                No entries yet. Answer a question to appear here.
               </div>
             ) : null}
           </Card>

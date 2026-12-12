@@ -50,7 +50,7 @@ const DASH_SUBTITLE_NO_PROGRESS = [
   'Short sessions still count toward your daily goal.',
   'Full-length tests and quick sets are both available.',
   'Your streak updates when you answer at least one question today.',
-  'Review past mistakes anytime from the Review tab.',
+  'You can review missed questions anytime.',
   'Progress saves automatically as you go.',
   'Stats below update once you start answering.',
 ];
@@ -62,12 +62,12 @@ const DASH_SUBTITLE_HAS_PROGRESS = [
   'Today’s accuracy and streak are reflected in the stats below.',
   'You are working toward today’s 15-question goal.',
   'Your answers today are already counted.',
-  'Continue practice or come back later — both are fine.',
+  'Continue now or come back later.',
   'Come back tomorrow to keep your streak going.',
   'More questions today will move your stats further.',
   'You are partway through today’s goal.',
   'Weekly accuracy is based on your last seven days.',
-  'Nice start today. Add another set if you have time.',
+  'You have started today’s goal.',
 ];
 
 function pickDashboardSubtitle(todayKey, hasProgressToday) {
@@ -187,12 +187,12 @@ function buildRecommendedWhy(featured, slice) {
     return `You missed ${w} of your last ${slice.attempted} in this skill.`;
   }
   if (slice.attempted >= 2 && slice.wrong === 0) {
-    return `Your last ${slice.attempted} tries in this skill are clean — keep the reps going while accuracy is still ${featured.pct}% for the week.`;
+    return `You answered your last ${slice.attempted} questions in this skill correctly (${featured.pct}% this week). A short set keeps it sharp.`;
   }
   if (Number(featured.pct) < 50) {
-    return `This skill is at ${featured.pct}% accuracy this week (${featured.total} attempts) — a focused set will move the needle.`;
+    return `${featured.pct}% accuracy this week across ${featured.total} attempts. A focused set will help.`;
   }
-  return `Among your weekly practice, this lane is softest at ${featured.pct}% across ${featured.total} tries.`;
+  return `Your lowest skill this week: ${featured.pct}% across ${featured.total} attempts.`;
 }
 
 function deriveRecentActivity(todayCompleted, weekCorrect, weekTotal, streak) {

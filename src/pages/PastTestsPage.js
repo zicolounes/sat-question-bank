@@ -106,7 +106,7 @@ function PastTestsIndex({ studentId }) {
         <PageIntro
           kicker="Practice tests"
           title="Past practice tests"
-          sub="Bluebook-style score history — open an attempt to review mistakes and explanations."
+          sub="Your score history. Open an attempt to review missed questions and explanations."
           actions={
             <Link to="/full-test">
               <Button size="lg">Take a full practice test →</Button>

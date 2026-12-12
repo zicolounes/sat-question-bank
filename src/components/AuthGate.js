@@ -124,10 +124,10 @@ export function AuthGate({ onAuthenticated }) {
 
         <div className="max-w-md">
           <h1 className="font-display text-3xl font-bold leading-[1.08] tracking-tight text-balance lg:text-[2rem]">
-            The only SAT Prep you need.
+            SAT practice, all in one place.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-white/70">
-            One SAT bank. Clean reps. Cleaner progress.
+            A full question bank, timed practice tests and progress tracking.
           </p>
         </div>
 

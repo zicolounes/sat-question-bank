@@ -755,8 +755,8 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
       <div className="space-y-5 pb-4 sm:space-y-8 sm:pb-6">
         <SectionHeader
           kicker="Practice"
-          title="Build a focused set"
-          sub="Pick a slice of the bank and run questions one at a time — instant feedback after each answer."
+          title="Practice"
+          sub="Choose questions by subject, skill and difficulty. You see the answer after each question."
           right={`${pool.length} in pool`}
         />
 
@@ -975,8 +975,8 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
       <div className="space-y-5 pb-4 sm:space-y-8 sm:pb-6">
         <SectionHeader
           kicker="Results"
-          title="Round complete"
-          sub="Score, how each domain went, and quick ways to drill what still needs work."
+          title="Session complete"
+          sub="Your score, results by domain, and suggested next steps."
           right="This round"
         />
 
@@ -1095,9 +1095,9 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
                 ) : (
                   <p className="text-sm leading-relaxed text-mist">
                     {activeRows.length > 1
-                      ? 'Accuracy matched across domains you hit — pick a topic in the breakdown or start a new mix.'
+                      ? 'Accuracy was even across domains. Pick a topic below or start a new set.'
                       : activeRows.length === 1
-                        ? 'Single-domain set — try another domain or widen filters for variety.'
+                        ? 'This set covered one domain. Try another domain or widen the filters.'
                         : 'Keep practicing to see more domain-level patterns.'}
                   </p>
                 )}

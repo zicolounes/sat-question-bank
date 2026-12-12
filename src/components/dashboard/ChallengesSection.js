@@ -28,9 +28,6 @@ export function ChallengesSection({ challenges, loading, className }) {
         <h2 className="on-band-title font-display text-xl font-bold tracking-tight text-ink">
           Challenges
         </h2>
-        <div className="on-band-muted hidden text-[11.69px] text-mist sm:block">
-          No filler XP
-        </div>
       </div>
 
       {loading ? (

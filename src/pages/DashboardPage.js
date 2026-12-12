@@ -124,7 +124,7 @@ export function DashboardPage({ studentId }) {
           <PageBand tone="navy">
             <SectionLabel
               title="Today's plan"
-              sub="What to work on next"
+              sub="Recommended practice"
             />
             <TodaysPlanBlock
               loading={showStatsLoading}
@@ -138,7 +138,7 @@ export function DashboardPage({ studentId }) {
           <PageBand tone="light">
             <SectionLabel
               title="Continue where you left off"
-              sub="Pick up threads"
+              sub="Continue studying"
             />
             <ContinueStudyingBlock
               loading={showStatsLoading}
@@ -169,7 +169,7 @@ export function DashboardPage({ studentId }) {
           ) : null}
 
           <PageBand tone="light">
-            <SectionLabel title="Library" sub="What's in the bank" />
+            <SectionLabel title="Library" sub="Question bank" />
             <QuestionBankSummaryCard questions={questions} isAdmin={isAdmin} />
           </PageBand>
         </>

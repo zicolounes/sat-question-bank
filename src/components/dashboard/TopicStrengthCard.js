@@ -19,15 +19,15 @@ export function TopicStrengthCard({ title, topics, variant, className }) {
       <div className="flex items-baseline justify-between px-5 py-3">
         <div className="kicker">{title}</div>
         <div className={clsx('text-[11.69px]', improve ? 'text-accent' : 'text-jade')}>
-          {improve ? 'Needs reps' : 'Strong'}
+          {improve ? 'Needs practice' : 'Strong'}
         </div>
       </div>
 
       {!topics.length ? (
         <p className="px-5 py-6 text-sm leading-relaxed text-mist">
           {improve
-            ? 'Once you have a few attempts this week, we’ll spotlight skills that need reps.'
-            : 'Strong topics show up after enough practice in the same skill — keep going.'}
+            ? 'Skills that need practice appear after a few attempts this week.'
+            : 'Strong skills appear after enough practice in the same skill.'}
         </p>
       ) : (
         <ul className="divide-y divide-rule">

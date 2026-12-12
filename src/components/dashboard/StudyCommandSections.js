@@ -31,12 +31,12 @@ function questionHasVisual(q) {
 function whyForTopic(rec) {
   if (!rec) return '';
   if (Number(rec.pct) < 45) {
-    return `Rough week here (${rec.pct}% across ${rec.total} tries) — a short, focused set moves this fastest.`;
+    return `${rec.pct}% accuracy across ${rec.total} attempts this week. A short, focused set is the fastest way to improve it.`;
   }
   if (Number(rec.pct) < 60) {
-    return `This lane is behind your average at ${rec.pct}%. A tight batch of reps will raise the floor.`;
+    return `At ${rec.pct}%, this skill is below your average. A focused set will help.`;
   }
-  return `${rec.total} attempts this week at ${rec.pct}% — still room to polish before test day.`;
+  return `${rec.pct}% accuracy across ${rec.total} attempts this week.`;
 }
 
 /** 03 — Two-column “today’s plan”: recommended set + weakest skills. */
@@ -217,7 +217,7 @@ export function ContinueStudyingBlock({ loading, mistakeCount, hardBankCount, vi
   const mistakesBody =
     mistakeCount > 0
       ? `${mistakeCount} question${mistakeCount === 1 ? '' : 's'} ready to revisit`
-      : 'Nothing in the queue — great work';
+      : 'No missed questions to review';
   const hardBody =
     hardBankCount > 0
       ? `${hardBankCount} Hard question${hardBankCount === 1 ? '' : 's'} in the bank`

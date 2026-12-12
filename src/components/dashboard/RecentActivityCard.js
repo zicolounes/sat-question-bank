@@ -31,7 +31,7 @@ export function RecentActivityCard({ items, loading, className }) {
         <div className="px-5 py-8">
           <p className="font-display text-sm font-semibold text-ink">No log yet</p>
           <p className="mt-1.5 text-sm text-mist">
-            Finish a short practice set — this feed fills from your real attempts.
+            Your recent attempts appear here after you practice.
           </p>
         </div>
       ) : (

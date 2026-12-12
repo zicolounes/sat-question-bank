@@ -12,7 +12,7 @@ export const BADGE_DEFS = [
   {
     id: 'kindling',
     title: 'Kindling',
-    description: 'Keep the fire going — 14-day practice streak.',
+    description: 'Reach a 14-day practice streak.',
     minCurrentStreak: 14,
   },
   {

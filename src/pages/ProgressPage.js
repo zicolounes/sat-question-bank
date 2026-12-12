@@ -178,15 +178,15 @@ export function ProgressPage({ studentId }) {
       <PageBand tone="navy" flushTop>
         <PageIntro
           kicker="Progress"
-          title="Where you are"
-          sub="Your last 30 days and lifetime totals — depth without noise."
+          title="Progress"
+          sub="Your lifetime totals and the last 30 days of practice."
         />
       </PageBand>
 
       <PageBand tone="dark">
         {/* 01 Lifetime */}
         <section>
-        <SectionLabel index="01" title="Lifetime" sub="Profile totals" />
+        <SectionLabel index="01" title="Lifetime" sub="Lifetime totals" />
         <div className="grid grid-cols-2 divide-x divide-rule border border-rule bg-paper">
           {[
             {
@@ -219,7 +219,7 @@ export function ProgressPage({ studentId }) {
       <PageBand tone="light">
       {/* 02 Activity */}
       <section>
-        <SectionLabel index="02" title="Activity" sub="Last 30 days — one square per calendar day" />
+        <SectionLabel index="02" title="Activity" sub="Daily activity, last 30 days" />
         <div className={clsx(STAT_COLUMN_PANEL, 'border-l-[3px] border-l-accent p-6')}>
           <div className="mb-6 grid gap-3 sm:grid-cols-3">
             <div className="rounded-sm bg-accent/[0.06] px-4 py-3 ring-1 ring-accent/[0.12]">
@@ -304,7 +304,7 @@ export function ProgressPage({ studentId }) {
         <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
       {/* 03 Subjects */}
       <section className="min-w-0">
-        <SectionLabel index="03" title="Subjects" sub="Math & R&W · last 30 days" />
+        <SectionLabel index="03" title="Subjects" sub="By subject, last 30 days" />
         <div className={clsx(STAT_COLUMN_PANEL, 'border-l-[3px] border-l-accent')}>
           {[
             { label: 'Math', key: 'Math' },
@@ -346,7 +346,7 @@ export function ProgressPage({ studentId }) {
 
       {/* 04 Difficulty */}
       <section className="min-w-0">
-        <SectionLabel index="04" title="Difficulty" sub="Easy · Medium · Hard" />
+        <SectionLabel index="04" title="Difficulty" sub="By difficulty" />
         <div className={clsx(STAT_COLUMN_PANEL, 'border-l-[3px] border-l-sky')}>
           {['Easy', 'Medium', 'Hard'].map((d) => {
             const s = stats.difficulty?.[d] ?? { attempts: 0, correct: 0, pct: 0 };
@@ -384,7 +384,7 @@ export function ProgressPage({ studentId }) {
 
       {/* 05 Pace */}
       <section className="min-w-0">
-        <SectionLabel index="05" title="Pace" sub="Avg seconds per question (times below 1s count as 1s)" />
+        <SectionLabel index="05" title="Pace" sub="Average time per question" />
         <div className={PACE_MINI_CARD}>
           <div className="grid gap-6 sm:grid-cols-2 sm:gap-0">
             <div className="sm:border-r sm:border-rule/80 sm:pr-6">
@@ -435,7 +435,7 @@ export function ProgressPage({ studentId }) {
       <PageBand tone="light">
       {/* 06 Skills */}
       <section>
-        <SectionLabel index="06" title="Skills" sub="Sortable · last 30 days" />
+        <SectionLabel index="06" title="Skills" sub="By skill, last 30 days" />
         <div className={clsx(STAT_COLUMN_PANEL, 'overflow-x-auto border-l-[3px] border-l-accent')}>
           {sortedSkills.length === 0 ? (
             <div className="p-6 text-sm text-mist">No skills with attempts in this window yet.</div>

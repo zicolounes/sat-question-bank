@@ -162,7 +162,7 @@ export function ProfilePage({ studentId }) {
   return (
     <div className="pb-0">
       <PageBand tone="navy" flushTop>
-        <PageIntro kicker="Profile" title="Profile & progression">
+        <PageIntro kicker="Profile" title="Profile">
           {publicProfile?.displayName ? (
             <p className="on-band-muted mt-3 text-sm text-mist">
               <span className="on-band-title font-semibold text-ink">{publicProfile.displayName}</span>
@@ -179,7 +179,7 @@ export function ProfilePage({ studentId }) {
       <PageBand tone="dark">
       {/* Level & XP — front and center */}
       <section>
-        <SectionLabel index="01" title="Level" sub="XP and your next goal" />
+        <SectionLabel index="01" title="Level" sub="Level and XP" />
         <Card className="overflow-visible">
           <div className="grid grid-cols-1 gap-0 divide-y divide-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="h-full px-6 py-6">
@@ -367,7 +367,7 @@ export function ProfilePage({ studentId }) {
       <PageBand tone="dark">
       {/* Titles & badges */}
       <section>
-        <SectionLabel index="03" title="Badges" sub="Earned + active title" />
+        <SectionLabel index="03" title="Badges" sub="Badges" />
         <Card className="p-6">
           <div className="flex flex-wrap gap-1.5">
             {BADGE_DEFS.map((b) => (
@@ -411,7 +411,7 @@ export function ProfilePage({ studentId }) {
       {prog.level >= 10 ? (
         <PageBand tone="light">
         <section>
-          <SectionLabel index="04" title="Share" sub="Download a milestone PNG" />
+          <SectionLabel index="04" title="Share" sub="Share a milestone" />
           <Card className="p-6">
             <div className="flex flex-wrap gap-2">
               {[10, 25, 50].map((m) =>
