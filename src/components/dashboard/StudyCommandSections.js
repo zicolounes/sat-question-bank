@@ -230,62 +230,76 @@ export function TodaysPlanBlock({
   );
 }
 
-function ContinueCard({ title, body, to, loading }) {
+function ContinueCard({ count, unit, detail, cta, to, loading }) {
+  const empty = !loading && !count;
   return (
     <Link
       to={to}
       className={clsx(
-        'group flex min-h-[120px] flex-col rounded-md bg-paper p-4 shadow-soft transition-colors',
-        'hover:border-ink hover:bg-canvas/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas'
+        'group flex flex-col rounded-md border border-rule bg-paper p-5 shadow-soft transition-colors sm:p-6',
+        'hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas'
       )}
     >
-      <div className="kicker text-mist transition-colors group-hover:text-ink">{title}</div>
       {loading ? (
-        <div className="mt-4 flex items-center gap-2 text-sm text-mist">
+        <div className="flex h-24 items-center">
           <Spinner />
         </div>
       ) : (
-        <p className="mt-3 flex-1 text-sm font-medium leading-snug text-ink">{body}</p>
+        <>
+          <div className="flex items-baseline gap-2">
+            <span className={clsx('font-display text-4xl font-bold', empty ? 'text-mist' : 'text-ink')}>{count}</span>
+            <span className="text-base font-semibold text-ink">{unit}</span>
+          </div>
+          <p className="mt-2 flex-1 text-sm leading-relaxed text-mist">{detail}</p>
+          <span className="mt-4 text-sm font-semibold text-accent group-hover:underline">{cta} →</span>
+        </>
       )}
-      <div className="mt-4 text-[10.63px] text-accent group-hover:underline">
-        Open →
-      </div>
     </Link>
   );
 }
 
-/** 04 — Quick paths: mistakes, hard pool, visual-heavy items. */
+/** Quick paths: mistakes, hard pool, visual-heavy items. */
 export function ContinueStudyingBlock({ loading, mistakeCount, hardBankCount, visualBankCount }) {
-  const mistakesBody =
-    mistakeCount > 0
-      ? `${mistakeCount} question${mistakeCount === 1 ? '' : 's'} ready to revisit`
-      : 'Nothing in the queue — great work';
-  const hardBody =
-    hardBankCount > 0
-      ? `${hardBankCount} Hard question${hardBankCount === 1 ? '' : 's'} in the bank`
-      : 'Hard items will show here as the bank grows';
-  const visualBody =
-    visualBankCount > 0
-      ? `${visualBankCount} graph, table, or figure item${visualBankCount === 1 ? '' : 's'}`
-      : 'Visual prompts will appear as they are added';
-
   const hardCap = Math.min(12, Math.max(1, hardBankCount || 1));
   const visualCap = Math.min(10, Math.max(1, visualBankCount || 1));
 
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <ContinueCard title="Mistakes to review" body={mistakesBody} to="/review" loading={loading} />
       <ContinueCard
-        title="Hard questions queue"
-        body={hardBody}
-        to={hardBankCount > 0 ? `/practice?difficulty=Hard&count=${hardCap}` : '/practice'}
         loading={loading}
+        count={mistakeCount}
+        unit={mistakeCount === 1 ? 'mistake to review' : 'mistakes to review'}
+        detail={
+          mistakeCount > 0
+            ? 'Questions you missed recently. Retrying them is the fastest way to stop repeating errors.'
+            : 'Nothing in the queue. Great work.'
+        }
+        cta={mistakeCount > 0 ? 'Review mistakes' : 'Open review'}
+        to="/review"
       />
       <ContinueCard
-        title="Image / table questions"
-        body={visualBody}
-        to={visualBankCount > 0 ? `/practice?visual=1&count=${visualCap}` : '/practice'}
         loading={loading}
+        count={hardBankCount}
+        unit="hard questions"
+        detail={
+          hardBankCount > 0
+            ? `Push your ceiling with a set of ${hardCap} hard questions.`
+            : 'Hard questions will show here as the bank grows.'
+        }
+        cta="Start a hard set"
+        to={hardBankCount > 0 ? `/practice?difficulty=Hard&count=${hardCap}` : '/practice'}
+      />
+      <ContinueCard
+        loading={loading}
+        count={visualBankCount}
+        unit="graph and table questions"
+        detail={
+          visualBankCount > 0
+            ? `Practice reading graphs, tables and figures with a set of ${visualCap}.`
+            : 'Visual questions will appear as they are added.'
+        }
+        cta="Start a visual set"
+        to={visualBankCount > 0 ? `/practice?visual=1&count=${visualCap}` : '/practice'}
       />
     </div>
   );

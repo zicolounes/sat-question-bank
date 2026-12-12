@@ -1,94 +1,75 @@
 import React from 'react';
 import clsx from 'clsx';
-import { motion } from 'framer-motion';
 import { Card } from '../ui/Card';
-import { DashProgressBar } from './DashProgressBar';
+import { Spinner } from '../ui/Spinner';
 
 const STATUS = {
-  in_progress: { label: 'Active', tone: 'text-accent', rule: 'bg-accent' },
-  locked: { label: 'Locked', tone: 'text-mist', rule: 'bg-rule' },
-  complete: { label: 'Done', tone: 'text-jade', rule: 'bg-jade' },
+  in_progress: { label: 'In progress', chip: 'bg-accent-soft text-accent-deep', bar: 'bg-accent', order: 0 },
+  complete: { label: 'Done', chip: 'bg-jade-soft text-jade', bar: 'bg-jade', order: 1 },
+  locked: { label: 'Locked', chip: 'bg-canvas-deep text-mist', bar: 'bg-rule', order: 2 },
 };
 
-function ChallengeSkeleton() {
-  return (
-    <div className="animate-pulse rounded-md bg-paper p-4 shadow-soft">
-      <div className="h-3 w-1/3 rounded-sm bg-ink/[0.06]" />
-      <div className="mt-3 h-4 w-2/3 rounded-sm bg-ink/[0.06]" />
-      <div className="mt-2 h-3 w-full rounded-sm bg-ink/[0.06]" />
-      <div className="mt-4 h-px w-full bg-ink/[0.06]" />
-    </div>
-  );
-}
-
+/** Challenges as one list (active first), so the section never ends on a half-empty row. */
 export function ChallengesSection({ challenges, loading, className }) {
+  const list = [...(challenges ?? [])].sort(
+    (a, b) => (STATUS[a.status] ?? STATUS.in_progress).order - (STATUS[b.status] ?? STATUS.in_progress).order
+  );
+  const done = list.filter((c) => c.status === 'complete').length;
+
   return (
-    <section className={clsx('space-y-4', className)}>
-      <div className="flex items-baseline justify-between pb-2">
-        <h2 className="on-band-title font-display text-xl font-bold tracking-tight text-ink">
-          Challenges
-        </h2>
+    <section className={clsx(className)}>
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="on-band-title font-display text-xl font-bold tracking-tight text-ink">Challenges</h2>
+        {!loading && list.length ? (
+          <p className="on-band-muted text-sm text-mist">
+            {done} of {list.length} done
+          </p>
+        ) : null}
       </div>
 
-      {loading ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <ChallengeSkeleton key={i} />
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {challenges.map((c, idx) => {
-            const st = STATUS[c.status] ?? STATUS.in_progress;
-            const max = Math.max(1, c.target);
-            const prog = c.status === 'locked' ? 0 : Math.min(c.current, c.target);
-            return (
-              <motion.div
-                key={c.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.04, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <Card
+      <Card className="overflow-hidden">
+        {loading ? (
+          <div className="flex items-center gap-3 px-6 py-8 text-sm text-mist">
+            <Spinner />
+            <span>Loading challenges</span>
+          </div>
+        ) : (
+          <ul className="divide-y divide-rule">
+            {list.map((c) => {
+              const st = STATUS[c.status] ?? STATUS.in_progress;
+              const max = Math.max(1, c.target);
+              const prog = c.status === 'locked' ? 0 : Math.min(c.current, c.target);
+              return (
+                <li
+                  key={c.id}
                   className={clsx(
-                    'group relative flex h-full flex-col transition-colors',
-                    'hover:border-ink',
-                    c.status === 'locked' && '!bg-canvas-deep'
+                    'grid gap-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_14rem_5rem] sm:items-center sm:gap-6 sm:px-6',
+                    c.status === 'locked' && 'bg-canvas-dim'
                   )}
                 >
-                  <div className={clsx('h-px w-full', st.rule)} aria-hidden />
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <div className={clsx('kicker', st.tone)}>{st.label}</div>
-                      <div className="text-[11.69px] text-accent">+{c.xp} XP</div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-ink">{c.title}</span>
+                      <span className={clsx('rounded-sm px-1.5 py-0.5 text-xs font-semibold', st.chip)}>{st.label}</span>
                     </div>
-                    <h3 className="font-display mt-3 text-base font-bold leading-snug text-ink">
-                      {c.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-mist">{c.description}</p>
-                    <div className="mt-4 flex items-baseline justify-between text-[11.69px] text-mist">
-                      <span className="stat-num text-ink">
-                        {c.status === 'locked' ? '—' : `${prog} / ${c.target}`}
-                      </span>
-                      <span className="">
-                        {Math.round((prog / max) * 100)}%
-                      </span>
+                    <p className="mt-0.5 text-sm text-mist">{c.description}</p>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-[13px] text-mist">
+                      <span>{c.status === 'locked' ? 'Not started' : `${prog} of ${c.target}`}</span>
+                      <span>{Math.round((prog / max) * 100)}%</span>
                     </div>
-                    <div className="mt-2">
-                      <DashProgressBar
-                        value={prog}
-                        max={max}
-                        height="h-px"
-                        palette={c.status === 'complete' ? 'jade' : 'accent'}
-                      />
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-canvas-deep">
+                      <div className={clsx('h-1.5 rounded-full', st.bar)} style={{ width: `${(prog / max) * 100}%` }} />
                     </div>
                   </div>
-                </Card>
-              </motion.div>
-            );
-          })}
-        </div>
-      )}
+                  <div className="text-sm font-semibold text-accent sm:text-right">+{c.xp} XP</div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
     </section>
   );
 }

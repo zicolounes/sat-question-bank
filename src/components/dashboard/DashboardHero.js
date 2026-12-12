@@ -19,7 +19,7 @@ function SkeletonLine({ className }) {
 const MIX_ROW_TONE = {
   math: { label: 'text-accent', track: 'bg-accent/[0.14]' },
   rw: { label: 'text-iris', track: 'bg-iris/[0.12]' },
-  mixed: { label: 'text-sky', track: 'bg-sky-soft/30' },
+  mixed: { label: 'text-ink', track: 'bg-sky-soft/30' },
 };
 
 function accuracyTone(pct) {
@@ -37,13 +37,13 @@ function DailyMixRow({ label, done, target, loading, tone = 'math' }) {
       <div className="flex items-baseline justify-between gap-2">
         <span
           className={clsx(
-            'text-[11.69px] font-semibold ',
+            'text-[13px] font-semibold',
             loading ? 'text-mist' : t.label
           )}
         >
           {label}
         </span>
-        <span className="text-xs font-medium tabular-nums text-ink">
+        <span className="text-[13px] font-medium text-ink">
           {loading ? '—' : `${mixDone}/${mixGoal}`}
         </span>
       </div>
@@ -145,128 +145,65 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
         </div>
 
         <aside>
-          <Card className="flex h-full flex-col border border-rule/80 bg-eased-accent-wash p-4 shadow-soft ring-1 ring-accent/[0.12] sm:p-6 lg:p-7">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div className="rounded-sm bg-accent/[0.07] px-3 py-3 ring-1 ring-accent/[0.14]">
-                <div className="kicker text-accent">Today</div>
-                {loading ? (
-                  <SkeletonLine className="mt-2 h-9 w-24" />
-                ) : (
-                  <div className="mt-2 flex items-baseline gap-1.5">
-                    <span className="stat-num text-2xl font-semibold text-accent sm:text-3xl">{completed}</span>
-                    <span className="text-xs text-mist tabular-nums">/ {goal}</span>
-                  </div>
-                )}
-                {!loading ? (
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-sm bg-accent/[0.12]">
-                    <div
-                      className="h-1 rounded-sm bg-accent"
-                      style={{ width: `${pct}%`, minWidth: pct > 0 ? 2 : 0 }}
-                    />
-                  </div>
-                ) : null}
-                <div className="mt-1.5 text-[11px] tabular-nums text-mist">
-                  {loading ? '—' : `${pct}% · ${leftToday} left`}
-                </div>
-              </div>
-
-              <div className="rounded-sm bg-accent/[0.06] px-3 py-3 ring-1 ring-accent/[0.12]">
-                <div className="kicker text-accent-deep">Streak</div>
-                {loading ? (
-                  <SkeletonLine className="mt-2 h-9 w-20" />
-                ) : (
-                  <div className="mt-2 flex items-baseline gap-1.5">
-                    <span
-                      className={clsx(
-                        'stat-num text-2xl font-semibold sm:text-3xl',
-                        data.currentStreak > 0 ? 'text-accent' : 'text-ink'
-                      )}
-                    >
-                      {data.currentStreak}
-                    </span>
-                    <span className="text-xs text-mist">
-                      day{data.currentStreak === 1 ? '' : 's'}
-                    </span>
-                  </div>
-                )}
-                <div className="mt-1.5 text-[11px] text-mist">
-                  Best · {loading ? '—' : data.longestStreak}
-                </div>
-              </div>
-
-              <div className="rounded-sm bg-paper px-3 py-3 ring-1 ring-rule/80">
-                <div className="kicker">Today acc</div>
-                {loading ? (
-                  <SkeletonLine className="mt-2 h-9 w-16" />
-                ) : (
-                  <div className="mt-2 flex items-baseline gap-1">
-                    <span className={clsx('stat-num text-2xl font-semibold sm:text-3xl', accuracyTone(todayAcc))}>
-                      {todayAcc}
-                    </span>
-                    <span className="text-xs text-mist">%</span>
-                  </div>
-                )}
-                <div className="mt-1.5 text-[11px] text-mist">
-                  This session
-                </div>
-              </div>
-
-              <div className="rounded-sm bg-paper px-3 py-3 ring-1 ring-rule/80">
-                <div className="kicker">Week acc</div>
-                {loading ? (
-                  <SkeletonLine className="mt-2 h-9 w-16" />
-                ) : (
-                  <div className="mt-2 flex items-baseline gap-1">
-                    <span className={clsx('stat-num text-2xl font-semibold sm:text-3xl', accuracyTone(weekAcc))}>
-                      {weekAcc}
-                    </span>
-                    <span className="text-xs text-mist">%</span>
-                  </div>
-                )}
-                <div className="mt-1.5 text-[11px] text-mist">
-                  Last 7 days
-                </div>
-              </div>
+          <Card className="flex h-full flex-col border border-rule/80 bg-eased-accent-wash p-6 shadow-soft ring-1 ring-accent/[0.12] sm:p-7">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-lg font-bold tracking-tight text-ink">Today&apos;s goal</h2>
+              {!loading && completed >= goal ? (
+                <span className="text-sm font-semibold text-jade">Complete</span>
+              ) : null}
             </div>
+            {loading ? (
+              <SkeletonLine className="mt-3 h-10 w-40" />
+            ) : (
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="stat-num font-display text-4xl font-bold text-ink">{completed}</span>
+                <span className="text-base text-mist">of {goal} questions</span>
+              </div>
+            )}
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-accent/[0.12]">
+              <div className="h-2 rounded-full bg-accent" style={{ width: `${loading ? 0 : pct}%` }} />
+            </div>
+            <p className="mt-2 text-sm text-mist">
+              {loading
+                ? ' '
+                : leftToday > 0
+                  ? `${leftToday} more ${leftToday === 1 ? 'question' : 'questions'} to reach today's goal.`
+                  : "You've hit today's goal. Nice work."}
+            </p>
 
-            <div className="mt-4 border-t border-accent/[0.12] pt-4 lg:mt-5 lg:pt-5">
-              <div className="kicker text-accent">Today&apos;s mix</div>
-              <p className="mt-1 text-[12.75px] leading-snug text-mist">
-                Spread reps across Math, R&amp;W, and mixed sets.
-              </p>
-              <div className="mt-4 space-y-4">
+            <dl className="mt-5 grid grid-cols-3 divide-x divide-rule rounded-md border border-rule bg-paper">
+              {[
+                {
+                  label: 'Streak',
+                  value: loading ? '—' : `${data.currentStreak} ${data.currentStreak === 1 ? 'day' : 'days'}`,
+                  sub: loading ? '' : `Best ${data.longestStreak}`,
+                  tone: !loading && data.currentStreak > 0 ? 'text-accent' : 'text-ink',
+                },
+                { label: 'Today', value: loading ? '—' : `${todayAcc}%`, sub: 'correct', tone: accuracyTone(todayAcc) },
+                { label: 'This week', value: loading ? '—' : `${weekAcc}%`, sub: 'correct', tone: accuracyTone(weekAcc) },
+              ].map((s) => (
+                <div key={s.label} className="px-3 py-3 sm:px-4">
+                  <dt className="text-[13px] font-medium text-mist">{s.label}</dt>
+                  <dd className={clsx('mt-0.5 text-xl font-semibold', s.tone)}>{s.value}</dd>
+                  <dd className="text-[13px] text-mist">{s.sub}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-5">
+              <div className="text-sm font-semibold text-ink">Today&apos;s mix</div>
+              <div className="mt-3 space-y-3">
+                <DailyMixRow label="Math" done={progressToday.math} target={mixMath} loading={loading} tone="math" />
                 <DailyMixRow
-                  label="Math"
-                  done={progressToday.math}
-                  target={mixMath}
-                  loading={loading}
-                  tone="math"
-                />
-                <DailyMixRow
-                  label="R&W"
+                  label="Reading and Writing"
                   done={progressToday.readingWriting}
                   target={mixRw}
                   loading={loading}
                   tone="rw"
                 />
-                <DailyMixRow
-                  label="Mixed"
-                  done={progressToday.mixed}
-                  target={mixMixed}
-                  loading={loading}
-                  tone="mixed"
-                />
+                <DailyMixRow label="Mixed" done={progressToday.mixed} target={mixMixed} loading={loading} tone="mixed" />
               </div>
             </div>
-
-            {!loading && leftToday > 0 ? (
-              <p className="mt-3 rounded-sm bg-accent/[0.05] px-3 py-2 text-[12.75px] leading-snug text-mist ring-1 ring-accent/[0.1]">
-                <span className="font-semibold text-accent">{leftToday}</span> more unique{' '}
-                {leftToday === 1 ? 'question' : 'questions'} to hit today&apos;s goal.
-              </p>
-            ) : !loading && completed >= goal ? (
-              <p className="mt-3 text-[12.75px] font-medium text-jade">Today&apos;s goal complete — nice work.</p>
-            ) : null}
           </Card>
         </aside>
       </div>

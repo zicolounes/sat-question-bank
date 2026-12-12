@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { Card } from '../ui/Card';
-import { Button } from '../ui/Button';
 
 function countBy(questions, fn) {
   const m = new Map();
@@ -32,55 +31,50 @@ export function QuestionBankSummaryCard({ questions, isAdmin, className }) {
   const diffTotal = easy + medium + hard || 1;
 
   const tiles = [
-    { label: 'Total', value: total, tone: 'text-ink', rule: 'bg-ink' },
-    { label: 'Math', value: math, tone: 'text-accent-deep', rule: 'bg-accent-deep' },
-    { label: 'R&W', value: english, tone: 'text-iris', rule: 'bg-iris' },
-    { label: 'Topics', value: topicsCovered, tone: 'text-accent', rule: 'bg-accent' },
+    { label: 'Questions', value: total },
+    { label: 'Math', value: math },
+    { label: 'Reading and Writing', value: english },
+    { label: 'Skills covered', value: topicsCovered },
+  ];
+  const diffs = [
+    { label: 'Easy', value: easy, dot: 'bg-emerald-600' },
+    { label: 'Medium', value: medium, dot: 'bg-amber-400' },
+    { label: 'Hard', value: hard, dot: 'bg-red-600' },
   ];
 
   return (
-    <Card className={clsx('overflow-hidden', className)}>
-      <div className="flex items-baseline justify-between px-6 py-3">
-        <div>
-          <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink">
-            Question library
-          </h2>
-        </div>
-        {isAdmin ? (
-          <Link to="/browse">
-            <Button variant="secondary" size="sm">
-              Open ›
-            </Button>
-          </Link>
-        ) : null}
-      </div>
-
-      <div className="grid grid-cols-2 gap-px bg-canvas-deep sm:grid-cols-4">
+    <Card className={clsx('grid gap-6 p-6 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-10', className)}>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className="relative bg-paper px-5 py-4">
-            <div className={clsx('absolute left-0 top-0 h-full w-px', t.rule)} aria-hidden />
-            <div className={clsx('kicker', t.tone)}>{t.label}</div>
-            <div className="mt-2 stat-num text-2xl font-semibold text-ink">{t.value}</div>
+          <div key={t.label}>
+            <dt className="text-[13px] font-medium text-mist">{t.label}</dt>
+            <dd className="mt-0.5 font-display text-3xl font-bold text-ink">{t.value.toLocaleString()}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
-      <div className="px-6 py-3">
-        <div className="flex items-baseline justify-between">
-          <div className="kicker">Difficulty mix</div>
-          <div className="text-[11.69px]">
-            <span className="text-emerald-700">E {easy}</span>
-            <span className="text-mist/50"> · </span>
-            <span className="text-amber-700">M {medium}</span>
-            <span className="text-mist/50"> · </span>
-            <span className="text-red-700">H {hard}</span>
-          </div>
+      <div>
+        <div className="flex items-baseline justify-between gap-3">
+          <div className="text-sm font-semibold text-ink">By difficulty</div>
+          {isAdmin ? (
+            <Link to="/browse" className="text-sm font-semibold text-accent hover:underline">
+              Browse the bank →
+            </Link>
+          ) : null}
         </div>
-        <div className="mt-3 flex h-1 overflow-hidden bg-ink/[0.07]">
-          <div className="bg-emerald-500" style={{ width: `${(easy / diffTotal) * 100}%` }} />
-          <div className="bg-amber-400" style={{ width: `${(medium / diffTotal) * 100}%` }} />
-          <div className="bg-red-500" style={{ width: `${(hard / diffTotal) * 100}%` }} />
+        <div className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-canvas-deep">
+          {diffs.map((d) => (
+            <div key={d.label} className={d.dot} style={{ width: `${(d.value / diffTotal) * 100}%` }} />
+          ))}
         </div>
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink">
+          {diffs.map((d) => (
+            <li key={d.label} className="flex items-center gap-1.5">
+              <span aria-hidden className={clsx('h-2.5 w-2.5 rounded-full', d.dot)} />
+              {d.label} <span className="font-semibold">{d.value.toLocaleString()}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </Card>
   );
