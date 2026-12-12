@@ -8,7 +8,7 @@ export function StatCard({ label, value, sublabel, className }) {
         <div className="kicker">{label}</div>
         <div className="mt-3 stat-num text-2xl font-semibold text-ink">{value}</div>
         {sublabel ? (
-          <div className="mt-2 text-[11.69px] uppercase tracking-kicker text-mist">
+          <div className="mt-2 text-[11.69px] text-mist">
             {sublabel}
           </div>
         ) : null}

@@ -90,7 +90,7 @@ export function BrowsePage({ canEdit }) {
   return (
     <div className="space-y-8 pb-8">
       <div className="mb-6">
-        <div className="kicker">Instructor / Bank</div>
+        <div className="kicker">Question bank</div>
         <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Question bank
         </h1>
@@ -167,7 +167,7 @@ export function BrowsePage({ canEdit }) {
         <Card className="p-6">
           <div className="flex items-center gap-3 text-sm text-mist">
             <Spinner />
-            <span className="text-[11.69px] uppercase tracking-kicker">Loading questions</span>
+            <span className="text-[11.69px]">Loading questions</span>
           </div>
         </Card>
       ) : error ? (

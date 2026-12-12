@@ -11,7 +11,7 @@ export function Field({ label, hint, error, children }) {
       ) : null}
       {children}
       {error ? (
-        <div className="mt-1.5 text-[12.75px] font-semibold tracking-[0.06em] text-accent">
+        <div className="mt-1.5 text-[12.75px] font-semibold text-accent">
           {error}
         </div>
       ) : null}

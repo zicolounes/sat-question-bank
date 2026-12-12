@@ -139,7 +139,7 @@ function scoreResultCellStyle(pct) {
     light = 57 + u * 5;
   }
 
-  const ink = '#0a1224';
+  const ink = '#1C1E22';
   const paper = '#ffffff';
   const useDarkText = light >= 52;
   return {
@@ -201,7 +201,7 @@ function AnswerOption({
       >
         <span
           className={clsx(
-            'mt-0.5 inline-flex h-7 w-7 flex-none items-center justify-center rounded border text-[12.75px] font-semibold transition-colors',
+            'mt-0.5 inline-flex h-7 w-7 flex-none items-center justify-center rounded-full border-[1.5px] text-[12.75px] font-semibold transition-colors',
             state === 'correct' && 'border-emerald-700 bg-emerald-700 text-white',
             state === 'wrong' && 'border-red-700 bg-red-700 text-white',
             state !== 'correct' && state !== 'wrong' && 'border-ink bg-paper text-ink group-hover:bg-ink group-hover:text-white'
@@ -211,7 +211,7 @@ function AnswerOption({
         </span>
         <div className="min-w-0 flex-1">
           {eliminated ? (
-            <div className="mb-1.5 text-[10.63px] uppercase tracking-kicker text-mist">
+            <div className="mb-1.5 text-[10.63px] text-mist">
               Eliminated
             </div>
           ) : null}
@@ -246,7 +246,7 @@ function AnswerOption({
         <button
           type="button"
           onClick={onToggleEliminate}
-          className="absolute right-3 top-3 rounded border border-rule bg-paper/95 px-1.5 py-0.5 text-[10.63px] uppercase tracking-kicker text-mist opacity-0 transition hover:border-ink hover:text-ink group-hover:opacity-100 focus-visible:opacity-100"
+          className="absolute right-3 top-3 rounded border border-rule bg-paper/95 px-1.5 py-0.5 text-[10.63px] text-mist opacity-0 transition hover:border-ink hover:text-ink group-hover:opacity-100 focus-visible:opacity-100"
           aria-label={`Toggle eliminate ${label}`}
           title="Eliminate choice"
         >
@@ -271,7 +271,7 @@ function SectionHeader({ kicker, title, sub, right }) {
         {sub ? <p className="mt-2 max-w-xl text-sm text-mist">{sub}</p> : null}
       </div>
       {right ? (
-        <div className="hidden text-[11.69px] uppercase tracking-kicker text-mist sm:block">
+        <div className="hidden text-[11.69px] text-mist sm:block">
           {right}
         </div>
       ) : null}
@@ -729,7 +729,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
       <Card className="p-10">
         <div className="flex flex-col items-center justify-center gap-3 text-sm text-mist">
           <Spinner />
-          <span className="text-[11.69px] uppercase tracking-kicker">
+          <span className="text-[11.69px]">
             Loading practice bank
           </span>
         </div>
@@ -751,7 +751,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
       <Card className="p-10">
         <div className="flex max-w-md flex-col items-center justify-center gap-3 text-sm text-mist">
           <Spinner />
-          <span className="text-[11.69px] uppercase tracking-kicker">Preparing retry set</span>
+          <span className="text-[11.69px]">Preparing retry set</span>
           <p className="text-center text-[13.81px] leading-relaxed">
             Up to 5 questions from what you missed and the same domain (and difficulty when we know
             it). You&apos;ll jump in right after this.
@@ -776,7 +776,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
     return (
       <div className="space-y-5 pb-4 sm:space-y-8 sm:pb-6">
         <SectionHeader
-          kicker="Practice / Configure"
+          kicker="Practice"
           title="Build a focused set"
           sub="Pick a slice of the bank and run questions one at a time — instant feedback after each answer."
           right={`${pool.length} in pool`}
@@ -792,7 +792,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
                 <div className="mt-1.5 stat-num text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
                   {pool.length}
                 </div>
-                <div className="mt-1 text-[11.69px] uppercase tracking-kicker text-mist">
+                <div className="mt-1 text-[11.69px] text-mist">
                   Match filters
                 </div>
               </div>
@@ -804,7 +804,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
                 <div className="mt-1.5 stat-num text-2xl font-semibold tabular-nums text-ink sm:text-3xl">
                   {sessionSize}
                 </div>
-                <div className="mt-1 text-[11.69px] uppercase tracking-kicker text-mist">
+                <div className="mt-1 text-[11.69px] text-mist">
                   Cap {Math.max(1, pool.length)}
                 </div>
               </div>
@@ -816,7 +816,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
                 <div className="mt-1.5 truncate font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
                   {subject === 'Both' ? 'Math + English' : subject}
                 </div>
-                <div className="mt-1 text-[11.69px] uppercase tracking-kicker text-mist">Subject</div>
+                <div className="mt-1 text-[11.69px] text-mist">Subject</div>
               </div>
             </div>
           </div>
@@ -996,7 +996,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
     return (
       <div className="space-y-5 pb-4 sm:space-y-8 sm:pb-6">
         <SectionHeader
-          kicker="Practice / Results"
+          kicker="Results"
           title="Round complete"
           sub="Score, how each domain went, and quick ways to drill what still needs work."
           right="This round"
@@ -1046,7 +1046,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
           >
             <div className="absolute left-0 top-0 h-full w-1 bg-ink/20" aria-hidden />
             <div
-              className="text-[10.63px] uppercase tracking-kicker"
+              className="text-[10.63px]"
               style={{ color: scoreStyle.kickerColor }}
             >
               Score
@@ -1198,7 +1198,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
                 Q{session.idx + 1}<span className="text-[12.75px] text-mist"> / {total}</span>
               </span>
               <span className="text-mist/40" aria-hidden>·</span>
-              <span className="text-[12.75px] uppercase tracking-kicker text-mist">
+              <span className="text-[12.75px] text-mist">
                 {q.subject} · {q.domain}
               </span>
               {isAdmin ? (
@@ -1210,7 +1210,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
             </div>
           </div>
           <div className="w-full sm:w-[240px]">
-            <div className="flex items-center justify-between text-[10.63px] uppercase tracking-kicker text-mist">
+            <div className="flex items-center justify-between text-[10.63px] text-mist">
               <span>Progress</span>
               <span className="stat-num text-ink">{Math.round(progress)}%</span>
             </div>
@@ -1233,16 +1233,16 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
           <Card className="overflow-hidden">
             {/* Meta row */}
             <div className="flex flex-wrap items-center gap-2 border-b border-rule px-5 py-3">
-              <span className="rounded-sm border border-ink bg-ink px-1.5 py-0.5 text-[10.63px] font-semibold uppercase tracking-kicker text-white">
+              <span className="rounded-sm border border-ink bg-ink px-1.5 py-0.5 text-[10.63px] font-semibold text-white">
                 {frq ? 'FRQ' : 'MCQ'}
               </span>
               {q.difficulty ? <DifficultyBadge difficulty={q.difficulty} /> : null}
               {q.skill ? (
-                <span className="max-w-[16rem] truncate rounded-sm border border-rule bg-paper px-1.5 py-0.5 text-[10.63px] uppercase tracking-kicker text-mist sm:max-w-[24rem]">
+                <span className="max-w-[16rem] truncate rounded-sm border border-rule bg-paper px-1.5 py-0.5 text-[10.63px] text-mist sm:max-w-[24rem]">
                   {q.skill}
                 </span>
               ) : null}
-              <span className="ml-auto hidden text-[11.69px] uppercase tracking-kicker text-mist sm:inline">
+              <span className="ml-auto hidden text-[11.69px] text-mist sm:inline">
                 {frq ? 'Free response' : 'Multiple choice'}
               </span>
             </div>
@@ -1273,7 +1273,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
                     <button
                       type="button"
                       onClick={() => setReportOpen(true)}
-                      className="shrink-0 rounded-sm border border-red-200 bg-red-50 px-2 py-1 text-[11.69px] font-semibold uppercase tracking-kicker text-red-800 transition-colors hover:border-red-300 hover:bg-red-100"
+                      className="shrink-0 rounded-sm border border-red-200 bg-red-50 px-2 py-1 text-[11.69px] font-semibold text-red-800 transition-colors hover:border-red-300 hover:bg-red-100"
                     >
                       Report question
                     </button>
@@ -1402,7 +1402,7 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.15 }}
-                      className="border border-dashed border-rule bg-canvas/40 px-4 py-2.5 text-center text-[11.69px] uppercase tracking-kicker text-mist"
+                      className="border border-dashed border-rule bg-canvas/40 px-4 py-2.5 text-center text-[11.69px] text-mist"
                     >
                       Select an answer for instant feedback
                     </motion.div>

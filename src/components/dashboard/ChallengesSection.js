@@ -26,12 +26,12 @@ export function ChallengesSection({ challenges, loading, className }) {
     <section className={clsx('space-y-4', className)}>
       <div className="flex items-baseline justify-between pb-2">
         <div>
-          <div className="kicker">02 / Challenges</div>
+          <div className="kicker">Challenges</div>
           <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink">
             Built from today’s reps
           </h2>
         </div>
-        <div className="hidden text-[11.69px] uppercase tracking-kicker text-mist sm:block">
+        <div className="hidden text-[11.69px] text-mist sm:block">
           No filler XP
         </div>
       </div>
@@ -76,7 +76,7 @@ export function ChallengesSection({ challenges, loading, className }) {
                       <span className="stat-num text-ink">
                         {c.status === 'locked' ? '—' : `${prog} / ${c.target}`}
                       </span>
-                      <span className="uppercase tracking-kicker">
+                      <span className="">
                         {Math.round((prog / max) * 100)}%
                       </span>
                     </div>

@@ -48,7 +48,7 @@ export function TopicStrengthCard({ title, topics, variant, className }) {
                 />
               </div>
               <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="truncate text-[10.63px] uppercase tracking-kicker text-mist">
+                <span className="truncate text-[10.63px] text-mist">
                   {t.subject}
                 </span>
                 {improve ? (

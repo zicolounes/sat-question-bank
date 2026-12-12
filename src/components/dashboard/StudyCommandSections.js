@@ -86,11 +86,11 @@ export function TodaysPlanBlock({
           {loading ? (
             <div className="flex items-center gap-3 px-6 py-10 text-sm text-mist">
               <Spinner />
-              <span className="text-[11.69px] uppercase tracking-kicker">Loading plan</span>
+              <span className="text-[11.69px]">Loading plan</span>
             </div>
           ) : merged ? (
             <div className="px-6 py-6 sm:px-8 sm:py-8">
-              <div className="text-[11.69px] uppercase tracking-kicker text-mist">
+              <div className="text-[11.69px] text-mist">
                 Next best practice
               </div>
               <h3 className="font-display mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -146,7 +146,7 @@ export function TodaysPlanBlock({
           {loading ? (
             <div className="flex items-center gap-3 px-5 py-8 text-sm text-mist">
               <Spinner />
-              <span className="text-[11.69px] uppercase tracking-kicker">Loading skills</span>
+              <span className="text-[11.69px]">Loading skills</span>
             </div>
           ) : !weakTopics.length ? (
             <p className="px-5 py-6 text-sm leading-relaxed text-mist">
@@ -164,7 +164,7 @@ export function TodaysPlanBlock({
                     <DashProgressBar value={t.pct} max={100} height="h-px" palette="byPercent" />
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-3">
-                    <span className="text-[10.63px] uppercase tracking-kicker text-mist">
+                    <span className="text-[10.63px] text-mist">
                       {t.total != null ? `${t.total} attempted` : '—'}
                     </span>
                     <Link to={practiceHref({ subject: t.subject, skill: t.skill })}>
@@ -200,7 +200,7 @@ function ContinueCard({ title, body, to, loading }) {
       ) : (
         <p className="mt-3 flex-1 text-sm font-medium leading-snug text-ink">{body}</p>
       )}
-      <div className="mt-4 text-[10.63px] uppercase tracking-kicker text-accent group-hover:underline">
+      <div className="mt-4 text-[10.63px] text-accent group-hover:underline">
         Open →
       </div>
     </Link>

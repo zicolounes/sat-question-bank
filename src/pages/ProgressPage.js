@@ -137,7 +137,7 @@ export function ProgressPage({ studentId }) {
           <Card className="p-6">
             <div className="flex items-center gap-3 text-sm text-mist">
               <Spinner />
-              <span className="text-[11.69px] uppercase tracking-kicker">Loading progress</span>
+              <span className="text-[11.69px]">Loading progress</span>
             </div>
           </Card>
         </PageBand>
@@ -182,7 +182,7 @@ export function ProgressPage({ studentId }) {
     <div className="pb-0">
       <PageBand tone="light" flushTop>
         <PageIntro
-          kicker="Account / Progress"
+          kicker="Progress"
           title="Where you are"
           sub="Your last 30 days and lifetime totals — depth without noise."
         />
@@ -253,7 +253,7 @@ export function ProgressPage({ studentId }) {
           <div className="rounded-sm bg-canvas-deep/50 px-4 py-5 ring-1 ring-rule/50">
             <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
               <div className="kicker text-accent">Daily volume</div>
-              <div className="text-[10.63px] uppercase tracking-kicker text-mist">
+              <div className="text-[10.63px] text-mist">
                 Oldest → newest · hover a square for that day
               </div>
             </div>
@@ -327,7 +327,7 @@ export function ProgressPage({ studentId }) {
               >
                 <div>
                   <div className={clsx('kicker', isMath ? 'text-accent' : 'text-iris')}>{row.label}</div>
-                  <div className="mt-1 text-[11.69px] uppercase tracking-kicker text-mist">
+                  <div className="mt-1 text-[11.69px] text-mist">
                     <span className="stat-num text-ink">{s.attempts}</span> attempts ·{' '}
                     <span className={clsx('stat-num font-semibold', isMath ? 'text-accent' : 'text-iris')}>
                       {s.pct}%
@@ -365,7 +365,7 @@ export function ProgressPage({ studentId }) {
               >
                 <div>
                   <div className={clsx('kicker', DIFF_KICKER[d])}>{d}</div>
-                  <div className="mt-1 text-[11.69px] uppercase tracking-kicker text-mist">
+                  <div className="mt-1 text-[11.69px] text-mist">
                     <span className="stat-num text-ink">{s.attempts}</span> attempts ·{' '}
                     <span className="stat-num font-semibold text-accent">{s.pct}%</span>
                   </div>
@@ -447,7 +447,7 @@ export function ProgressPage({ studentId }) {
           ) : (
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
-                <tr className="border-b border-rule/80 bg-accent/[0.08] text-[10.63px] uppercase tracking-kicker">
+                <tr className="border-b border-rule/80 bg-accent/[0.08] text-[10.63px]">
                   {[
                     { key: 'subject', label: 'Subject' },
                     { key: 'domain', label: 'Domain' },

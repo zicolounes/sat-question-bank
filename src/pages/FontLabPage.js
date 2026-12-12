@@ -88,7 +88,7 @@ export function FontLabPage() {
 
       <section className="mt-6 rounded border border-rule bg-paper p-4 shadow-soft">
         <h2 className="font-display text-lg font-bold text-ink">Stacks (CSS font-family values)</h2>
-        <label className="mt-4 block text-xs font-semibold uppercase tracking-kicker text-mist">
+        <label className="mt-4 block text-xs font-semibold text-mist">
           Sans / body (<code className="normal-case">--font-sans</code>)
         </label>
         <textarea
@@ -97,7 +97,7 @@ export function FontLabPage() {
           value={sans}
           onChange={(e) => setSans(e.target.value)}
         />
-        <label className="mt-3 block text-xs font-semibold uppercase tracking-kicker text-mist">
+        <label className="mt-3 block text-xs font-semibold text-mist">
           Display / headings (<code className="normal-case">--font-display</code>)
         </label>
         <textarea
@@ -106,7 +106,7 @@ export function FontLabPage() {
           value={display}
           onChange={(e) => setDisplay(e.target.value)}
         />
-        <label className="mt-3 block text-xs font-semibold uppercase tracking-kicker text-mist">
+        <label className="mt-3 block text-xs font-semibold text-mist">
           Code stack (<code className="normal-case">--font-mono</code>, defaults to body)
         </label>
         <textarea
@@ -115,7 +115,7 @@ export function FontLabPage() {
           value={mono}
           onChange={(e) => setMono(e.target.value)}
         />
-        <label className="mt-3 block text-xs font-semibold uppercase tracking-kicker text-mist">
+        <label className="mt-3 block text-xs font-semibold text-mist">
           Optional Google Fonts CSS URL
         </label>
         <input

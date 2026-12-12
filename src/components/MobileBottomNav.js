@@ -6,7 +6,7 @@ const TABS = [
   { to: '/', label: 'Home', end: true },
   { to: '/practice', label: 'Practice', accent: true },
   { to: '/progress', label: 'Progress' },
-  { to: '/leaderboard', label: 'Ranks' },
+  { to: '/leaderboard', label: 'Leaderboard' },
   { to: '/profile', label: 'Profile' },
 ];
 
@@ -24,9 +24,8 @@ export function MobileBottomNav() {
               <>
                 <span
                   className={clsx(
-                    'text-[10px] font-semibold uppercase tracking-[0.06em]',
-                    accent && !isActive && 'text-accent',
-                    isActive ? 'text-white' : accent ? 'text-accent/80' : 'text-white/45'
+                    'text-[10px] font-semibold ',
+                    isActive ? 'text-white' : accent ? 'text-pencil' : 'text-white/55'
                   )}
                 >
                   {label}
@@ -34,7 +33,7 @@ export function MobileBottomNav() {
                 <span
                   className={clsx(
                     'h-0.5 w-5 rounded-full transition-opacity',
-                    isActive ? 'bg-accent opacity-100' : 'opacity-0'
+                    isActive ? 'bg-pencil opacity-100' : 'opacity-0'
                   )}
                   aria-hidden
                 />

@@ -45,7 +45,7 @@ export function VerifyEmailPage({ email, isAdmin, isVerified, onVerified }) {
 
   return (
     <div className="mx-auto max-w-xl py-12">
-      <div className="kicker">Account / Verify</div>
+      <div className="kicker">Verify your email</div>
       <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink">
         Verify your email
       </h1>

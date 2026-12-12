@@ -16,24 +16,20 @@ import {
 } from '../components/dashboard/StudyCommandSections';
 import { useStudentDashboardStats } from '../hooks/useStudentDashboardStats';
 import { useUserProfile } from '../context/UserProfileContext';
-import { BentoStatCard } from '../components/dashboard/BentoStatCard';
-import { IconFlame, IconTarget, IconTrendUp } from '../components/dashboard/DashIcons';
 import { PageBand, PageContent } from '../components/PageBand';
 
 /** Small editorial heading for in-page sections. */
-function SectionLabel({ index, title, sub, right }) {
+function SectionLabel({ title, sub, right }) {
   return (
     <div className="mb-3 flex items-baseline justify-between pb-1">
       <div>
-        <div className="kicker">
-          {index} / {title}
-        </div>
+        <div className="kicker">{title}</div>
         {sub ? (
           <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink">{sub}</h2>
         ) : null}
       </div>
       {right ? (
-        <div className="text-[11.69px] font-semibold tracking-[0.08em] uppercase text-mist">{right}</div>
+        <div className="text-[11.69px] font-semibold text-mist">{right}</div>
       ) : null}
     </div>
   );
@@ -68,10 +64,6 @@ export function DashboardPage({ studentId }) {
     setPlanPickIdx((i) => (i + 1) % n);
   }
 
-  const todayLeft = Math.max(
-    0,
-    Number(dashboard.dailyProgress?.goal ?? 15) - Number(dashboard.dailyProgress?.completed ?? 0)
-  );
 
   return (
     <div className="pb-0">
@@ -98,7 +90,7 @@ export function DashboardPage({ studentId }) {
         <Card className="p-8">
           <div className="flex flex-col items-center justify-center gap-3 text-sm text-mist">
             <Spinner />
-            <span className="text-[11.69px] uppercase tracking-kicker">
+            <span className="text-[11.69px]">
               Loading practice hub
             </span>
           </div>
@@ -133,47 +125,9 @@ export function DashboardPage({ studentId }) {
             />
           </PageBand>
 
-          <PageBand tone="dark">
-            <SectionLabel index="02" title="Stats" sub="Where you are right now" />
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <BentoStatCard
-                icon={IconFlame}
-                label="Current streak"
-                value={`${dashboard.currentStreak} d`}
-                hint={`Best ? ${dashboard.longestStreak}`}
-                tone="accent"
-                loading={showStatsLoading}
-              />
-              <BentoStatCard
-                icon={IconTarget}
-                label="Today's goal"
-                value={`${dashboard.dailyProgress.completed} / ${dashboard.dailyProgress.goal}`}
-                hint={`${todayLeft} left`}
-                tone="honey"
-                loading={showStatsLoading}
-                progress={{
-                  value: dashboard.dailyProgress.completed,
-                  max: Math.max(1, Number(dashboard.dailyProgress.goal) || 15),
-                }}
-              />
-              <BentoStatCard
-                icon={IconTrendUp}
-                label="Weekly accuracy"
-                value={`${dashboard.weekAccuracyPct ?? 0}%`}
-                hint="Last 7 days"
-                tone="jade"
-                loading={showStatsLoading}
-                progress={{
-                  value: dashboard.weekAccuracyPct ?? 0,
-                  max: 100,
-                }}
-              />
-            </div>
-          </PageBand>
 
-          <PageBand tone="light">
+          <PageBand tone="dark">
             <SectionLabel
-              index="03"
               title="Today's plan"
               sub="What to work on next"
             />
@@ -186,9 +140,8 @@ export function DashboardPage({ studentId }) {
             />
           </PageBand>
 
-          <PageBand tone="dark">
+          <PageBand tone="light">
             <SectionLabel
-              index="04"
               title="Continue where you left off"
               sub="Pick up threads"
             />
@@ -200,7 +153,7 @@ export function DashboardPage({ studentId }) {
             />
           </PageBand>
 
-          <PageBand tone="light">
+          <PageBand tone="dark">
             <ChallengesSection challenges={dashboard.challenges} loading={showStatsLoading} />
           </PageBand>
 
@@ -220,8 +173,8 @@ export function DashboardPage({ studentId }) {
             </PageContent>
           ) : null}
 
-          <PageBand tone="dark">
-            <SectionLabel index="05" title="Library" sub="What's in the bank" />
+          <PageBand tone="light">
+            <SectionLabel title="Library" sub="What's in the bank" />
             <QuestionBankSummaryCard questions={questions} isAdmin={isAdmin} />
           </PageBand>
         </>

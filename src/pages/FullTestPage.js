@@ -293,7 +293,7 @@ function QuestionCard({ question, answer, onAnswer, flagged, onToggleFlag, disab
       {/* Question header */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-mist">
+          <span className="text-xs font-semibold text-mist">
             {question.domain}
           </span>
           {question.skill && (
@@ -382,7 +382,7 @@ function QuestionCard({ question, answer, onAnswer, flagged, onToggleFlag, disab
               >
                 <span
                   className={clsx(
-                    'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded border text-xs font-semibold',
+                    'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] text-xs font-semibold',
                     selected
                       ? 'border-accent bg-accent text-white'
                       : 'border-ink bg-paper text-ink'

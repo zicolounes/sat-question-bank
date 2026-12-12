@@ -42,7 +42,7 @@ export function RecentActivityCard({ items, loading, className }) {
               <li key={item.id} className="px-5 py-4 transition-colors hover:bg-canvas/40">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className={clsx('kicker', k.tone)}>{k.label}</span>
-                  <span className="text-[10.63px] uppercase tracking-kicker text-mist">
+                  <span className="text-[10.63px] text-mist">
                     {item.timeLabel}
                   </span>
                 </div>

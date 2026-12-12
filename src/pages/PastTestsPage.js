@@ -61,7 +61,7 @@ function AttemptCard({ attempt }) {
             <div className="mt-1.5 text-[11.69px] font-medium text-mist">Full-length practice test</div>
           </div>
           <span
-            className="shrink-0 pt-6 text-[11.69px] font-semibold uppercase tracking-kicker text-accent opacity-0 transition-opacity group-hover:opacity-100"
+            className="shrink-0 pt-6 text-[11.69px] font-semibold text-accent opacity-0 transition-opacity group-hover:opacity-100"
             aria-hidden
           >
             Open →
@@ -89,7 +89,7 @@ function AttemptCard({ attempt }) {
           </div>
         </div>
 
-        <div className="mt-auto border-t border-rule bg-canvas/50 px-5 py-3 text-center text-[10.63px] uppercase tracking-kicker text-mist">
+        <div className="mt-auto border-t border-rule bg-canvas/50 px-5 py-3 text-center text-[10.63px] text-mist">
           RW M2 {rwRoute} · Math M2 {mathRoute}
         </div>
       </Card>
@@ -104,7 +104,7 @@ function PastTestsIndex({ studentId }) {
     <div className="pb-0">
       <PageBand tone="light" flushTop>
         <PageIntro
-          kicker="Tests / History"
+          kicker="Practice tests"
           title="Past practice tests"
           sub="Bluebook-style score history — open an attempt to review mistakes and explanations."
           actions={
@@ -173,7 +173,7 @@ function PastTestDetail({ studentId }) {
     return (
       <div className="pb-0">
         <PageBand tone="light" flushTop>
-          <PageIntro kicker="Tests / Not found" title="Attempt not found" />
+          <PageIntro kicker="Practice tests" title="Attempt not found" />
           <Button variant="secondary" onClick={() => navigate('/tests')}>
             Back to history
           </Button>
@@ -190,7 +190,7 @@ function PastTestDetail({ studentId }) {
     <div className="pb-0">
       <PageBand tone="light" flushTop>
         <PageIntro
-          kicker="Tests / Attempt"
+          kicker="Practice test"
           title="Full-length SAT practice"
           sub={`Completed ${formatDate(attempt.completedAt || attempt.createdAt)}`}
           actions={

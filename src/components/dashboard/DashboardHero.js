@@ -37,7 +37,7 @@ function DailyMixRow({ label, done, target, loading, tone = 'math' }) {
       <div className="flex items-baseline justify-between gap-2">
         <span
           className={clsx(
-            'text-[11.69px] font-semibold uppercase tracking-kicker',
+            'text-[11.69px] font-semibold ',
             loading ? 'text-mist' : t.label
           )}
         >
@@ -94,7 +94,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
       <div className="grid gap-4 pt-1 sm:gap-5 sm:pt-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,44rem)] lg:items-start lg:gap-8 xl:gap-10">
         <div className="flex flex-col pt-2 sm:pt-4 lg:pt-12">
           <div>
-            <div className="kicker">{loading ? 'Syncing' : '01 / Today'}</div>
+            <div className="kicker">{loading ? 'Syncing' : 'Today'}</div>
             {loading ? (
             <div className="space-y-3">
               <SkeletonLine className="h-12 w-[88%] max-w-2xl" />
@@ -113,31 +113,27 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-mist sm:mt-4 sm:text-[15.94px]">
                 {data.subtitle}
               </p>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+              {/* One obvious next step, one bigger option, and a quiet link. */}
+              <div className="mt-4 flex flex-col gap-2 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <Link
-                  to="/full-test"
-                  className="type-nav-cta col-span-2 inline-flex h-10 items-center justify-center gap-2 rounded-sm bg-accent px-4 text-sm leading-none text-white shadow-sm preserve-brand-colors transition-colors hover:bg-accent-hover active:bg-accent-deep ring-1 ring-black/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:col-span-1 sm:h-12 sm:px-6"
+                  to="/practice"
+                  id="sat-nav-practice-hero"
+                  className="nav-practice-tab type-nav-cta inline-flex h-12 items-center justify-center gap-2 rounded-md px-6 text-base leading-none shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                 >
-                  Full practice test
+                  Start practicing
                   <span aria-hidden className="leading-none">
                     →
                   </span>
                 </Link>
                 <Link
-                  to="/practice"
-                  className="type-nav-cta inline-flex h-10 items-center justify-center gap-2 rounded-sm border-2 border-accent px-3 text-sm leading-none text-accent sm:h-12 sm:px-6 transition-colors hover:bg-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                  to="/full-test"
+                  className="type-nav-cta inline-flex h-12 items-center justify-center rounded-md border border-ink/20 bg-paper px-5 text-base text-ink transition-colors hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                 >
-                  Practice
-                </Link>
-                <Link
-                  to="/tests"
-                  className="type-nav-cta inline-flex h-10 items-center justify-center rounded-sm bg-paper px-3 text-sm text-ink shadow-soft sm:h-12 sm:px-6 transition-colors hover:bg-canvas/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                >
-                  Past tests
+                  Take a full practice test
                 </Link>
                 <Link
                   to="/review"
-                  className="type-nav-cta col-span-2 inline-flex h-10 items-center justify-center rounded-sm border border-ink px-3 text-sm text-ink transition-colors hover:bg-ink hover:text-white sm:col-span-1 sm:h-12 sm:px-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                  className="type-nav-cta inline-flex h-10 items-center justify-center px-2 text-base text-accent underline decoration-pencil decoration-2 underline-offset-4 hover:decoration-ink sm:h-12"
                 >
                   Review mistakes
                 </Link>

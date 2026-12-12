@@ -39,7 +39,7 @@ function StatCell({ label, value, sub, tone = 'ink' }) {
       <div className={`kicker ${toneClass}`}>{label}</div>
       <div className="mt-1 stat-num text-base font-semibold text-ink">{value}</div>
       {sub ? (
-        <div className="mt-1 text-[10.63px] uppercase tracking-kicker text-mist">
+        <div className="mt-1 text-[10.63px] text-mist">
           {sub}
         </div>
       ) : null}
@@ -150,7 +150,7 @@ export function AdminStudentsPage() {
       <Card className="p-6">
         <div className="flex items-center gap-3 text-sm text-mist">
           <Spinner />
-          <span className="text-[11.69px] uppercase tracking-kicker">
+          <span className="text-[11.69px]">
             Loading practice logs
           </span>
         </div>
@@ -171,7 +171,7 @@ export function AdminStudentsPage() {
   return (
     <div className="space-y-8 pb-8">
       <div className="mb-6">
-        <div className="kicker">Instructor / Class</div>
+        <div className="kicker">Students</div>
         <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Class activity
         </h1>
@@ -207,7 +207,7 @@ export function AdminStudentsPage() {
                   <div className="kicker">Student</div>
                   <div className="font-display mt-1 text-lg font-bold text-ink">{r.name}</div>
                   <div className="mt-0.5 truncate text-sm text-mist">{r.email}</div>
-                  <div className="mt-2 text-[10.63px] uppercase tracking-kicker text-mist">
+                  <div className="mt-2 text-[10.63px] text-mist">
                     Last · {formatLastActive(r.lastActive)} · uid {r.studentId.slice(0, 8)}…
                   </div>
                 </div>
@@ -236,7 +236,7 @@ export function AdminStudentsPage() {
                       </div>
                       <span className="stat-num text-sm text-ink">{r.weekAcc}%</span>
                     </div>
-                    <div className="mt-1 text-[10.63px] uppercase tracking-kicker text-mist">
+                    <div className="mt-1 text-[10.63px] text-mist">
                       {r.weekTotal} tries
                     </div>
                   </div>

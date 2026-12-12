@@ -108,7 +108,7 @@ export function ReviewMistakesPage({ studentId }) {
       <Card className="p-8">
         <div className="flex items-center gap-3 text-sm text-mist">
           <Spinner />
-          <span className="text-[11.69px] uppercase tracking-kicker">Loading mistakes</span>
+          <span className="text-[11.69px]">Loading mistakes</span>
         </div>
       </Card>
     );
@@ -134,7 +134,7 @@ export function ReviewMistakesPage({ studentId }) {
     <div className="space-y-10 pb-8">
       {/* Editorial header */}
       <div className="mb-6">
-        <div className="kicker">Review / Mistakes</div>
+        <div className="kicker">Review</div>
         <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           What to fix next
         </h1>
@@ -153,7 +153,7 @@ export function ReviewMistakesPage({ studentId }) {
               ? `Start review · ${previewCount} ${previewCount === 1 ? 'question' : 'questions'}`
               : 'Start review'}
           </Button>
-          <span className="text-[11.69px] uppercase tracking-kicker text-mist">
+          <span className="text-[11.69px] text-mist">
             {items.length} mistake{items.length === 1 ? '' : 's'} in window
           </span>
         </div>
@@ -163,7 +163,7 @@ export function ReviewMistakesPage({ studentId }) {
         <Card className="overflow-hidden">
           <div className="flex items-baseline justify-between border-b border-rule px-5 py-3">
             <div className="kicker">Recent misses</div>
-            <div className="text-[11.69px] uppercase tracking-kicker text-mist">
+            <div className="text-[11.69px] text-mist">
               Last 30 days
             </div>
           </div>

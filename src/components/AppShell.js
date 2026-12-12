@@ -9,7 +9,7 @@ import { MobileBottomNav } from './MobileBottomNav';
 
 const CORE_NAV = [
   { to: '/progress', label: 'Progress' },
-  { to: '/tests', label: 'Tests' },
+  { to: '/tests', label: 'Practice tests' },
   { to: '/profile', label: 'Profile' },
   { to: '/leaderboard', label: 'Leaderboard' },
 ];
@@ -95,14 +95,9 @@ export function AppShell({
   const testLocked = Boolean(fullTestLock?.locked);
   const activeTitle = publicProfile?.activeTitle;
   const displayName = String(studentFirstName ?? '').trim();
-  const firstName = displayName.split(/\s+/)[0] || '';
   const showAdminStrip =
     isAdmin || questionReportsNavVisible || (isAdmin && fontLabNavVisible());
-  const brandKicker = isAdmin
-    ? 'Instructor console'
-    : firstName
-      ? `${firstName}'s hub`
-      : 'Practice hub';
+  const brandKicker = isAdmin ? 'Instructor console' : 'by Lounes Learning';
 
   return (
     <div className="min-h-full overflow-x-hidden">
@@ -117,13 +112,13 @@ export function AppShell({
           <NavLink to="/" className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3">
             <div
               id="sat-brand-mark"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm preserve-brand-colors"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md preserve-brand-colors"
             >
-              <span className="text-[14px] font-bold tracking-tight">LL</span>
+              <span className="brand-mark-text">LLS</span>
             </div>
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="font-display text-[15px] font-bold leading-none tracking-tight text-white sm:text-[17px]">
-                SAT Bank
+                SAT Prep
               </span>
               <span className="hidden kicker-on-dark leading-none sm:block">{brandKicker}</span>
             </div>
@@ -164,15 +159,14 @@ export function AppShell({
 
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             {displayName ? (
-              <div className="hidden max-w-[14rem] text-right md:block lg:max-w-[16rem]">
-                <div className="kicker-on-dark leading-none">Signed in</div>
-                <div className="mt-1 truncate text-[15px] font-semibold leading-tight text-white">
-                  {displayName}
-                  {activeTitle ? (
-                    <span className="chrome-title-badge ml-1.5">{activeTitle}</span>
-                  ) : null}
-                </div>
-              </div>
+              <NavLink
+                to="/profile"
+                title="Your profile"
+                className="hidden max-w-[14rem] truncate rounded-sm px-1 text-right text-[15px] font-semibold leading-tight text-white/90 hover:text-white md:block lg:max-w-[16rem]"
+              >
+                {displayName}
+                {activeTitle ? <span className="chrome-title-badge ml-1.5">{activeTitle}</span> : null}
+              </NavLink>
             ) : null}
 
             <button type="button" onClick={onLogout} className="chrome-ghost-btn">
@@ -270,7 +264,7 @@ export function AppShell({
             APP_CONTENT_MAX
           )}
         >
-          <div className="kicker">SAT Bank · {new Date().getFullYear()}</div>
+          <div className="kicker">Lounes Learning SAT Prep · {new Date().getFullYear()}</div>
           <div className="kicker">
             {isAdmin ? 'Built for focused reps · Firebase' : 'Built for focused SAT practice'}
           </div>

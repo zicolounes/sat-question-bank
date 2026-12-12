@@ -37,7 +37,7 @@ export function LeaderboardPage({ studentId }) {
     <div className="pb-0">
       <PageBand tone="light" flushTop>
         <PageIntro
-          kicker="Class / Leaderboard"
+          kicker="Leaderboard"
           title="Top of the class"
           sub="Ranked by total XP. Practice consistently and your name moves up — titles are earned from badges on your profile."
         />
@@ -48,7 +48,7 @@ export function LeaderboardPage({ studentId }) {
           <Card className="p-8">
             <div className="flex items-center gap-3 text-sm text-mist">
               <Spinner />
-              <span className="text-[11.69px] uppercase tracking-kicker">Loading ranks</span>
+              <span className="text-[11.69px]">Loading ranks</span>
             </div>
           </Card>
         ) : error ? (
@@ -58,7 +58,7 @@ export function LeaderboardPage({ studentId }) {
           </Card>
         ) : (
           <Card className="overflow-hidden">
-            <div className="grid grid-cols-[3rem_1fr_4rem_5rem] items-center gap-3 border-b border-rule px-5 py-3 text-[11.69px] uppercase tracking-kicker text-mist">
+            <div className="grid grid-cols-[3rem_1fr_4rem_5rem] items-center gap-3 border-b border-rule px-5 py-3 text-[11.69px] text-mist">
               <span>#</span>
               <span>Learner</span>
               <span className="text-right">Lv</span>
@@ -90,7 +90,7 @@ export function LeaderboardPage({ studentId }) {
                             {r.displayName || 'Student'}
                           </span>
                           {r.activeTitle ? (
-                            <span className="shrink-0 text-[10.63px] uppercase tracking-kicker text-accent">
+                            <span className="shrink-0 text-[10.63px] text-accent">
                               · {r.activeTitle}
                             </span>
                           ) : null}

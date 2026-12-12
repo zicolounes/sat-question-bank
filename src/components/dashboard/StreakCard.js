@@ -13,7 +13,7 @@ export function StreakCard({ data, loading, className }) {
     <Card className={clsx('overflow-hidden', className)}>
       <div className="flex items-baseline justify-between px-5 py-3">
         <div className="kicker">Rhythm</div>
-        <div className="text-[11.69px] font-semibold tracking-[0.08em] uppercase text-mist tabular-nums">
+        <div className="text-[11.69px] font-semibold text-mist tabular-nums">
           {activeThisWeek} / 7 days
         </div>
       </div>
@@ -61,7 +61,7 @@ export function StreakCard({ data, loading, className }) {
         <div className="mt-3 grid grid-cols-7 gap-1.5">
           {DAY_LABELS.map((label, i) => (
             <div key={`${label}-${i}`} className="flex flex-col items-center gap-1.5">
-              <span className="text-[10.63px] font-semibold tracking-[0.08em] uppercase text-mist">
+              <span className="text-[10.63px] font-semibold text-mist">
                 {label}
               </span>
               <span

@@ -64,16 +64,16 @@ export function QuestionCard({ question, onDelete, defaultExpanded, canEdit }) {
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <DifficultyBadge difficulty={question.difficulty} />
             {frq ? (
-              <span className="rounded-sm border border-rule bg-paper px-1.5 py-0.5 text-[10.63px] font-semibold uppercase tracking-kicker text-mist">
+              <span className="rounded-sm border border-rule bg-paper px-1.5 py-0.5 text-[10.63px] font-semibold text-mist">
                 FRQ
               </span>
             ) : (
-              <span className="rounded-sm border border-rule bg-paper px-1.5 py-0.5 text-[10.63px] font-semibold uppercase tracking-kicker text-mist">
+              <span className="rounded-sm border border-rule bg-paper px-1.5 py-0.5 text-[10.63px] font-semibold text-mist">
                 MCQ
               </span>
             )}
             {isAdmin ? (
-              <span className="rounded-sm border border-ink bg-ink px-1.5 py-0.5 text-[10.63px] font-semibold uppercase tracking-kicker text-white">
+              <span className="rounded-sm border border-ink bg-ink px-1.5 py-0.5 text-[10.63px] font-semibold text-white">
                 ID {question.id}
               </span>
             ) : null}

@@ -46,7 +46,7 @@ export function QuestionReportsDevPage({ viewerEmail }) {
       {!loading && !err ? (
         <div className="overflow-x-auto rounded border border-rule bg-paper">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-rule bg-canvas/80 text-[11.69px] uppercase tracking-kicker text-mist">
+            <thead className="border-b border-rule bg-canvas/80 text-[11.69px] text-mist">
               <tr>
                 <th className="px-3 py-2">When</th>
                 <th className="px-3 py-2">Q ID</th>

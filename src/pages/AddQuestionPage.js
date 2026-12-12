@@ -18,7 +18,7 @@ export function AddQuestionPage() {
   return (
     <div className="space-y-6 pb-8">
       <div className="mb-6">
-        <div className="kicker">Instructor / Bank</div>
+        <div className="kicker">Question bank</div>
         <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Add question
         </h1>

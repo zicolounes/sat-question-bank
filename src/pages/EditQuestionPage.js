@@ -30,7 +30,7 @@ export function EditQuestionPage() {
       <Card className="p-6">
         <div className="flex items-center gap-3 text-sm text-mist">
           <Spinner />
-          <span className="text-[11.69px] uppercase tracking-kicker">Loading</span>
+          <span className="text-[11.69px]">Loading</span>
         </div>
       </Card>
     );
@@ -62,7 +62,7 @@ export function EditQuestionPage() {
   return (
     <div className="space-y-6 pb-8">
       <div className="mb-6">
-        <div className="kicker">Instructor / Bank</div>
+        <div className="kicker">Question bank</div>
         <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Edit question <span className="stat-num text-mist">#{existing.id}</span>
         </h1>

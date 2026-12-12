@@ -50,7 +50,7 @@ export function BentoStatCard({
         )}
 
         {hint && !loading ? (
-          <div className="mt-2 text-[11.69px] font-semibold tracking-[0.08em] uppercase text-mist">
+          <div className="mt-2 text-[11.69px] font-semibold text-mist">
             {hint}
           </div>
         ) : null}

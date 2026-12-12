@@ -112,21 +112,12 @@ export function AuthGate({ onAuthenticated }) {
       <aside className="relative hidden flex-col justify-between bg-ink p-8 text-white lg:flex lg:p-9">
         <div>
           <div className="flex items-center gap-3">
-            <div
-              className="flex h-9 w-9 items-center justify-center rounded-sm bg-accent text-sm font-bold preserve-brand-colors"
-              style={{
-                backgroundColor: '#0337E1',
-                color: '#ffffff',
-                WebkitTextFillColor: '#ffffff',
-              }}
-            >
-              LL
+            <div className="brand-mark flex h-10 w-10 items-center justify-center rounded-md">
+              <span className="brand-mark-text">LLS</span>
             </div>
             <div>
-              <div className="font-display text-base font-bold leading-none">SAT Bank</div>
-              <div className="mt-1 text-[10.63px] font-semibold tracking-[0.08em] uppercase text-white/60">
-                Practice · v0.1
-              </div>
+              <div className="font-display text-lg font-bold leading-none">SAT Prep</div>
+              <div className="mt-1 text-xs text-white/60">by Lounes Learning</div>
             </div>
           </div>
         </div>
@@ -142,19 +133,19 @@ export function AuthGate({ onAuthenticated }) {
 
         <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-4">
           <div>
-            <div className="text-[10.63px] font-semibold tracking-[0.08em] uppercase text-white/50">
+            <div className="text-[10.63px] font-semibold text-white/50">
               Practice questions
             </div>
             <div className="mt-1 stat-num text-xl font-semibold">463+</div>
           </div>
           <div>
-            <div className="text-[10.63px] font-semibold tracking-[0.08em] uppercase text-white/50">
+            <div className="text-[10.63px] font-semibold text-white/50">
               SAT skills
             </div>
             <div className="mt-1 stat-num text-xl font-semibold">29</div>
           </div>
           <div>
-            <div className="text-[10.63px] font-semibold tracking-[0.08em] uppercase text-white/50">
+            <div className="text-[10.63px] font-semibold text-white/50">
               SAT domains
             </div>
             <div className="mt-1 stat-num text-xl font-semibold">8</div>
@@ -165,7 +156,17 @@ export function AuthGate({ onAuthenticated }) {
       {/* Right: form panel */}
       <main className="flex min-h-0 flex-col justify-center overflow-y-auto px-5 py-5 sm:px-10 sm:py-6 lg:px-12 lg:py-5">
         <div className="mx-auto w-full max-w-[22rem] sm:max-w-md">
-          <div className="kicker">Account / {mode === 'signup' ? 'Sign up' : 'Log in'}</div>
+          {/* Phones and tablets don't show the brand panel, so the brand goes above the form. */}
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <div className="brand-mark flex h-10 w-10 items-center justify-center rounded-md">
+              <span className="brand-mark-text">LLS</span>
+            </div>
+            <div>
+              <div className="font-display text-lg font-bold leading-none text-ink">SAT Prep</div>
+              <div className="mt-1 text-xs text-mist">by Lounes Learning</div>
+            </div>
+          </div>
+          <div className="kicker">{mode === 'signup' ? 'New account' : 'Log in'}</div>
           <h2 className="font-display mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[1.65rem]">
             {mode === 'signup' ? 'Create your account' : 'Welcome back'}
           </h2>
@@ -203,7 +204,7 @@ export function AuthGate({ onAuthenticated }) {
                 </Button>
                 <div className="flex items-center gap-2 py-0">
                   <div className="h-px flex-1 bg-rule" />
-                  <span className="text-[10.63px] font-semibold tracking-[0.08em] uppercase text-mist">
+                  <span className="text-[10.63px] font-semibold text-mist">
                     or with email
                   </span>
                   <div className="h-px flex-1 bg-rule" />
@@ -271,7 +272,7 @@ export function AuthGate({ onAuthenticated }) {
             {mode === 'signup' ? 'Already have an account? ' : 'New here? '}
             <button
               type="button"
-              className="font-semibold uppercase tracking-kicker text-ink underline-offset-4 hover:underline"
+              className="font-semibold text-ink underline-offset-4 hover:underline"
               onClick={() => {
                 setError('');
                 setMode((m) => (m === 'signup' ? 'login' : 'signup'));
