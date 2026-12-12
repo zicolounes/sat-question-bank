@@ -51,6 +51,35 @@ npm start
 
 Open `http://localhost:3000`.
 
+## Run locally without touching real data (emulators)
+
+The Firebase emulators run Auth and Firestore on your machine, so you can click through every page with made-up students.
+
+1. Create `.env.local` with demo values (it is gitignored):
+
+```bash
+REACT_APP_FIREBASE_API_KEY=demo-key
+REACT_APP_FIREBASE_AUTH_DOMAIN=demo-sat.firebaseapp.com
+REACT_APP_FIREBASE_PROJECT_ID=demo-sat
+REACT_APP_FIREBASE_STORAGE_BUCKET=demo-sat.appspot.com
+REACT_APP_FIREBASE_MESSAGING_SENDER_ID=1
+REACT_APP_FIREBASE_APP_ID=1:1:web:1
+REACT_APP_USE_EMULATORS=1
+```
+
+2. Start the emulators (needs Java): `npx firebase-tools emulators:start --only auth,firestore --project demo-sat`
+3. In another terminal: `npm start`, then sign up. The emulator starts empty, so add a few questions first.
+
+Delete `.env.local` (or set `REACT_APP_USE_EMULATORS=0`) to go back to the real project.
+
+## Deploy to Firebase Hosting (live site)
+
+```bash
+npm run build
+npx firebase-tools login      # once
+npx firebase-tools deploy --only hosting
+```
+
 ## Deploy to GitHub Pages (gh-pages)
 
 1. Edit `package.json` and set `homepage` to your GitHub Pages URL.

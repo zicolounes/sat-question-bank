@@ -23,7 +23,8 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { connectAuthEmulator, getAuth } from 'firebase/auth';
+import { connectFirestoreEmulator } from 'firebase/firestore';
 
 function requireEnv(name) {
   const value = process.env[name];
@@ -47,6 +48,15 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
+
+/**
+ * Local development against the Firebase emulators (no real student data):
+ * set REACT_APP_USE_EMULATORS=1 in .env.local and run the emulators (see README).
+ */
+if (process.env.REACT_APP_USE_EMULATORS === '1') {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+}
 
 /** Only this account gets authoring UI and Firestore writes to `questions` (see `firestore.rules`). */
 export const ADMIN_EMAIL = 'zico@karimlounes.com';
