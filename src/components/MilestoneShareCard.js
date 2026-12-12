@@ -16,7 +16,7 @@ export const MilestoneShareCard = React.forwardRef(function MilestoneShareCard(
         'bg-gradient-to-br from-paper via-canvas to-paper'
       )}
     >
-      <div className="font-display text-xs font-bold text-mist">LLS SAT Prep</div>
+      <div className="font-display text-xs font-bold text-mist">Lounes Learning SAT Prep</div>
       <div className="mt-6 font-display text-4xl font-extrabold tracking-tight text-ink">Level {milestone}</div>
       <div className="mt-2 text-lg font-semibold text-mist">Milestone unlocked</div>
       <div className="mt-8 border-t border-ink/10 pt-8">

@@ -112,8 +112,8 @@ export function AuthGate({ onAuthenticated }) {
       <aside className="relative hidden flex-col justify-between bg-ink p-8 text-white lg:flex lg:p-9">
         <div>
           <div className="flex items-center gap-3">
-            <div className="brand-mark flex h-10 w-10 items-center justify-center rounded-md">
-              <span className="brand-mark-text">LLS</span>
+            <div className="brand-mark flex h-10 w-10 items-center justify-center rounded-sm">
+              <span className="brand-mark-text">LL</span>
             </div>
             <div>
               <div className="font-display text-lg font-bold leading-none">SAT Prep</div>
@@ -158,8 +158,8 @@ export function AuthGate({ onAuthenticated }) {
         <div className="mx-auto w-full max-w-[22rem] sm:max-w-md">
           {/* Phones and tablets don't show the brand panel, so the brand goes above the form. */}
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="brand-mark flex h-10 w-10 items-center justify-center rounded-md">
-              <span className="brand-mark-text">LLS</span>
+            <div className="brand-mark flex h-10 w-10 items-center justify-center rounded-sm">
+              <span className="brand-mark-text">LL</span>
             </div>
             <div>
               <div className="font-display text-lg font-bold leading-none text-ink">SAT Prep</div>

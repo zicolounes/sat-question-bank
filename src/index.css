@@ -162,23 +162,22 @@
 }
 
 /**
- * Brand: the LLS pencil-yellow tile, and the Practice button in the header.
+ * Brand: the blue LL tile, and the pencil-yellow Practice button in the header.
  * IDs + !important resist forced-colors and aggressive extension overrides.
  */
 .brand-mark,
 #sat-brand-mark {
   forced-color-adjust: none !important;
-  background-color: var(--pencil) !important;
-  color: var(--graphite) !important;
-  -webkit-text-fill-color: var(--graphite) !important;
+  background-color: #0337e1 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 .brand-mark-text {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 78%;
-  font-size: 0.8rem;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 

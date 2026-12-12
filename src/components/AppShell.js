@@ -112,9 +112,9 @@ export function AppShell({
           <NavLink to="/" className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3">
             <div
               id="sat-brand-mark"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md preserve-brand-colors"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm preserve-brand-colors"
             >
-              <span className="brand-mark-text">LLS</span>
+              <span className="brand-mark-text">LL</span>
             </div>
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="font-display text-[15px] font-bold leading-none tracking-tight text-white sm:text-[17px]">
