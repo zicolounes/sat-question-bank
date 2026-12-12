@@ -117,7 +117,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
                 <Link
                   to="/practice"
                   id="sat-nav-practice-hero"
-                  className="nav-practice-tab type-nav-cta inline-flex h-12 items-center justify-center gap-2 rounded-md px-6 text-base leading-none shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                  className="nav-practice-tab type-nav-cta inline-flex h-12 whitespace-nowrap items-center justify-center gap-2 rounded-md px-6 text-base leading-none shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                 >
                   Start practicing
                   <span aria-hidden className="leading-none">
@@ -126,7 +126,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
                 </Link>
                 <Link
                   to="/full-test"
-                  className="type-nav-cta inline-flex h-12 items-center justify-center rounded-md border border-ink/20 bg-paper px-5 text-base text-ink transition-colors hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                  className="type-nav-cta inline-flex h-12 items-center justify-center whitespace-nowrap rounded-md border border-ink/20 bg-paper px-5 text-base text-ink transition-colors hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                 >
                   Take a full practice test
                 </Link>
@@ -145,7 +145,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
         </div>
 
         <aside className="lg:pt-5 lg:self-stretch">
-          <Card className="flex h-full flex-col border border-rule/80 bg-gradient-to-b from-paper to-accent/[0.04] p-4 shadow-soft ring-1 ring-accent/[0.12] sm:p-6 lg:p-7">
+          <Card className="flex h-full flex-col border border-rule/80 bg-eased-accent-wash p-4 shadow-soft ring-1 ring-accent/[0.12] sm:p-6 lg:p-7">
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div className="rounded-sm bg-accent/[0.07] px-3 py-3 ring-1 ring-accent/[0.14]">
                 <div className="kicker text-accent">Today</div>

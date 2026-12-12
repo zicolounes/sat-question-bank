@@ -18,7 +18,7 @@ export function Button({
     <button
       type={type}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded font-medium tracking-tight transition-colors',
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded font-medium tracking-tight transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
         'disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' && 'h-8 px-3 text-[13.81px]',

@@ -36,7 +36,7 @@ export function ChoiceOptionImage({ questionId, optionLetter, className }) {
       <img
         src={src}
         alt=""
-        className="max-h-[min(38vh,320px)] w-full max-w-xl object-contain"
+        className="max-h-[min(38svh,320px)] w-full max-w-xl object-contain"
         loading="lazy"
         onError={() => {
           if (idx < candidates.length - 1) setIdx((i) => i + 1);

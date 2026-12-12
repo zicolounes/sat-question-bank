@@ -13,12 +13,12 @@ const RATIO_LANDSCAPE = 0.88;
 
 function adaptiveImgClass(aspect) {
   if (aspect === 'portrait') {
-    return 'w-full max-h-[min(40vh,360px)] lg:max-h-[min(42vh,400px)] object-contain';
+    return 'w-full max-h-[min(40svh,360px)] lg:max-h-[min(42svh,400px)] object-contain';
   }
   if (aspect === 'landscape') {
-    return 'w-full max-h-[min(30vh,260px)] lg:max-h-[min(32vh,280px)] object-contain';
+    return 'w-full max-h-[min(30svh,260px)] lg:max-h-[min(32svh,280px)] object-contain';
   }
-  return 'w-full max-h-[min(36vh,320px)] object-contain';
+  return 'w-full max-h-[min(36svh,320px)] object-contain';
 }
 
 /**
@@ -77,7 +77,7 @@ export function QuestionImage({
     sizing === 'adaptive'
       ? clsx(
           imgClassName ?? className,
-          aspect ? adaptiveImgClass(aspect) : 'w-full max-h-[min(36vh,320px)] object-contain'
+          aspect ? adaptiveImgClass(aspect) : 'w-full max-h-[min(36svh,320px)] object-contain'
         )
       : imgClassName ?? className;
 

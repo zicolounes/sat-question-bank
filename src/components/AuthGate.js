@@ -107,7 +107,7 @@ export function AuthGate({ onAuthenticated }) {
   }
 
   return (
-    <div className="grid h-[100dvh] max-h-[100dvh] overflow-hidden grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
+    <div className="grid h-[100svh] max-h-[100svh] overflow-hidden grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
       {/* Left: editorial brand panel */}
       <aside className="relative hidden flex-col justify-between bg-ink p-8 text-white lg:flex lg:p-9">
         <div>

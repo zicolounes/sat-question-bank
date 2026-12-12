@@ -92,7 +92,7 @@ export function TodaysPlanBlock({
           </div>
           <Link
             to="/practice"
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded px-5 text-[15.94px] font-medium tracking-tight bg-accent text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+            className="inline-flex h-11 shrink-0 items-center whitespace-nowrap justify-center rounded px-5 text-[15.94px] font-medium tracking-tight bg-accent text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
             Start practicing →
           </Link>

@@ -68,7 +68,7 @@ function PracticeNavTab({ id, className }) {
           'nav-practice-tab inline-flex shrink-0 items-center justify-center gap-1 rounded-sm px-3.5 py-2',
           'type-nav-cta leading-none text-white preserve-brand-colors',
           'bg-accent transition-colors hover:bg-accent-hover active:bg-accent-deep',
-          'shadow-[0_1px_0_rgba(255,255,255,0.12)_inset,0_2px_8px_rgba(0,0,0,0.3)]',
+          'shadow-[0_1px_0_rgba(255,255,255,0.12)_inset,0_2px_8px_rgba(2,11,38,0.55)]',
           'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-offset-ink focus-visible:outline-white/80',
           isActive && 'ring-2 ring-white/30',
           className
@@ -100,7 +100,7 @@ export function AppShell({
   const brandKicker = isAdmin ? 'Instructor console' : 'by Lounes Learning';
 
   return (
-    <div className="min-h-full overflow-x-hidden">
+    <div className="min-h-full overflow-x-clip">
       <header className="app-header sticky top-0 z-40">
         {/* Primary chrome row */}
         <div
@@ -264,8 +264,8 @@ export function AppShell({
             APP_CONTENT_MAX
           )}
         >
-          <div className="kicker !text-[#9DB4FE]">SAT Prep Platform · Lounes Learning · {new Date().getFullYear()}</div>
-          <div className="kicker !text-[#9DB4FE]">
+          <div className="kicker !text-sky-soft">SAT Prep Platform · Lounes Learning · {new Date().getFullYear()}</div>
+          <div className="kicker !text-sky-soft">
             {isAdmin ? 'Built for focused reps · Firebase' : 'Built for focused SAT practice'}
           </div>
         </div>

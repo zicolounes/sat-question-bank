@@ -20,26 +20,26 @@ function SectionLabel({ index, title, sub }) {
 }
 
 const STAT_COLUMN_PANEL =
-  'overflow-hidden rounded-md border border-rule bg-gradient-to-b from-paper to-canvas-deep shadow-soft ring-1 ring-accent/[0.14]';
+  'overflow-hidden rounded-md border border-rule bg-eased-to-deep shadow-soft ring-1 ring-accent/[0.14]';
 
 const PACE_MINI_CARD =
   'rounded-md border border-rule bg-paper/95 p-5 shadow-soft ring-1 ring-accent/[0.1]';
 
 const DIFF_BAR = {
   Easy: 'bg-emerald-600',
-  Medium: 'bg-blue-500',
+  Medium: 'bg-accent',
   Hard: 'bg-red-600',
 };
 
 const DIFF_ROW_BG = {
   Easy: 'bg-emerald-50/80',
-  Medium: 'bg-blue-50/70',
+  Medium: 'bg-canvas-deep',
   Hard: 'bg-red-50/60',
 };
 
 const DIFF_KICKER = {
   Easy: 'text-emerald-800',
-  Medium: 'text-blue-900',
+  Medium: 'text-accent-deep',
   Hard: 'text-red-800',
 };
 

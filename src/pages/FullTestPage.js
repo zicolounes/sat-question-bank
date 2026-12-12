@@ -211,9 +211,9 @@ function IntroScreen({ onStartScope, poolCheck, loading }) {
           </div>
           
           {poolCheck?.warnings?.length > 0 && (
-            <div className="border border-blue-300 bg-blue-50 p-4 text-sm">
-              <div className="font-semibold text-blue-800">Limited Question Pool</div>
-              <ul className="mt-2 text-blue-700 space-y-1">
+            <div className="border border-ruleStrong bg-canvas-deep p-4 text-sm">
+              <div className="font-semibold text-accent-deep">Limited Question Pool</div>
+              <ul className="mt-2 text-accent space-y-1">
                 {poolCheck.warnings.slice(0, 3).map((w, i) => (
                   <li key={i}>• {w}</li>
                 ))}
@@ -322,7 +322,7 @@ function QuestionCard({ question, answer, onAnswer, flagged, onToggleFlag, disab
             className={clsx(
               'flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-medium transition-colors',
               flagged
-                ? 'border-blue-400 bg-blue-50 text-blue-700'
+                ? 'border-ruleStrong bg-canvas-deep text-accent'
                 : 'border-rule bg-paper text-mist hover:border-ink hover:text-ink'
             )}
           >
@@ -354,7 +354,7 @@ function QuestionCard({ question, answer, onAnswer, flagged, onToggleFlag, disab
             onChange={(e) => setFrqInput(e.target.value)}
             disabled={disabled}
             placeholder="Type your answer..."
-            className="w-full rounded border border-rule px-4 py-3 text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+            className="w-full rounded border border-rule px-4 py-3 text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
           />
           {!answer && (
             <Button onClick={handleFrqSubmit} disabled={!frqInput.trim() || disabled}>
@@ -425,8 +425,8 @@ function QuestionNav({ questions, answers, flagged, currentIndex, onNavigate }) 
               'flex h-8 w-8 items-center justify-center rounded text-xs font-medium transition-colors',
               isCurrent && 'ring-2 ring-accent ring-offset-1',
               hasAnswer && !isFlagged && 'bg-ink text-white',
-              hasAnswer && isFlagged && 'bg-blue-500 text-white',
-              !hasAnswer && isFlagged && 'border-2 border-blue-500 bg-blue-50 text-blue-700',
+              hasAnswer && isFlagged && 'bg-accent text-white',
+              !hasAnswer && isFlagged && 'border-2 border-accent bg-canvas-deep text-accent',
               !hasAnswer && !isFlagged && 'border border-rule bg-paper text-mist hover:border-ink'
             )}
           >
@@ -483,10 +483,14 @@ function ModuleScreen({
               'text-2xl font-bold tabular-nums',
               timeRemaining < 300 ? 'text-red-600' : 'text-ink'
             )}>
-              {formatTime(timeRemaining)}
+              <span role="timer" aria-live="off">{formatTime(timeRemaining)}</span>
               {timeExpired ? (
                 <p className="mt-1 text-right text-xs font-semibold text-red-600">
                   Time expired — submitting module…
+                </p>
+              ) : timeRemaining < 300 ? (
+                <p className="mt-1 text-right text-xs font-semibold text-red-600" aria-live="polite">
+                  {timeRemaining < 60 ? 'Under 1 minute left' : 'Under 5 minutes left'}
                 </p>
               ) : null}
             </div>
@@ -554,7 +558,7 @@ function ModuleScreen({
               Answered
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-4 w-4 rounded border-2 border-blue-500 bg-blue-50" />
+              <span className="h-4 w-4 rounded border-2 border-accent bg-canvas-deep" />
               Flagged
             </div>
           </div>

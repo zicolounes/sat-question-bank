@@ -388,7 +388,7 @@ export function ProfilePage({ studentId }) {
           <div className="mt-6 max-w-md">
             <Field label="Active title">
               <select
-                className="block w-full rounded border border-rule bg-paper px-3 py-2 text-sm font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+                className="block w-full rounded border border-rule bg-paper px-3 py-2 text-sm font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
                 value={publicProfile?.activeTitle ?? ''}
                 onChange={(e) => {
                   const v = e.target.value;

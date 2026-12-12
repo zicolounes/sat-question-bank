@@ -12,8 +12,7 @@ export const MilestoneShareCard = React.forwardRef(function MilestoneShareCard(
     <div
       ref={ref}
       className={clsx(
-        'box-border w-[540px] rounded-3xl border border-ink/10 p-10 text-ink shadow-lift',
-        'bg-gradient-to-br from-paper via-canvas to-paper'
+        'box-border w-[540px] rounded-3xl border border-ink/10 bg-paper p-10 text-ink shadow-lift'
       )}
     >
       <div className="font-display text-xs font-bold text-mist">Lounes Learning SAT Prep</div>

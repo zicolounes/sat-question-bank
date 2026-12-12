@@ -23,7 +23,7 @@ export function inputClassName({ hasError } = {}) {
   return clsx(
     'block w-full rounded border border-rule bg-paper px-3 py-2 text-sm text-ink',
     'placeholder:text-mist/70 transition-colors',
-    'focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15',
-    hasError && 'border-accent focus:border-accent focus:ring-accent/20'
+    'focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/40',
+    hasError && 'border-accent focus:border-accent focus:ring-accent/50'
   );
 }
