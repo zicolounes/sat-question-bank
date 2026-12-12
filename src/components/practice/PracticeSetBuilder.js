@@ -125,14 +125,14 @@ export function PracticeSetBuilder({
   const hasFilters = subject !== 'Both' || domains.length || skills.length || difficulties.length;
 
   const topicWords = skills.length ? skills : domains;
-  const summaryLine = [
-    `${sessionSize}`,
-    difficulties.length && difficulties.length < 3 ? listPhrase(difficulties).toLowerCase() : '',
-    subjectName(subject),
-    sessionSize === 1 ? 'question' : 'questions',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  // Summary is three fixed lines (count, section · difficulty, topics) so the card keeps the same
+  // height whichever section or filters are picked.
+  const summaryTitle = `${sessionSize} ${sessionSize === 1 ? 'question' : 'questions'}`;
+  const summaryMeta = [
+    subject === 'Both' ? 'Both sections' : subjectName(subject),
+    difficulties.length && difficulties.length < 3 ? listPhrase(difficulties) : 'Any difficulty',
+  ].join(' · ');
+  const summaryTopics = topicWords.length ? listPhrase(topicWords) : 'All topics';
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
@@ -290,14 +290,18 @@ export function PracticeSetBuilder({
         <Card className="overflow-hidden">
           <div className="bg-navy px-6 py-5 text-white">
             <div className="text-sm font-medium text-white/75">Your set</div>
-            <div className="mt-1 font-display text-2xl font-bold leading-tight tracking-tight">
-              {poolSize ? summaryLine : 'No questions match'}
+            <div className="mt-1 truncate font-display text-3xl font-bold leading-tight tracking-tight">
+              {poolSize ? summaryTitle : 'No questions match'}
             </div>
-            {poolSize && topicWords.length ? (
-              <div className="mt-1.5 text-sm leading-snug text-white/75">on {listPhrase(topicWords)}</div>
-            ) : null}
+            <div className="mt-1 truncate text-base font-semibold text-white" title={summaryMeta}>
+              {summaryMeta}
+            </div>
+            <div className="mt-0.5 truncate text-sm text-white/75" title={summaryTopics}>
+              {summaryTopics}
+            </div>
           </div>
           <div className="px-6 py-5">
+            <div className="flex min-h-[4.25rem] flex-col justify-center">
             {poolSize ? (
               <dl className="grid grid-cols-2 gap-4 text-sm">
                 <div>
@@ -314,6 +318,7 @@ export function PracticeSetBuilder({
                 Nothing in the bank fits all of these choices. Remove a topic or difficulty to see more.
               </p>
             )}
+            </div>
             <p className="mt-4 text-[13px] leading-snug text-mist">You&apos;ll see the answer and explanation after each question.</p>
             <button
               type="button"
@@ -327,15 +332,20 @@ export function PracticeSetBuilder({
             >
               Start practicing →
             </button>
-            {hasFilters ? (
-              <button
-                type="button"
-                onClick={onClear}
-                className="mt-3 w-full rounded py-1.5 text-sm font-medium text-mist underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                Reset choices
-              </button>
-            ) : null}
+            {/* Always takes up its space (hidden when there's nothing to reset) so the card never changes height. */}
+            <button
+              type="button"
+              onClick={onClear}
+              disabled={!hasFilters}
+              aria-hidden={!hasFilters}
+              tabIndex={hasFilters ? 0 : -1}
+              className={clsx(
+                'mt-3 w-full rounded py-1.5 text-sm font-medium text-mist underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                !hasFilters && 'invisible'
+              )}
+            >
+              Reset choices
+            </button>
           </div>
         </Card>
       </aside>
