@@ -95,9 +95,7 @@ export function LeaderboardPage({ studentId }) {
                             </span>
                           ) : null}
                         </div>
-                        <div className="truncate text-[10.63px] uppercase tracking-kicker text-mist">
-                          {isYou ? 'You' : r.id}
-                        </div>
+                        {isYou ? <div className="text-xs font-semibold text-mist">You</div> : null}
                       </div>
                     </div>
                     <div className="stat-num text-right text-sm text-ink">{r.level ?? 1}</div>
