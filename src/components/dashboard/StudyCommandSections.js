@@ -135,7 +135,7 @@ export function TodaysPlanBlock({
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-6">
       <div className="flex flex-col lg:col-span-7">
       <h3 className="on-band-title mb-3 font-display text-lg font-bold tracking-tight text-ink">Top pick for today</h3>
-      <Card className="flex-1 overflow-hidden border-ink/10">
+      <Card className="flex-1 overflow-hidden border-ink/10 border-t-4 border-t-pop">
         {loading ? (
           <div className="flex min-h-[22rem] items-center justify-center gap-3 px-6 text-sm text-mist">
             <Spinner />
@@ -143,7 +143,12 @@ export function TodaysPlanBlock({
           </div>
         ) : merged ? (
           <div className="flex h-full flex-col justify-center px-6 py-8 sm:px-10 sm:py-10">
-            <div className="text-base font-semibold text-mist">{subjectDisplay(merged.subject)}</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-pop-soft px-2.5 py-1 text-[13px] font-semibold text-pop-ink">
+                Best next step
+              </span>
+              <span className="text-base font-semibold text-mist">{subjectDisplay(merged.subject)}</span>
+            </div>
             <h3 className="mt-1 font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
               {merged.label}
             </h3>

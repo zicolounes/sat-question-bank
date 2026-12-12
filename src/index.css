@@ -20,6 +20,22 @@
     --rule: #d3ddf7;
     --brand: #0337e1;
     --navy: #0a1633;
+
+    /* ================================================================
+     * POP COLOR — the one non-blue color in the app.
+     * Change the hex on the next line and every pop shade updates:
+     * XP, streaks, levels, rank #1, "Top pick", level-up banners.
+     * Ideas to try: #E83E8C pink · #FF6B3D coral · #0EA5A4 teal
+     *               #7C3AED violet · #F59E0B amber · #10B981 mint
+     * ================================================================ */
+    --pop: #E83E8C;
+
+    /* Derived shades. Leave these alone; they follow --pop. */
+    --pop-soft: color-mix(in oklab, var(--pop) 12%, white);    /* light wash behind pop content */
+    --pop-tint: color-mix(in oklab, var(--pop) 45%, white);    /* pop text/bars on navy */
+    --pop-ink: color-mix(in oklab, var(--pop) 62%, #0a1633);   /* pop text on white (readable) */
+    --pop-ring: color-mix(in oklab, var(--pop) 55%, white);    /* borders and rings */
+    --pop-on: #ffffff;                                          /* text on a solid pop fill */
     /** Overridden by Font Lab (localStorage) — see `src/fontLab/fontLabPrefs.js`. */
     --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
@@ -316,4 +332,11 @@
 .stat-num {
   font-variant-numeric: normal !important;
   font-feature-settings: normal !important;
+}
+
+/* Text on a solid pop fill: white on dark pops, navy on light ones (newer browsers). */
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --pop-on: oklch(from var(--pop) clamp(0.16, (0.6 - l) * 999, 1) 0.02 264);
+  }
 }

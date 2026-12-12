@@ -61,7 +61,7 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
             <div className="rounded-md bg-navy-mid/60 px-6 py-5">
               <div className="text-sm font-medium text-white/75">Your rank</div>
               <div className="mt-1 flex items-baseline gap-3">
-                <span className="font-display text-4xl font-bold text-white">#{myIndex + 1}</span>
+                <span className="font-display text-4xl font-bold text-pop-tint">#{myIndex + 1}</span>
                 <span className="text-sm text-white/75">
                   of {list.length} · {fmt(me.xp)} XP · Level {me.level ?? 1}
                 </span>
@@ -109,14 +109,14 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
                     <Card
                       className={clsx(
                         'flex items-center gap-4 px-5 py-4 sm:flex-col sm:gap-0 sm:text-center',
-                        i === 0 ? 'ring-2 ring-accent sm:py-8' : 'sm:py-6',
+                        i === 0 ? 'ring-2 ring-pop sm:py-8' : 'sm:py-6',
                         isYou && 'bg-accent-soft'
                       )}
                     >
                       <span
                         className={clsx(
                           'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold sm:mb-3',
-                          i === 0 ? 'bg-accent text-white' : 'bg-navy text-white'
+                          i === 0 ? 'bg-pop text-pop-on' : 'bg-navy text-white'
                         )}
                       >
                         {i + 1}

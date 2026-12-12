@@ -159,6 +159,7 @@ export function ProgressView({ stats, publicProfile }) {
     { label: 'Last 30 days', value: (last30.attempts ?? 0).toLocaleString(), sub: `questions · ${last30.pct ?? 0}% correct` },
     {
       label: 'Current streak',
+      pop: true,
       value: `${streakMeta.current} ${streakMeta.current === 1 ? 'day' : 'days'}`,
       sub: `Longest this month: ${streakMeta.longest}`,
     },
@@ -247,7 +248,7 @@ export function ProgressView({ stats, publicProfile }) {
               className={clsx('bg-navy-mid/60 px-5 py-4', i === kpis.length - 1 && 'col-span-2 md:col-span-1')}
             >
               <dt className="text-sm font-medium text-white/75">{k.label}</dt>
-              <dd className="mt-1 font-display text-3xl font-bold tracking-tight text-white">{k.value}</dd>
+              <dd className={clsx('mt-1 font-display text-3xl font-bold tracking-tight', k.pop ? 'text-pop-tint' : 'text-white')}>{k.value}</dd>
               <dd className="mt-0.5 text-[13px] text-white/75">{k.sub}</dd>
             </div>
           ))}

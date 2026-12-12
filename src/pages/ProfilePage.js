@@ -202,7 +202,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                 ) : null}
               </div>
               <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span className="font-display text-xl font-bold text-white">Level {prog.level}</span>
+                <span className="font-display text-xl font-bold text-pop-tint">Level {prog.level}</span>
                 <span className="text-sm text-white/75">{xp.toLocaleString()} XP total</span>
               </div>
               <div
@@ -214,7 +214,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                 aria-label={`XP toward level ${prog.level + 1}`}
               >
                 <div
-                  className="h-2 rounded-full bg-brand-light"
+                  className="h-2 rounded-full bg-pop"
                   style={{ width: `${Math.min(100, (xpInto / Math.max(1, xpNeed)) * 100)}%` }}
                 />
               </div>

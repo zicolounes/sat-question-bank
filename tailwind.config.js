@@ -46,6 +46,15 @@ module.exports = {
           soft: 'rgba(13, 107, 86, 0.10)',
         },
         iris: '#4B3F8F',
+        /** The one non-blue accent. Edit the hex in src/index.css (--pop), not here. */
+        pop: {
+          DEFAULT: 'var(--pop)',
+          soft: 'var(--pop-soft)',
+          tint: 'var(--pop-tint)',
+          ink: 'var(--pop-ink)',
+          ring: 'var(--pop-ring)',
+          on: 'var(--pop-on)',
+        },
       },
       borderRadius: {
         none: '0px',

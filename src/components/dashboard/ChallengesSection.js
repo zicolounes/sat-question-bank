@@ -63,7 +63,7 @@ export function ChallengesSection({ challenges, loading, className }) {
                       <div className={clsx('h-1.5 rounded-full', st.bar)} style={{ width: `${(prog / max) * 100}%` }} />
                     </div>
                   </div>
-                  <div className="text-sm font-semibold text-accent sm:text-right">+{c.xp} XP</div>
+                  <div className="text-sm font-semibold text-pop-ink sm:text-right">+{c.xp} XP</div>
                 </li>
               );
             })}

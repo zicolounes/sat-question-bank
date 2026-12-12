@@ -848,9 +848,9 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="border border-accent bg-accent-soft px-6 py-5"
+            className="border border-pop-ring bg-pop-soft px-6 py-5"
           >
-            <div className="kicker text-accent">Level up</div>
+            <div className="kicker text-pop-ink">Level up</div>
             <div className="mt-2 flex items-baseline gap-3">
               <span className="font-display text-3xl font-bold text-ink">
                 Lv {sessionLevelUp.to}
