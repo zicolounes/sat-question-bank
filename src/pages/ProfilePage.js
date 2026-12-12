@@ -105,7 +105,7 @@ export function ProfilePage({ studentId }) {
       const { default: html2canvas } = await import('html2canvas');
       const el = cardRef.current;
       if (!el) return;
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#F5F8FF', logging: false });
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#F7F4EC', logging: false });
       const a = document.createElement('a');
       a.download = `sat-bank-milestone-${milestone}.png`;
       a.href = canvas.toDataURL('image/png');
@@ -138,7 +138,7 @@ export function ProfilePage({ studentId }) {
           <Card className="p-8">
             <div className="flex items-center gap-3 text-sm text-mist">
               <Spinner />
-              <span className="text-[11.69px] uppercase tracking-kicker">Loading profile</span>
+              <span className="text-[11.69px]">Loading profile</span>
             </div>
           </Card>
         </PageBand>
@@ -166,12 +166,12 @@ export function ProfilePage({ studentId }) {
   return (
     <div className="pb-0">
       <PageBand tone="light" flushTop>
-        <PageIntro kicker="Account / Profile" title="Profile & progression">
+        <PageIntro kicker="Profile" title="Profile & progression">
           {publicProfile?.displayName ? (
             <p className="mt-3 text-sm text-mist">
               <span className="font-semibold text-ink">{publicProfile.displayName}</span>
               {publicProfile?.activeTitle ? (
-                <span className="ml-2 text-[12.75px] uppercase tracking-kicker text-accent">
+                <span className="ml-2 text-[12.75px] text-accent">
                   · {publicProfile.activeTitle}
                 </span>
               ) : null}
@@ -236,7 +236,7 @@ export function ProfilePage({ studentId }) {
                     <p className="mt-2 text-xs leading-relaxed text-mist line-clamp-3">
                       {closestFocus.description}
                     </p>
-                    <div className="mt-2 text-[10.63px] uppercase tracking-kicker text-mist">
+                    <div className="mt-2 text-[10.63px] text-mist">
                       {closestFocus.kind === 'challenge'
                         ? 'Goal from your home page today'
                         : 'Next badge'}
@@ -378,7 +378,7 @@ export function ProfilePage({ studentId }) {
               <HoverTip key={b.id} content={b.description} className="inline-block">
                 <span
                   className={clsx(
-                    'inline-block rounded-sm border px-2 py-1 text-[11.69px] font-semibold uppercase tracking-kicker',
+                    'inline-block rounded-sm border px-2 py-1 text-[11.69px] font-semibold ',
                     earned.has(b.id)
                       ? 'border-jade bg-jade text-white'
                       : 'border-rule bg-paper text-mist'

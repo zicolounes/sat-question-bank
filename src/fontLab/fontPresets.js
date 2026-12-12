@@ -1,7 +1,7 @@
 /**
  * Add a row here when you want to try a new font quickly.
  *
- * - **local / @font-face**: Add @font-face rules in `src/index.css` (see Ranade block),
+ * - **local / @font-face**: Add @font-face rules in `src/index.css` (see the @fontsource imports in src/index.js),
  *   then add a preset with `cssFamily` matching `font-family` in @font-face.
  * - **Google Fonts**: Paste the stylesheet URL from Google Fonts “Use on the web” → CSS,
  *   set `googleHref`, and set `cssFamily` / `displayFamily` to quoted family names.
@@ -10,18 +10,11 @@
  */
 export const FONT_LAB_PRESETS = [
   {
-    id: 'crimson-pro',
-    label: 'Crimson Pro (local, default)',
+    id: 'lls-default',
+    label: 'Bricolage Grotesque + Atkinson Hyperlegible Next (default)',
     googleHref: '',
-    cssFamily: "'Crimson Pro', ui-serif, Georgia, 'Times New Roman', serif",
-    displayFamily: "'Crimson Pro', ui-serif, Georgia, 'Times New Roman', serif",
-  },
-  {
-    id: 'ranade',
-    label: 'Ranade (bundled in index.css)',
-    googleHref: '',
-    cssFamily: "'Ranade', ui-sans-serif, system-ui, sans-serif",
-    displayFamily: "'Ranade', ui-sans-serif, system-ui, sans-serif",
+    cssFamily: "'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif",
+    displayFamily: "'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif",
   },
   {
     id: 'system',

@@ -4,16 +4,16 @@ import clsx from 'clsx';
 /** Solid colors only — flat editorial bars, no gradients. */
 const PALETTE = {
   jade: '#0d6b56',
-  accent: '#0337E1',
-  accentHoney: '#2557FC',
-  ink: '#0a1224',
+  accent: '#22304F',
+  accentHoney: '#A86B00',
+  ink: '#1C1E22',
 };
 
 function fillByPercent(pct) {
   if (pct >= 100) return '#0d6b56';
-  if (pct >= 66) return '#0337E1';
-  if (pct >= 33) return '#2557FC';
-  return '#9DB4FE';
+  if (pct >= 66) return '#22304F';
+  if (pct >= 33) return '#5E6B89';
+  return '#C9CFDD';
 }
 
 /**

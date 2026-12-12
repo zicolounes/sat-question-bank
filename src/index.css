@@ -2,142 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Primary UI: Crimson Pro (local). Ranade kept for Font Lab / presets. */
-
-/**
- * Crimson Pro — files in `src/fonts/` (variable fonts cover weights 100–900).
- * Ranade — optional sans; @font-face blocks below.
+/*
+ * Type: Bricolage Grotesque for headings (warm, a little quirky) and Atkinson Hyperlegible Next
+ * for everything else. Atkinson was designed for legibility, which matters on long reading passages.
+ * Both are self-hosted from @fontsource (imported in src/index.js).
+ *
+ * Colour: a No. 2 pencil on answer-sheet paper. Graphite ink, warm paper, pencil yellow for the
+ * brand and highlights. Green and red stay reserved for right and wrong answers.
  */
-@font-face {
-  font-family: 'Crimson Pro';
-  src: url('./fonts/CrimsonPro-VariableFont_wght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Crimson Pro';
-  src: url('./fonts/CrimsonPro-Italic-VariableFont_wght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: italic;
-  font-display: swap;
-}
-
-/**
- * Ranade — optional; used when switching presets in Font Lab.
- */
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-Regular.otf') format('opentype'),
-    local('Ranade Regular'),
-    local('Ranade');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-Italic.otf') format('opentype'),
-    local('Ranade Italic'),
-    local('Ranade');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-Medium.otf') format('opentype'),
-    local('Ranade Medium'),
-    local('Ranade');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-MediumItalic.otf') format('opentype'),
-    local('Ranade Medium Italic'),
-    local('Ranade');
-  font-weight: 500;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-Bold.otf') format('opentype'),
-    local('Ranade Bold'),
-    local('Ranade');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-BoldItalic.otf') format('opentype'),
-    local('Ranade Bold Italic'),
-    local('Ranade');
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-Light.otf') format('opentype'),
-    local('Ranade Light'),
-    local('Ranade');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-LightItalic.otf') format('opentype'),
-    local('Ranade Light Italic'),
-    local('Ranade');
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-Thin.otf') format('opentype'),
-    local('Ranade Thin'),
-    local('Ranade');
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Ranade';
-  src:
-    url('./fonts/Ranade-ThinItalic.otf') format('opentype'),
-    local('Ranade Thin Italic'),
-    local('Ranade');
-  font-weight: 200;
-  font-style: italic;
-  font-display: swap;
-}
 
 @layer base {
   :root {
     color-scheme: light;
-    --canvas: #ffffff;
-    --canvas-dim: #f8fafe;
-    --canvas-deep: #f4f7fd;
-    --rule: #b8c8f8;
+    --canvas: #fffdf8;
+    --canvas-dim: #f7f4ec;
+    --canvas-deep: #efeadf;
+    --rule: #e2dccd;
+    --pencil: #f6c343;
+    --graphite: #1c1e22;
     /** Overridden by Font Lab (localStorage) — see `src/fontLab/fontLabPrefs.js`. */
-    --font-sans: 'Crimson Pro', ui-serif, Georgia, 'Times New Roman', serif;
-    --font-display: 'Crimson Pro', ui-serif, Georgia, 'Times New Roman', serif;
-    /** Same as body by default; Font Lab may override. */
+    --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-sans);
   }
 
@@ -159,26 +44,25 @@
   }
 
   body {
-    font-family: var(--font-sans), ui-serif, Georgia, 'Times New Roman', serif;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
     font-feature-settings: 'kern' 1;
     @apply text-ink antialiased;
     background-color: var(--canvas-dim);
-    background-image:
-      radial-gradient(ellipse 120% 70% at 50% -12%, rgba(97, 134, 253, 0.06), transparent 55%),
-      linear-gradient(180deg, #f6f8fc 0%, var(--canvas-dim) 10rem, var(--canvas-dim) 100%);
   }
 
+  /* Selecting text looks like a highlighter stroke. */
   ::selection {
-    background: #0337e1;
-    color: #fff;
+    background: #ffe27a;
+    color: #1c1e22;
   }
 
   h1,
   h2,
   h3,
   .font-display {
-    font-family: var(--font-display), ui-serif, Georgia, 'Times New Roman', serif;
-    letter-spacing: -0.015em;
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 32;
   }
 
   /* Keep numbers aligned without switching to a mono font. */
@@ -191,7 +75,7 @@
   input,
   textarea,
   select {
-    caret-color: #0337e1;
+    caret-color: #1c1e22;
   }
 }
 
@@ -201,7 +85,7 @@
    * Slightly larger than the old 12.75px editorial mono scale so chrome stays readable.
    */
   .type-nav-cta {
-    @apply text-[15px] font-semibold tracking-[0.06em];
+    @apply text-[15px] font-semibold;
   }
 }
 
@@ -210,20 +94,18 @@
     text-wrap: balance;
   }
 
-  /** Editorial section kicker — small caps mono with a leading dash. */
+  /** Small label above a heading or number. Sentence case, no letter-spacing. */
   .kicker {
-    @apply uppercase text-mist;
-    font-size: 12px;
-    letter-spacing: 0.18em;
+    @apply text-mist;
+    font-size: 13px;
     font-weight: 600;
   }
 
-  /** Kicker on dark chrome (header). */
+  /** Label on the dark header. */
   .kicker-on-dark {
-    @apply uppercase text-white/50;
+    @apply text-white/55;
     font-size: 12px;
-    letter-spacing: 0.18em;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   /** Hairline rule used between sections. */
@@ -247,7 +129,7 @@
   /** Editorial focus ring. */
   .focus-ring {
     outline: none;
-    box-shadow: 0 0 0 2px #f5f8ff, 0 0 0 4px #0337e1;
+    box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--graphite);
   }
 }
 
@@ -255,9 +137,8 @@
  * Dark app chrome — one neutral palette; blue only on logo + Practice CTA.
  */
 .app-header {
-  background-color: #0a1224;
+  background-color: var(--graphite);
   color: #ffffff;
-  box-shadow: 0 4px 20px -6px rgba(3, 55, 225, 0.28);
 }
 
 .app-header .nav-underline::after {
@@ -276,38 +157,45 @@
 }
 
 .chrome-title-badge {
-  @apply inline-block rounded-sm bg-white/10 px-1.5 py-px text-[11px] font-semibold uppercase tracking-[0.08em] text-white/50;
+  @apply inline-block rounded-sm bg-white/10 px-1.5 py-px text-[11px] font-semibold text-white/60;
   vertical-align: baseline;
 }
 
 /**
- * Brand chrome — sharp blue ‘LL’ tile and Practice nav button.
+ * Brand: the LLS pencil-yellow tile, and the Practice button in the header.
  * IDs + !important resist forced-colors and aggressive extension overrides.
  */
+.brand-mark,
 #sat-brand-mark {
   forced-color-adjust: none !important;
-  isolation: isolate;
-  background-color: #0337e1 !important;
-  background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  background-color: var(--pencil) !important;
+  color: var(--graphite) !important;
+  -webkit-text-fill-color: var(--graphite) !important;
+}
+
+.brand-mark-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 78%;
+  font-size: 0.8rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .nav-practice-tab,
 #sat-nav-practice,
 #sat-nav-practice-mobile {
   forced-color-adjust: none !important;
-  isolation: isolate;
-  background-color: #0337e1 !important;
+  background-color: var(--pencil) !important;
   background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  color: var(--graphite) !important;
+  -webkit-text-fill-color: var(--graphite) !important;
 }
 
 .nav-practice-tab:hover,
 #sat-nav-practice:hover,
 #sat-nav-practice-mobile:hover {
-  background-color: #2557fc !important;
+  background-color: #ffd365 !important;
 }
 
 /** Slim animated underline for editorial nav links. */
@@ -321,7 +209,7 @@
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: #0337e1;
+  background: var(--pencil);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 180ms ease;

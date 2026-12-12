@@ -4,45 +4,46 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['var(--font-display)', 'ui-serif', 'Georgia', 'serif'],
-        sans: ['var(--font-sans)', 'ui-serif', 'Georgia', 'serif'],
-        mono: ['var(--font-mono)', 'ui-serif', 'Georgia', 'serif'],
+        display: ['var(--font-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
-        /** Page backgrounds — DEFAULT = light band, dim = page base, deep = dark band. */
+        /** Page backgrounds: warm answer-sheet paper. DEFAULT = light band, dim = page base, deep = darker band. */
         canvas: {
-          DEFAULT: '#FFFFFF',
-          dim: '#F8FAFE',
-          deep: '#F4F7FD',
+          DEFAULT: '#FFFDF8',
+          dim: '#F7F4EC',
+          deep: '#EFEADF',
         },
-        /** Card / surface — white (#FFFFFF). */
+        /** Cards. */
         paper: '#FFFFFF',
-        /** Body text — blue-black for contrast on light blues. */
-        ink: '#0a1224',
-        /** Muted labels — blue-gray. */
-        mist: '#3d4d73',
-        /** Hairlines — soft blue border. */
-        rule: '#B8C8F8',
-        /** Stronger hairline / emphasis borders. */
-        ruleStrong: '#9DB4FE',
+        /** Body text: graphite. */
+        ink: '#1C1E22',
+        /** Secondary text (6:1 on the page background). */
+        mist: '#585D66',
+        /** Hairlines. */
+        rule: '#E2DCCD',
+        ruleStrong: '#CFC6B2',
+        /** Brand: pencil yellow (logo, Practice button, highlights). */
+        pencil: { DEFAULT: '#F6C343', soft: '#FFF3C4' },
 
-        /** Primary brand blues (#0337E1 → #2557FC → #6186FD → #9DB4FE → #DAE2FF). */
+        /** Primary actions and emphasis: deep graphite-navy. `soft` is the highlighter wash. */
         accent: {
-          DEFAULT: '#0337E1',
-          hover: '#2557FC',
-          deep: '#022590',
-          muted: '#6186FD',
-          soft: '#9DB4FE',
-          glow: 'rgba(97, 134, 253, 0.22)',
+          DEFAULT: '#22304F',
+          hover: '#33456D',
+          deep: '#151E33',
+          muted: '#5E6B89',
+          soft: '#FFF0B8',
+          glow: 'rgba(246, 195, 67, 0.28)',
         },
-        honey: { DEFAULT: '#2557FC', deep: '#0337E1' },
-        sky: { DEFAULT: '#6186FD', soft: '#9DB4FE' },
+        honey: { DEFAULT: '#A86B00', deep: '#7A4E00' },
+        sky: { DEFAULT: '#5E6B89', soft: '#C9CFDD' },
         jade: {
           DEFAULT: '#0d6b56',
           bright: '#12a182',
           soft: 'rgba(13, 107, 86, 0.10)',
         },
-        iris: '#3730a3',
+        iris: '#4B3F8F',
       },
       borderRadius: {
         none: '0px',
@@ -56,17 +57,17 @@ module.exports = {
         full: '9999px',
       },
       boxShadow: {
-        edge: '0 0 0 1px #B8C8F8',
+        edge: '0 0 0 1px #E2DCCD',
         edgeStrong: '0 0 0 1px #0a1224',
-        soft: '0 1px 2px rgba(3, 55, 225, 0.05), 0 8px 24px -10px rgba(3, 55, 225, 0.07)',
-        lift: '0 1px 0 rgba(3, 55, 225, 0.06), 0 12px 28px -14px rgba(3, 55, 225, 0.22), 0 0 0 1px #B8C8F8',
-        glow: '0 0 0 1px rgba(37, 87, 252, 0.4), 0 10px 28px -10px rgba(3, 55, 225, 0.35)',
+        soft: '0 1px 2px rgba(28, 30, 34, 0.05), 0 8px 24px -12px rgba(28, 30, 34, 0.10)',
+        lift: '0 1px 0 rgba(28, 30, 34, 0.05), 0 12px 28px -14px rgba(28, 30, 34, 0.20), 0 0 0 1px #E2DCCD',
+        glow: '0 0 0 1px rgba(34, 48, 79, 0.35), 0 10px 28px -10px rgba(34, 48, 79, 0.30)',
       },
       letterSpacing: {
-        kicker: '0.18em',
+        kicker: '0',
       },
       fontSize: {
-        kicker: ['11px', { lineHeight: '1', letterSpacing: '0.18em' }],
+        kicker: ['12px', { lineHeight: '1', letterSpacing: '0' }],
       },
     },
   },

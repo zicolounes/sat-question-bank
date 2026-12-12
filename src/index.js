@@ -1,5 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import '@fontsource-variable/bricolage-grotesque/standard.css';
 import './index.css';
 import { applyFontLabPrefsToDocument, readFontLabPrefs } from './fontLab/fontLabPrefs';
 import App from './App';

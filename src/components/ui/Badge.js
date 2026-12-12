@@ -3,7 +3,7 @@ import clsx from 'clsx';
 /** Editorial pill — square-ish, uppercase, hairline border. */
 function badgeBase(className) {
   return clsx(
-    'inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[10.63px] font-semibold uppercase tracking-kicker',
+    'inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[10.63px] font-semibold ',
     className
   );
 }
@@ -41,7 +41,7 @@ export function TierBadge({ tier }) {
   const map = {
     '1': 'border-sky-300 bg-sky-50 text-sky-800',
     '2': 'border-violet-300 bg-violet-50 text-violet-800',
-    '3': 'border-blue-300 bg-blue-50 text-blue-800',
+    '3': 'border-amber-300 bg-amber-50 text-amber-900',
   };
   return (
     <span className={badgeBase(map[String(tier)] ?? 'border-rule bg-paper text-mist')}>
