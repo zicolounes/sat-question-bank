@@ -138,7 +138,10 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
           )}
           </div>
 
-          <ResumeSessionCard session={lastSession} loading={loading} stacked distinct />
+          {/* New students already have "Start practicing" above; only show the card when there's a session to resume. */}
+          {loading || (lastSession && lastSession.variant !== 'getStarted') ? (
+            <ResumeSessionCard session={lastSession} loading={loading} stacked distinct />
+          ) : null}
         </div>
 
         <aside>

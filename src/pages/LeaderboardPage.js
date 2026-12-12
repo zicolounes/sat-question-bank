@@ -33,6 +33,11 @@ export function LeaderboardPage({ studentId }) {
     };
   }, [studentId]);
 
+  return <LeaderboardView rows={rows} loading={loading} error={error} studentId={studentId} />;
+}
+
+/** Leaderboard body; takes loaded rows so it can render without Firestore. */
+export function LeaderboardView({ rows, loading, error, studentId }) {
   return (
     <div className="pb-0">
       <PageBand tone="navy" flushTop>

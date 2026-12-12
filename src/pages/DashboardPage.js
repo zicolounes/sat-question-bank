@@ -151,7 +151,7 @@ export function DashboardPage({ studentId }) {
             <Card className="border-accent p-5">
               <div className="kicker text-accent">Response history error</div>
               <div className="mt-2 text-sm font-semibold text-ink">
-                Couldn&apos;t load your responses ? numbers below may stay at zero.
+                Couldn&apos;t load your responses, so the numbers below may stay at zero.
               </div>
               <div className="mt-1 text-xs text-mist">{String(statsError?.message ?? statsError)}</div>
               <div className="mt-2 text-xs text-mist">
