@@ -266,7 +266,7 @@ export function AppShell({
         >
           <div className="kicker !text-[#9DB4FE]">SAT Prep Platform · Lounes Learning · {new Date().getFullYear()}</div>
           <div className="kicker !text-[#9DB4FE]">
-            {isAdmin ? 'Instructor console' : 'SAT practice'}
+            {isAdmin ? 'Built for focused reps · Firebase' : 'Built for focused SAT practice'}
           </div>
         </div>
       </footer>

@@ -232,7 +232,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
             <div className="mt-4 border-t border-accent/[0.12] pt-4 lg:mt-5 lg:pt-5">
               <div className="kicker text-accent">Today&apos;s mix</div>
               <p className="mt-1 text-[12.75px] leading-snug text-mist">
-                Split your daily goal across Math, R&amp;W and mixed sets.
+                Spread reps across Math, R&amp;W, and mixed sets.
               </p>
               <div className="mt-4 space-y-4">
                 <DailyMixRow
@@ -265,7 +265,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
                 {leftToday === 1 ? 'question' : 'questions'} to hit today&apos;s goal.
               </p>
             ) : !loading && completed >= goal ? (
-              <p className="mt-3 text-[12.75px] font-medium text-jade">Today&apos;s goal is complete.</p>
+              <p className="mt-3 text-[12.75px] font-medium text-jade">Today&apos;s goal complete — nice work.</p>
             ) : null}
           </Card>
         </aside>

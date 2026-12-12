@@ -67,7 +67,7 @@ const DASH_SUBTITLE_HAS_PROGRESS = [
   'More questions today will move your stats further.',
   'You are partway through today’s goal.',
   'Weekly accuracy is based on your last seven days.',
-  'You have started today’s goal.',
+  'Nice start today. Add another set if you have time.',
 ];
 
 function pickDashboardSubtitle(todayKey, hasProgressToday) {
@@ -187,7 +187,7 @@ function buildRecommendedWhy(featured, slice) {
     return `You missed ${w} of your last ${slice.attempted} in this skill.`;
   }
   if (slice.attempted >= 2 && slice.wrong === 0) {
-    return `You answered your last ${slice.attempted} questions in this skill correctly (${featured.pct}% this week). A short set keeps it sharp.`;
+    return `Your last ${slice.attempted} tries in this skill are clean — keep the reps going while accuracy is still ${featured.pct}% for the week.`;
   }
   if (Number(featured.pct) < 50) {
     return `${featured.pct}% accuracy this week across ${featured.total} attempts. A focused set will help.`;

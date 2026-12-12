@@ -217,7 +217,7 @@ export function ContinueStudyingBlock({ loading, mistakeCount, hardBankCount, vi
   const mistakesBody =
     mistakeCount > 0
       ? `${mistakeCount} question${mistakeCount === 1 ? '' : 's'} ready to revisit`
-      : 'No missed questions to review';
+      : 'Nothing in the queue — great work';
   const hardBody =
     hardBankCount > 0
       ? `${hardBankCount} Hard question${hardBankCount === 1 ? '' : 's'} in the bank`
