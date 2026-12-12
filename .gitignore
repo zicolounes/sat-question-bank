@@ -48,3 +48,7 @@ yarn-error.log*
 /scripts/append-math-batch-2026-05-11.js
 /scripts/fix-encoding-questions.js
 *.zip
+# Firebase emulator logs
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
