@@ -86,9 +86,12 @@ export function TodaysPlanBlock({
   // New students (no attempts this week): one full-width card instead of two half-empty ones.
   if (!loading && !merged) {
     return (
-      <Card className="overflow-hidden border-ink/10">
+      <Card className="overflow-hidden border-ink/10 border-t-4 border-t-pop">
         <div className="flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <div>
+            <span className="mb-2 inline-block rounded-full bg-pop-soft px-2.5 py-1 text-[13px] font-semibold text-pop-ink">
+              Start here
+            </span>
             <h3 className="font-display text-xl font-bold tracking-tight text-ink">Build your baseline</h3>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-mist">
               Answer a handful of questions this week. Then you&apos;ll see a recommended skill to sharpen here,

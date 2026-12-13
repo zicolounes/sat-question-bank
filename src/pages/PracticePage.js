@@ -779,6 +779,14 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
     const correct = Object.values(session.answers).filter((a) => a.correct).length;
     const wrong = Math.max(0, total - correct);
     const pct = total ? Math.round((correct / total) * 100) : 0;
+    /** XP from this set: per correct answer plus the end-of-set bonus (same math as the awards above). */
+    const xpEarned =
+      session.questions.reduce(
+        (sum, q) => sum + (session.answers[q.id]?.correct ? baseXpForCorrect(q.difficulty) : 0),
+        0
+      ) +
+      25 +
+      correct * 2;
 
     const missIds = session.questions
       .filter((q) => session.answers[q.id] && !session.answers[q.id].correct)
@@ -842,6 +850,12 @@ export function PracticePage({ studentId, studentEmail, studentName }) {
           sub="Your score, results by domain, and suggested next steps."
           right="This round"
         />
+
+        {studentId ? (
+          <div className="inline-flex items-center gap-2 rounded-full bg-pop-soft px-3.5 py-1.5 text-sm font-semibold text-pop-ink">
+            +{xpEarned.toLocaleString()} XP earned this set
+          </div>
+        ) : null}
 
         {sessionLevelUp && sessionLevelUp.to > sessionLevelUp.from ? (
           <motion.div

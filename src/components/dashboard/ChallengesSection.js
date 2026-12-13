@@ -5,7 +5,7 @@ import { Spinner } from '../ui/Spinner';
 
 const STATUS = {
   in_progress: { label: 'In progress', chip: 'bg-accent-soft text-accent-deep', bar: 'bg-accent', order: 0 },
-  complete: { label: 'Done', chip: 'bg-jade-soft text-jade', bar: 'bg-jade', order: 1 },
+  complete: { label: 'Done', chip: 'bg-pop-soft text-pop-ink', bar: 'bg-pop', order: 1 },
   locked: { label: 'Locked', chip: 'bg-canvas-deep text-mist', bar: 'bg-rule', order: 2 },
 };
 
@@ -63,7 +63,11 @@ export function ChallengesSection({ challenges, loading, className }) {
                       <div className={clsx('h-1.5 rounded-full', st.bar)} style={{ width: `${(prog / max) * 100}%` }} />
                     </div>
                   </div>
-                  <div className="text-sm font-semibold text-pop-ink sm:text-right">+{c.xp} XP</div>
+                  <div className="sm:text-right">
+                    <span className="inline-block rounded-full bg-pop-soft px-2.5 py-1 text-sm font-semibold text-pop-ink">
+                      +{c.xp} XP
+                    </span>
+                  </div>
                 </li>
               );
             })}

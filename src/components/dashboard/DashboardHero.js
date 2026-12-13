@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { motion } from 'framer-motion';
 import { Card } from '../ui/Card';
 import { DashProgressBar } from './DashProgressBar';
+import { IconFlame } from './DashIcons';
 import { ResumeSessionCard } from './ResumeSessionCard';
 import { useLastSessionCard } from '../../hooks/useLastSessionCard';
 
@@ -178,12 +179,16 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
                   value: loading ? '—' : `${data.currentStreak} ${data.currentStreak === 1 ? 'day' : 'days'}`,
                   sub: loading ? '' : `Best ${data.longestStreak}`,
                   tone: !loading && data.currentStreak > 0 ? 'text-pop-ink' : 'text-ink',
+                  icon: <IconFlame className="h-3.5 w-3.5 text-pop" />,
                 },
                 { label: 'Today', value: loading ? '—' : `${todayAcc}%`, sub: 'correct', tone: accuracyTone(todayAcc) },
                 { label: 'This week', value: loading ? '—' : `${weekAcc}%`, sub: 'correct', tone: accuracyTone(weekAcc) },
               ].map((s) => (
                 <div key={s.label} className="px-3 py-3 sm:px-4">
-                  <dt className="text-[13px] font-medium text-mist">{s.label}</dt>
+                  <dt className="flex items-center gap-1 text-[13px] font-medium text-mist">
+                    {s.icon}
+                    {s.label}
+                  </dt>
                   <dd className={clsx('mt-0.5 text-xl font-semibold', s.tone)}>{s.value}</dd>
                   <dd className="text-[13px] text-mist">{s.sub}</dd>
                 </div>

@@ -232,7 +232,7 @@ export function ReviewMistakesPage({ studentId }) {
         </Card>
       ) : (
         <Card className="p-8">
-          <div className="kicker text-jade">All clear</div>
+          <div className="kicker text-pop-ink">All clear</div>
           <div className="mt-2 font-display text-lg font-bold text-ink">No mistakes found</div>
           <div className="mt-1.5 text-sm text-mist">
             Once you miss a few questions in practice, they’ll show up here.
