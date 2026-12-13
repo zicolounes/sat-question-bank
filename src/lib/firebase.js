@@ -143,10 +143,29 @@ export function getExpectedHeaders() {
   return [...QUESTIONS_HEADERS];
 }
 
+/**
+ * Questions hidden from the app for now (still stored in Firestore).
+ * Match on a unique piece of the question text, lowercase. Delete a line to bring it back.
+ */
+const HIDDEN_QUESTION_TEXT = [
+  // Needs a picture of the three points; no image uploaded yet.
+  'formed by connecting the three points shown in the xy-plane',
+];
+
+function isHiddenQuestion(q) {
+  const text = String(q?.question_text ?? '').toLowerCase().replace(/\s+/g, ' ');
+  return HIDDEN_QUESTION_TEXT.some((snippet) => text.includes(snippet));
+}
+
+let maxStoredId = 0;
+
 export async function listQuestions() {
   const q = query(collection(db, 'questions'), orderBy('id', 'desc'));
   const snap = await getDocs(q);
-  const questions = snap.docs.map((d) => coerceQuestion(d.data()));
+  const all = snap.docs.map((d) => coerceQuestion(d.data()));
+  // Hidden questions still hold their ids, so new questions must not reuse them.
+  maxStoredId = all.reduce((m, qq) => (Number(qq.id) > m ? Number(qq.id) : m), 0);
+  const questions = all.filter((qq) => !isHiddenQuestion(qq));
   return {
     questions,
     headers: getExpectedHeaders(),
@@ -155,7 +174,7 @@ export async function listQuestions() {
 }
 
 export function getNextId(questions) {
-  let maxId = 0;
+  let maxId = maxStoredId;
   for (const q of questions) {
     const id = Number(q.id);
     if (!Number.isNaN(id) && id > maxId) maxId = id;
