@@ -33,7 +33,7 @@ function formatLastActive(ts) {
 
 function StatCell({ label, value, sub, tone = 'ink' }) {
   const toneClass =
-    tone === 'jade' ? 'text-jade' : tone === 'accent' ? 'text-accent' : 'text-mist';
+    tone === 'jade' ? 'text-jade' : tone === 'accent' ? 'text-accent' : tone === 'pop' ? 'text-pop-ink' : 'text-mist';
   return (
     <div className="px-3 py-3">
       <div className={`kicker ${toneClass}`}>{label}</div>
@@ -216,7 +216,7 @@ export function AdminStudentsPage() {
                   <StatCell label="Today Q" value={r.todayDone} sub="unique" />
                   <StatCell label="Today try" value={r.todayAttempts} sub="attempts" />
                   <StatCell label="Wrong tdy" value={r.todayWrong} sub="misses" tone="accent" />
-                  <StatCell label="Streak" value={`${r.streak}d`} tone="accent" />
+                  <StatCell label="Streak" value={`${r.streak}d`} tone="pop" />
                   <StatCell
                     label="30d"
                     value={`${r.monthRight}/${r.monthRight + r.monthWrong}`}

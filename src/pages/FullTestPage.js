@@ -640,8 +640,8 @@ function ResultsScreen({ results, modules, answers, testScope, onNewTest }) {
       <Card>
         <div className="p-6">
           <div className="text-center">
-            <div className="kicker">Estimated SAT Score</div>
-            <div className="mt-2 text-5xl font-bold text-ink">
+            <div className="kicker text-pop-ink">Estimated SAT Score</div>
+            <div className="mt-2 text-5xl font-bold text-pop-ink">
               {results.total.range.low}–{results.total.range.high}
             </div>
           </div>

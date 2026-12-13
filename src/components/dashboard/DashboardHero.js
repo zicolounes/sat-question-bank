@@ -149,7 +149,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="font-display text-lg font-bold tracking-tight text-ink">Today&apos;s goal</h2>
               {!loading && completed >= goal ? (
-                <span className="text-sm font-semibold text-jade">Complete</span>
+                <span className="rounded-full bg-pop-soft px-2.5 py-0.5 text-sm font-semibold text-pop-ink">Complete</span>
               ) : null}
             </div>
             {loading ? (
@@ -161,7 +161,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
               </div>
             )}
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-accent/[0.12]">
-              <div className="h-2 rounded-full bg-accent" style={{ width: `${loading ? 0 : pct}%` }} />
+              <div className={clsx('h-2 rounded-full', !loading && completed >= goal ? 'bg-pop' : 'bg-accent')} style={{ width: `${loading ? 0 : pct}%` }} />
             </div>
             <p className="mt-2 text-sm text-mist">
               {loading

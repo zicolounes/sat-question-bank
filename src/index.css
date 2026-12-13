@@ -24,7 +24,8 @@
     /* ================================================================
      * POP COLOR — the one non-blue color in the app.
      * Change the hex on the next line and every pop shade updates:
-     * XP, streaks, levels, rank #1, "Top pick", level-up banners.
+     * XP, streaks, levels, rank #1, "Top pick", level-up banners,
+     * earned badges and titles, test total scores, goal complete.
      * Ideas to try: #E83E8C pink · #FF6B3D coral · #0EA5A4 teal
      *               #7C3AED violet · #F59E0B amber · #10B981 mint
      * ================================================================ */
@@ -229,7 +230,7 @@
 }
 
 .chrome-title-badge {
-  @apply inline-block rounded-sm bg-white/10 px-1.5 py-px text-[11px] font-semibold text-white/60;
+  @apply inline-block rounded-sm bg-white/10 px-1.5 py-px text-[11px] font-semibold text-pop-tint;
   vertical-align: baseline;
 }
 

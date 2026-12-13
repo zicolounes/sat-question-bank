@@ -196,7 +196,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                   {displayName}
                 </h1>
                 {publicProfile?.activeTitle ? (
-                  <span className="rounded-sm bg-white/10 px-2 py-1 text-sm font-semibold text-white/85">
+                  <span className="rounded-sm bg-white/10 px-2 py-1 text-sm font-semibold text-pop-tint">
                     {publicProfile.activeTitle}
                   </span>
                 ) : null}
@@ -272,14 +272,14 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                   key={b.id}
                   className={clsx(
                     'flex gap-3 rounded-md border p-4',
-                    has ? 'border-jade/40 bg-jade-soft' : 'border-rule bg-paper'
+                    has ? 'border-pop-ring bg-pop-soft' : 'border-rule bg-paper'
                   )}
                 >
                   <span
                     aria-hidden
                     className={clsx(
                       'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold',
-                      has ? 'bg-jade text-white' : 'border border-dashed border-ruleStrong text-mist'
+                      has ? 'bg-pop text-pop-on' : 'border border-dashed border-ruleStrong text-mist'
                     )}
                   >
                     {has ? '✓' : b.title.charAt(0)}
@@ -287,7 +287,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-semibold text-ink">{b.title}</span>
-                      <span className={clsx('text-xs font-semibold', has ? 'text-jade' : 'text-mist')}>
+                      <span className={clsx('text-xs font-semibold', has ? 'text-pop-ink' : 'text-mist')}>
                         {has ? 'Earned' : 'Locked'}
                       </span>
                     </div>
@@ -313,7 +313,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
               </div>
               <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/15">
                 <div
-                  className="h-2 rounded-full bg-jade-bright"
+                  className="h-2 rounded-full bg-pop"
                   style={{ width: `${(earnedCount / Math.max(1, BADGE_DEFS.length)) * 100}%` }}
                 />
               </div>

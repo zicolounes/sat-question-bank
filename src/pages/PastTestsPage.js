@@ -69,7 +69,7 @@ function AttemptCard({ attempt }) {
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center px-5 py-8 text-center">
-          <div className="kicker text-accent">Total score</div>
+          <div className="kicker text-pop-ink">Total score</div>
           <div className="stat-num mt-2 text-5xl font-bold tabular-nums leading-[0.95] tracking-tight text-ink sm:text-6xl md:text-7xl">
             {scoreRangeText(total)}
           </div>
@@ -218,8 +218,8 @@ function PastTestDetail({ studentId }) {
           <div className="p-6">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="text-center">
-                <div className="kicker">Total</div>
-                <div className="mt-2 text-4xl font-bold text-ink">
+                <div className="kicker text-pop-ink">Total</div>
+                <div className="mt-2 text-4xl font-bold text-pop-ink">
                   {total ? `${total.low}–${total.high}` : '—'}
                 </div>
               </div>

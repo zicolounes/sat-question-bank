@@ -12,17 +12,17 @@ export const MilestoneShareCard = React.forwardRef(function MilestoneShareCard(
     <div
       ref={ref}
       className={clsx(
-        'box-border w-[540px] rounded-3xl border border-ink/10 bg-paper p-10 text-ink shadow-lift'
+        'box-border w-[540px] rounded-3xl border border-ink/10 border-t-8 border-t-pop bg-paper p-10 text-ink shadow-lift'
       )}
     >
       <div className="font-display text-xs font-bold text-mist">Lounes Learning SAT Prep</div>
-      <div className="mt-6 font-display text-4xl font-extrabold tracking-tight text-ink">Level {milestone}</div>
+      <div className="mt-6 font-display text-4xl font-extrabold tracking-tight text-pop-ink">Level {milestone}</div>
       <div className="mt-2 text-lg font-semibold text-mist">Milestone unlocked</div>
       <div className="mt-8 border-t border-ink/10 pt-8">
         <div className="text-sm font-semibold text-mist">Learner</div>
         <div className="mt-1 font-display text-2xl font-bold text-ink">{username || 'Student'}</div>
         {activeTitle ? (
-          <div className="mt-2 inline-flex rounded-full border border-accent/25 bg-accent-glow px-3 py-1 text-xs font-bold text-accent">
+          <div className="mt-2 inline-flex rounded-full border border-pop-ring bg-pop-soft px-3 py-1 text-xs font-bold text-pop-ink">
             {activeTitle}
           </div>
         ) : null}

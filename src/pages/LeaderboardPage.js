@@ -133,10 +133,10 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
                         {name(r)}
                         {isYou ? <span className="ml-1.5 text-sm font-semibold text-accent">(you)</span> : null}
                       </div>
-                      <div className="text-sm text-mist sm:mt-0.5 sm:h-5">{r.activeTitle || ''}</div>
+                      <div className="text-sm font-medium text-pop-ink sm:mt-0.5 sm:h-5">{r.activeTitle || ''}</div>
                       </div>
                       <div className="shrink-0 text-right sm:mt-3 sm:text-center">
-                        <div className="font-display text-xl font-bold text-ink sm:text-2xl">{fmt(r.xp)} XP</div>
+                        <div className={clsx('font-display text-xl font-bold sm:text-2xl', i === 0 ? 'text-pop-ink' : 'text-ink')}>{fmt(r.xp)} XP</div>
                         <div className="text-sm text-mist">Level {r.level ?? 1}</div>
                       </div>
                     </Card>
@@ -180,7 +180,7 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
                               {name(r)}
                               {isYou ? <span className="ml-1.5 text-sm text-accent">(you)</span> : null}
                             </div>
-                            {r.activeTitle ? <div className="truncate text-[13px] text-mist">{r.activeTitle}</div> : null}
+                            {r.activeTitle ? <div className="truncate text-[13px] font-medium text-pop-ink">{r.activeTitle}</div> : null}
                           </div>
                         </div>
                         <div className="hidden h-1.5 overflow-hidden rounded-full bg-canvas-deep sm:block">
