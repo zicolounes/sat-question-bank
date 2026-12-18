@@ -305,11 +305,16 @@
   }
 }
 
-/* Solid green section (#86C28A): grey text is too faint on it, so use navy (8:1+).
-   The accent mark's green dash would vanish, so it turns white there. */
-.band-green .text-mist {
-  color: rgb(11 31 58 / 0.86);
+/* Solid dark teal section (#095256). Text sitting directly on the teal turns white
+   (9.7:1); text inside white or tinted cards keeps its normal colors.
+   The accent mark's teal dash would vanish, so it turns white there.
+   Attribute selectors on purpose: Tailwind rewrites rules that name its utility classes. */
+.band-teal :is([class~='text-ink'], h2, h3):not([class~='bg-white'] *, [class~='bg-paper'] *) {
+  color: #ffffff;
 }
-.band-green [data-accent-mark] .bg-sage {
+.band-teal [class~='text-mist']:not([class~='bg-white'] *, [class~='bg-paper'] *) {
+  color: rgb(255 255 255 / 0.85);
+}
+.band-teal [data-accent-mark] > :first-child {
   background-color: #ffffff;
 }

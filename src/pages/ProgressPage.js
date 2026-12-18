@@ -310,7 +310,7 @@ export function ProgressView({ stats, publicProfile }) {
         </Card>
       </PageBand>
 
-      <PageBand tone="green">
+      <PageBand tone="teal">
         <div className="grid gap-6 lg:grid-cols-2">
           <BreakdownCard title="By section" rows={sectionRows} />
           <BreakdownCard title="By difficulty" rows={difficultyRows} />

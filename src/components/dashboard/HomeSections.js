@@ -76,7 +76,7 @@ export function HomeBand({ tone = 'white', labelledBy, backdrop, children, class
       className={clsx(
         'band-bleed',
         backdrop && 'relative isolate overflow-hidden',
-        tone === 'green' ? 'band-green bg-sage' : tone === 'tint' ? 'bg-[#F7F9FD]' : 'bg-white',
+        tone === 'teal' ? 'band-teal bg-lagoon' : tone === 'tint' ? 'bg-[#F7F9FD]' : 'bg-white',
         className
       )}
     >

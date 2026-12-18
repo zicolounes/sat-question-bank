@@ -59,13 +59,13 @@ export function PageIntro({ kicker, title, sub, actions, children }) {
  */
 export function PageBand({ tone = 'light', children, className, flushTop = false }) {
   const tint = tone === 'dark' || tone === 'deep';
-  const green = tone === 'green';
+  const teal = tone === 'teal';
   return (
     <section
       className={clsx(
         'band-bleed',
         flushTop && 'relative isolate overflow-hidden',
-        green ? 'band-green bg-sage' : tint ? 'bg-[#F7F9FD]' : 'bg-white',
+        teal ? 'band-teal bg-lagoon' : tint ? 'bg-[#F7F9FD]' : 'bg-white',
         className
       )}
     >
