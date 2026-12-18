@@ -99,16 +99,6 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
 
   return (
     <section className={clsx('relative isolate', className)}>
-      {/* Soft pink and blue glow behind the hero. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-10 -z-10 mx-auto h-[28rem] max-w-5xl opacity-90"
-        style={{
-          background:
-            'radial-gradient(ellipse 55% 60% at 50% 35%, var(--pop-soft) 0%, transparent 70%), radial-gradient(ellipse 35% 45% at 80% 20%, color-mix(in oklab, var(--pop) 10%, transparent) 0%, transparent 70%), radial-gradient(ellipse 35% 45% at 18% 30%, rgba(3,55,225,0.06) 0%, transparent 70%)',
-        }}
-      />
-
       <div className="mx-auto flex max-w-4xl flex-col items-center pt-6 text-center sm:pt-12 lg:pt-16">
         {loading ? (
           <div className="flex w-full flex-col items-center space-y-4">
@@ -128,9 +118,9 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
 
             {/* Pink flourish */}
             <div aria-hidden className="mt-5 flex items-center gap-3 sm:mt-7">
-              <span className="h-px w-12 bg-gradient-to-r from-transparent to-pop sm:w-20" />
+              <span className="h-px w-12 bg-pop sm:w-20" />
               <span className="h-2 w-2 rotate-45 bg-pop" />
-              <span className="h-px w-12 bg-gradient-to-l from-transparent to-pop sm:w-20" />
+              <span className="h-px w-12 bg-pop sm:w-20" />
             </div>
 
             <p className="mt-5 max-w-xl text-balance text-base italic leading-relaxed text-mist sm:mt-6 sm:text-lg">
@@ -168,7 +158,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
 
       <div className="mx-auto mt-10 w-full max-w-4xl sm:mt-14">
         <Card className="relative overflow-hidden border border-pop-ring/60 bg-paper p-6 shadow-soft ring-1 ring-pop/[0.10] sm:p-8">
-          <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent via-pop to-accent" />
+          <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-pop" />
           <div className="grid gap-8 md:grid-cols-2 md:gap-10">
             <div>
               <div className="flex items-baseline justify-between gap-3">
@@ -187,7 +177,7 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
               )}
               <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-pop-soft">
                 <div
-                  className="h-2.5 rounded-full bg-gradient-to-r from-accent to-pop transition-[width] duration-700"
+                  className="h-2.5 rounded-full bg-pop transition-[width] duration-700"
                   style={{ width: `${loading ? 0 : pct}%` }}
                 />
               </div>
