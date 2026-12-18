@@ -10,8 +10,15 @@
  */
 export const FONT_LAB_PRESETS = [
   {
+    id: 'brygada',
+    label: 'Brygada 1918 (default)',
+    googleHref: '',
+    cssFamily: "'Brygada 1918 Variable', ui-serif, Georgia, serif",
+    displayFamily: "'Brygada 1918 Variable', ui-serif, Georgia, serif",
+  },
+  {
     id: 'manrope',
-    label: 'Manrope (default)',
+    label: 'Manrope',
     googleHref: '',
     cssFamily: "'Manrope Variable', ui-sans-serif, system-ui, sans-serif",
     displayFamily: "'Manrope Variable', ui-sans-serif, system-ui, sans-serif",

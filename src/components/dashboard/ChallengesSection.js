@@ -19,7 +19,7 @@ export function ChallengesSection({ challenges, loading, className }) {
   return (
     <section className={clsx(className)}>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="on-band-title font-display text-xl font-bold tracking-tight text-ink">Challenges</h2>
+        <h2 className="on-band-title font-display flex items-center gap-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl"><span aria-hidden className="inline-block h-2 w-2 shrink-0 rotate-45 bg-pop" />Challenges</h2>
         {!loading && list.length ? (
           <p className="on-band-muted text-sm text-mist">
             {done} of {list.length} done

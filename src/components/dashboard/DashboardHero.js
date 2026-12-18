@@ -60,9 +60,22 @@ function DailyMixRow({ label, done, target, loading, tone = 'math' }) {
   );
 }
 
+/** Headline with its last word set in pink italic, e.g. "Today's SAT *Practice*". */
+function GrandHeadline({ text }) {
+  const str = String(text ?? '').trim();
+  const cut = str.lastIndexOf(' ');
+  if (cut <= 0) return <span className="italic text-pop">{str}</span>;
+  return (
+    <>
+      {str.slice(0, cut)}{' '}
+      <span className="whitespace-nowrap italic text-pop">{str.slice(cut + 1)}</span>
+    </>
+  );
+}
+
 /**
- * Editorial intro block — left: kicker + display headline + dek.
- * Right: compact today snapshot card (stats + daily mix).
+ * Centered hero: big serif headline, pink flourish, actions,
+ * then a wide card with today's goal, stats and daily mix.
  */
 export function DashboardHero({ data, loading, studentId, questionsAnswered = 0, className }) {
   const lastSession = useLastSessionCard(studentId, {
@@ -85,119 +98,134 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
   const mixMixed = Number(plan.mixed) || 5;
 
   return (
-    <section className={clsx('relative', className)}>
-      <div className="grid gap-4 pt-2 sm:gap-5 sm:pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,34rem)] lg:items-center lg:gap-10 xl:gap-14">
-        <div className="flex flex-col">
-          <div className="kicker mb-3 hidden sm:block">
-            {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
-          </div>
-          <div>
-            {loading ? (
-            <div className="space-y-3">
-              <SkeletonLine className="h-12 w-[88%] max-w-2xl" />
-              <SkeletonLine className="h-12 w-[64%] max-w-xl" />
-              <SkeletonLine className="mt-6 h-4 w-full max-w-lg" />
-            </div>
-          ) : (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <h1 className="font-display text-balance text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-4xl lg:text-5xl xl:text-[59.5px]">
-                {data.headline}
-              </h1>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-mist sm:mt-4 sm:text-[15.94px]">
-                {data.subtitle}
-              </p>
-              {/* One obvious next step, one bigger option, and a quiet link. */}
-              <div className="mt-4 flex flex-col gap-2 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-                <Link
-                  to="/practice"
-                  id="sat-nav-practice-hero"
-                  className="nav-practice-tab type-nav-cta inline-flex h-12 whitespace-nowrap items-center justify-center gap-2 rounded-md px-6 text-base leading-none shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                >
-                  Start practicing
-                  <span aria-hidden className="leading-none">
-                    →
-                  </span>
-                </Link>
-                <Link
-                  to="/full-test"
-                  className="type-nav-cta inline-flex h-12 items-center justify-center whitespace-nowrap rounded-md border border-ink/20 bg-paper px-5 text-base text-ink transition-colors hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                >
-                  Take a full practice test
-                </Link>
-                <Link
-                  to="/review"
-                  className="type-nav-cta inline-flex h-10 items-center justify-center px-2 text-base text-accent underline decoration-brand-light decoration-2 underline-offset-4 hover:decoration-ink sm:h-12"
-                >
-                  Review mistakes
-                </Link>
-              </div>
-            </motion.div>
-          )}
-          </div>
+    <section className={clsx('relative isolate', className)}>
+      {/* Soft pink and blue glow behind the hero. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 -top-10 -z-10 mx-auto h-[28rem] max-w-5xl opacity-90"
+        style={{
+          background:
+            'radial-gradient(ellipse 55% 60% at 50% 35%, var(--pop-soft) 0%, transparent 70%), radial-gradient(ellipse 35% 45% at 80% 20%, color-mix(in oklab, var(--pop) 10%, transparent) 0%, transparent 70%), radial-gradient(ellipse 35% 45% at 18% 30%, rgba(3,55,225,0.06) 0%, transparent 70%)',
+        }}
+      />
 
-          {/* New students already have "Start practicing" above; only show the card when there's a session to resume. */}
-          {loading || (lastSession && lastSession.variant !== 'getStarted') ? (
-            <ResumeSessionCard session={lastSession} loading={loading} stacked distinct />
-          ) : null}
-        </div>
+      <div className="mx-auto flex max-w-4xl flex-col items-center pt-6 text-center sm:pt-12 lg:pt-16">
+        {loading ? (
+          <div className="flex w-full flex-col items-center space-y-4">
+            <SkeletonLine className="h-16 w-[80%] max-w-2xl" />
+            <SkeletonLine className="mt-4 h-4 w-[60%] max-w-lg" />
+          </div>
+        ) : (
+          <motion.div
+            className="flex flex-col items-center"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <h1 className="font-display text-balance text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.02em] text-ink sm:text-6xl lg:text-7xl xl:text-[88px]">
+              <GrandHeadline text={data.headline} />
+            </h1>
 
-        <aside>
-          <Card className="flex h-full flex-col border border-rule/80 bg-eased-accent-wash p-6 shadow-soft ring-1 ring-accent/[0.12] sm:p-7">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-display text-lg font-bold tracking-tight text-ink">Today&apos;s goal</h2>
-              {!loading && completed >= goal ? (
-                <span className="rounded-full bg-pop-soft px-2.5 py-0.5 text-sm font-semibold text-pop-ink">Complete</span>
-              ) : null}
+            {/* Pink flourish */}
+            <div aria-hidden className="mt-5 flex items-center gap-3 sm:mt-7">
+              <span className="h-px w-12 bg-gradient-to-r from-transparent to-pop sm:w-20" />
+              <span className="h-2 w-2 rotate-45 bg-pop" />
+              <span className="h-px w-12 bg-gradient-to-l from-transparent to-pop sm:w-20" />
             </div>
-            {loading ? (
-              <SkeletonLine className="mt-3 h-10 w-40" />
-            ) : (
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="stat-num font-display text-4xl font-bold text-ink">{completed}</span>
-                <span className="text-base text-mist">of {goal} questions</span>
-              </div>
-            )}
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-accent/[0.12]">
-              <div className={clsx('h-2 rounded-full', !loading && completed >= goal ? 'bg-pop' : 'bg-accent')} style={{ width: `${loading ? 0 : pct}%` }} />
-            </div>
-            <p className="mt-2 text-sm text-mist">
-              {loading
-                ? ' '
-                : leftToday > 0
-                  ? `${leftToday} more ${leftToday === 1 ? 'question' : 'questions'} to reach today's goal.`
-                  : "You've hit today's goal. Nice work."}
+
+            <p className="mt-5 max-w-xl text-balance text-base italic leading-relaxed text-mist sm:mt-6 sm:text-lg">
+              {data.subtitle}
             </p>
 
-            <dl className="mt-5 grid grid-cols-3 divide-x divide-rule rounded-md border border-rule bg-paper">
-              {[
-                {
-                  label: 'Streak',
-                  value: loading ? '—' : `${data.currentStreak} ${data.currentStreak === 1 ? 'day' : 'days'}`,
-                  sub: loading ? '' : `Best ${data.longestStreak}`,
-                  tone: !loading && data.currentStreak > 0 ? 'text-pop-ink' : 'text-ink',
-                  icon: <IconFlame className="h-3.5 w-3.5 text-pop" />,
-                },
-                { label: 'Today', value: loading ? '—' : `${todayAcc}%`, sub: 'correct', tone: accuracyTone(todayAcc) },
-                { label: 'This week', value: loading ? '—' : `${weekAcc}%`, sub: 'correct', tone: accuracyTone(weekAcc) },
-              ].map((s) => (
-                <div key={s.label} className="px-3 py-3 sm:px-4">
-                  <dt className="flex items-center gap-1 text-[13px] font-medium text-mist">
-                    {s.icon}
-                    {s.label}
-                  </dt>
-                  <dd className={clsx('mt-0.5 text-xl font-semibold', s.tone)}>{s.value}</dd>
-                  <dd className="text-[13px] text-mist">{s.sub}</dd>
-                </div>
-              ))}
-            </dl>
+            {/* One obvious next step, one bigger option, and a quiet link. */}
+            <div className="mt-7 flex w-full flex-col items-center gap-3 sm:mt-9 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
+              <Link
+                to="/practice"
+                id="sat-nav-practice-hero"
+                className="nav-practice-tab type-nav-cta inline-flex h-14 w-full whitespace-nowrap items-center justify-center gap-2 rounded-full px-8 text-lg leading-none shadow-[0_10px_30px_-10px_rgba(3,55,225,0.55)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:w-auto"
+              >
+                Start practicing
+                <span aria-hidden className="leading-none">
+                  →
+                </span>
+              </Link>
+              <Link
+                to="/full-test"
+                className="type-nav-cta inline-flex h-14 w-full items-center justify-center whitespace-nowrap rounded-full border-2 border-pop-ring bg-paper px-7 text-lg text-pop-ink transition-colors hover:border-pop hover:bg-pop-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pop focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:w-auto"
+              >
+                Take a full practice test
+              </Link>
+            </div>
+            <Link
+              to="/review"
+              className="type-nav-cta mt-4 inline-flex items-center justify-center px-2 text-base text-ink underline decoration-pop decoration-2 underline-offset-[6px] hover:text-pop-ink"
+            >
+              Review mistakes
+            </Link>
+          </motion.div>
+        )}
+      </div>
 
-            <div className="mt-5">
-              <div className="text-sm font-semibold text-ink">Today&apos;s mix</div>
-              <div className="mt-3 space-y-3">
+      <div className="mx-auto mt-10 w-full max-w-4xl sm:mt-14">
+        <Card className="relative overflow-hidden border border-pop-ring/60 bg-paper p-6 shadow-soft ring-1 ring-pop/[0.10] sm:p-8">
+          <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent via-pop to-accent" />
+          <div className="grid gap-8 md:grid-cols-2 md:gap-10">
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">Today&apos;s goal</h2>
+                {!loading && completed >= goal ? (
+                  <span className="rounded-full bg-pop-soft px-2.5 py-0.5 text-sm font-semibold text-pop-ink">Complete</span>
+                ) : null}
+              </div>
+              {loading ? (
+                <SkeletonLine className="mt-3 h-12 w-40" />
+              ) : (
+                <div className="mt-2 flex items-baseline gap-2">
+                  <span className="stat-num font-display text-5xl font-semibold text-pop-ink">{completed}</span>
+                  <span className="text-lg italic text-mist">of {goal} questions</span>
+                </div>
+              )}
+              <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-pop-soft">
+                <div
+                  className="h-2.5 rounded-full bg-gradient-to-r from-accent to-pop transition-[width] duration-700"
+                  style={{ width: `${loading ? 0 : pct}%` }}
+                />
+              </div>
+              <p className="mt-2 text-sm text-mist">
+                {loading
+                  ? ' '
+                  : leftToday > 0
+                    ? `${leftToday} more ${leftToday === 1 ? 'question' : 'questions'} to reach today's goal.`
+                    : "You've hit today's goal. Nice work."}
+              </p>
+
+              <dl className="mt-6 grid grid-cols-3 divide-x divide-rule rounded-md border border-rule bg-canvas-dim">
+                {[
+                  {
+                    label: 'Streak',
+                    value: loading ? '—' : `${data.currentStreak} ${data.currentStreak === 1 ? 'day' : 'days'}`,
+                    sub: loading ? '' : `Best ${data.longestStreak}`,
+                    tone: !loading && data.currentStreak > 0 ? 'text-pop-ink' : 'text-ink',
+                    icon: <IconFlame className="h-3.5 w-3.5 text-pop" />,
+                  },
+                  { label: 'Today', value: loading ? '—' : `${todayAcc}%`, sub: 'correct', tone: accuracyTone(todayAcc) },
+                  { label: 'This week', value: loading ? '—' : `${weekAcc}%`, sub: 'correct', tone: accuracyTone(weekAcc) },
+                ].map((s) => (
+                  <div key={s.label} className="px-3 py-3 text-center sm:px-4">
+                    <dt className="flex items-center justify-center gap-1 text-[13px] font-medium text-mist">
+                      {s.icon}
+                      {s.label}
+                    </dt>
+                    <dd className={clsx('mt-0.5 text-xl font-semibold', s.tone)}>{s.value}</dd>
+                    <dd className="text-[13px] text-mist">{s.sub}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <div className="md:border-l md:border-pop-ring/40 md:pl-10">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">Today&apos;s mix</h2>
+              <div className="mt-5 space-y-5">
                 <DailyMixRow label="Math" done={progressToday.math} target={mixMath} loading={loading} tone="math" />
                 <DailyMixRow
                   label="Reading and Writing"
@@ -209,8 +237,13 @@ export function DashboardHero({ data, loading, studentId, questionsAnswered = 0,
                 <DailyMixRow label="Mixed" done={progressToday.mixed} target={mixMixed} loading={loading} tone="mixed" />
               </div>
             </div>
-          </Card>
-        </aside>
+          </div>
+        </Card>
+
+        {/* New students already have "Start practicing" above; only show the card when there's a session to resume. */}
+        {loading || (lastSession && lastSession.variant !== 'getStarted') ? (
+          <ResumeSessionCard session={lastSession} loading={loading} stacked={false} distinct className="text-left" />
+        ) : null}
       </div>
     </section>
   );

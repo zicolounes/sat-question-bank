@@ -21,8 +21,11 @@ import { PageBand, PageContent } from '../components/PageBand';
 /** Heading for in-page sections. */
 function SectionLabel({ title, sub, right }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between pb-1">
-      <h2 className="on-band-title font-display text-xl font-bold tracking-tight text-ink">{sub || title}</h2>
+    <div className="mb-5 flex items-baseline justify-between pb-1">
+      <h2 className="on-band-title font-display flex items-center gap-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+        <span aria-hidden className="inline-block h-2 w-2 shrink-0 rotate-45 bg-pop" />
+        {sub || title}
+      </h2>
       {right ? (
         <div className="on-band-muted text-[11.69px] font-semibold text-mist">{right}</div>
       ) : null}

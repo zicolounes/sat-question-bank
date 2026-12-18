@@ -11,7 +11,7 @@ export function ResumeSessionCard({ session, loading, className, stacked = false
     : '';
 
   const cardClass = clsx(
-    'flex flex-col gap-3 border-l-[3px] border-l-accent bg-canvas-deep p-4 sm:gap-4 sm:p-6',
+    'flex flex-col gap-3 border-l-[3px] border-l-pop bg-pop-soft/60 p-4 sm:gap-4 sm:p-6',
     stacked ? 'items-stretch' : 'sm:flex-row sm:items-center sm:justify-between sm:gap-6',
     className
   );
@@ -36,8 +36,7 @@ export function ResumeSessionCard({ session, loading, className, stacked = false
     <div className={shellClass}>
       <Card className={cardClass}>
         <div className="min-w-0 flex-1">
-          <div className="kicker text-accent">{data.kicker}</div>
-          <h3 className="font-display mt-1 text-lg font-bold tracking-tight text-ink sm:text-xl">
+          <h3 className="font-display text-lg font-bold tracking-tight text-ink sm:text-xl">
             {data.label}
           </h3>
           <p className="mt-1.5 text-sm leading-relaxed text-mist">{data.detail}</p>

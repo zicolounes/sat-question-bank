@@ -3,9 +3,9 @@ export const FONT_LAB_STORAGE_KEY = 'satBank.fontLab.v1';
 
 export function defaultFontStacks() {
   return {
-    sans: "'Manrope Variable', ui-sans-serif, system-ui, sans-serif",
-    display: "'Manrope Variable', ui-sans-serif, system-ui, sans-serif",
-    mono: "'Manrope Variable', ui-sans-serif, system-ui, sans-serif",
+    sans: "'Brygada 1918 Variable', ui-serif, Georgia, serif",
+    display: "'Brygada 1918 Variable', ui-serif, Georgia, serif",
+    mono: "'Brygada 1918 Variable', ui-serif, Georgia, serif",
   };
 }
 
