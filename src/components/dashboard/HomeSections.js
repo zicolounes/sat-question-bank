@@ -32,7 +32,7 @@ export const BTN_SECONDARY = clsx(
 /** Small teal + blue + green mark that sits above section headings. */
 export function AccentMark({ className }) {
   return (
-    <div aria-hidden className={clsx('flex items-center gap-1.5', className)}>
+    <div aria-hidden data-accent-mark className={clsx('flex items-center gap-1.5', className)}>
       <span className="h-1.5 w-7 rounded-full bg-lagoon" />
       <span className="h-1.5 w-3 rounded-full bg-cornflower" />
       <span className="h-1.5 w-3 rounded-full bg-sage" />
@@ -76,7 +76,7 @@ export function HomeBand({ tone = 'white', labelledBy, backdrop, children, class
       className={clsx(
         'band-bleed',
         backdrop && 'relative isolate overflow-hidden',
-        tone === 'tint' ? 'bg-[#F7F9FD]' : 'bg-white',
+        tone === 'green' ? 'band-green bg-sage' : tone === 'tint' ? 'bg-[#F7F9FD]' : 'bg-white',
         className
       )}
     >

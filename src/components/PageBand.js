@@ -22,7 +22,7 @@ export function PageContent({ children, className }) {
 /** Teal + blue + green mark above headings (same as Home). */
 export function AccentMark({ className }) {
   return (
-    <div aria-hidden className={clsx('flex items-center gap-1.5', className)}>
+    <div aria-hidden data-accent-mark className={clsx('flex items-center gap-1.5', className)}>
       <span className="h-1.5 w-7 rounded-full bg-lagoon" />
       <span className="h-1.5 w-3 rounded-full bg-cornflower" />
       <span className="h-1.5 w-3 rounded-full bg-sage" />
@@ -59,12 +59,13 @@ export function PageIntro({ kicker, title, sub, actions, children }) {
  */
 export function PageBand({ tone = 'light', children, className, flushTop = false }) {
   const tint = tone === 'dark' || tone === 'deep';
+  const green = tone === 'green';
   return (
     <section
       className={clsx(
         'band-bleed',
         flushTop && 'relative isolate overflow-hidden',
-        tint ? 'bg-[#F7F9FD]' : 'bg-white',
+        green ? 'band-green bg-sage' : tint ? 'bg-[#F7F9FD]' : 'bg-white',
         className
       )}
     >

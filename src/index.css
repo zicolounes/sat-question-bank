@@ -304,3 +304,12 @@
     --pop-on: oklch(from var(--pop) clamp(0.16, (0.6 - l) * 999, 1) 0.02 264);
   }
 }
+
+/* Solid green section (#86C28A): grey text is too faint on it, so use navy (8:1+).
+   The accent mark's green dash would vanish, so it turns white there. */
+.band-green .text-mist {
+  color: rgb(11 31 58 / 0.86);
+}
+.band-green [data-accent-mark] .bg-sage {
+  background-color: #ffffff;
+}

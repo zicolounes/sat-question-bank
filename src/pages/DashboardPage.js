@@ -125,7 +125,7 @@ export function DashboardPage({ studentId }) {
             </div>
           </HomeBand>
 
-          <HomeBand tone="tint" labelledBy="home-tests">
+          <HomeBand tone="green" labelledBy="home-tests">
             <SectionHeading
               id="home-tests"
               title="Practice tests"
