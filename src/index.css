@@ -3,9 +3,8 @@
 @tailwind utilities;
 
 /*
- * Type: Mona Sans (GitHub's typeface) throughout. Headings use its wider cut and heavier weight;
- * body text stays at normal width for long reading passages.
- * Both are self-hosted from @fontsource (imported in src/index.js).
+ * Type: Ranade throughout, loaded from Fontshare in public/index.html.
+ * Mona Sans is still bundled (src/index.js) as an option in the Font Lab.
  *
  * Colour: all blue. Near-white blue pages, blue-black text, the brand blue (#0337E1) for the
  * logo and main actions, a deep navy header. Green and red stay reserved for right and wrong answers.
@@ -38,8 +37,8 @@
     --pop-ring: color-mix(in oklab, var(--pop) 55%, white);    /* borders and rings */
     --pop-on: #ffffff;                                          /* text on a solid pop fill */
     /** Overridden by Font Lab (localStorage) — see `src/fontLab/fontLabPrefs.js`. */
-    --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Ranade', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Ranade', ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-sans);
   }
 

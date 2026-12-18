@@ -10,8 +10,15 @@
  */
 export const FONT_LAB_PRESETS = [
   {
+    id: 'ranade',
+    label: 'Ranade (default)',
+    googleHref: '',
+    cssFamily: "'Ranade', ui-sans-serif, system-ui, sans-serif",
+    displayFamily: "'Ranade', ui-sans-serif, system-ui, sans-serif",
+  },
+  {
     id: 'lls-default',
-    label: 'Mona Sans (default)',
+    label: 'Mona Sans',
     googleHref: '',
     cssFamily: "'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif",
     displayFamily: "'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif",
