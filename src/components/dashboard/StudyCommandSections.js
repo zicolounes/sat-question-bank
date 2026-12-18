@@ -100,7 +100,7 @@ export function TodaysPlanBlock({
           </div>
           <Link
             to="/practice"
-            className="inline-flex min-h-[48px] shrink-0 items-center whitespace-nowrap justify-center rounded-xl bg-cornflower px-6 text-base font-bold text-ink hover:bg-cornflower-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+            className="inline-flex min-h-[48px] shrink-0 items-center whitespace-nowrap justify-center rounded-xl bg-lagoon px-6 text-lg font-semibold text-white hover:bg-lagoon-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
           >
             Start practicing →
           </Link>
@@ -184,7 +184,7 @@ export function TodaysPlanBlock({
                 to={startHref}
                 className={clsx(
                   'inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-xl px-7 text-base font-bold transition-colors',
-                  'bg-cornflower text-ink hover:bg-cornflower-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2'
+                  'bg-lagoon text-white hover:bg-lagoon-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2'
                 )}
               >
                 Start this set →
@@ -259,7 +259,7 @@ function ContinueCard({ count, unit, detail, cta, to, loading }) {
             <span className="text-base font-semibold text-ink">{unit}</span>
           </div>
           <p className="mt-2 flex-1 text-sm leading-relaxed text-mist">{detail}</p>
-          <span className="mt-4 text-[15px] font-bold text-cornflower-ink group-hover:underline">{cta} →</span>
+          <span className="mt-4 text-[17px] font-semibold text-lagoon group-hover:underline">{cta} →</span>
         </>
       )}
     </Link>

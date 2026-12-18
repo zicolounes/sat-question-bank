@@ -27,16 +27,17 @@ module.exports = {
         /** Dark blues for the header, mastheads, section bands and footer. */
         navy: { DEFAULT: '#0A1633', mid: '#12285F' },
         /** Brand blue (logo, Practice button) and a light blue for use on the dark header. */
-        brand: { DEFAULT: '#0337E1', light: '#8FA9FF', soft: '#DCE5FF' },
+        brand: { DEFAULT: '#095256', light: '#86B0FA', soft: '#E7F1F1' },
 
         /** Primary actions and emphasis. `soft` is the light blue wash (e.g. your row on the leaderboard). */
+        /** Primary actions and emphasis: the SAT app's deep teal (#095256). */
         accent: {
-          DEFAULT: '#0337E1',
-          hover: '#2557FC',
-          deep: '#022590',
-          muted: '#6186FD',
-          soft: '#DCE5FF',
-          glow: 'rgba(3, 55, 225, 0.22)',
+          DEFAULT: '#095256',
+          hover: '#0B676C',
+          deep: '#063B3E',
+          muted: '#4F8F92',
+          soft: '#E7F1F1',
+          glow: 'rgba(9, 82, 86, 0.22)',
         },
         honey: { DEFAULT: '#2557FC', deep: '#0337E1' },
         sky: { DEFAULT: '#6186FD', soft: '#9DB4FE' },
@@ -48,6 +49,8 @@ module.exports = {
         iris: '#4B3F8F',
         /** Brand accents (homepage + chrome). Use the fills for marks/buttons with navy text; use `ink` for text on white. */
         cornflower: { DEFAULT: '#86B0FA', hover: '#9BBEFB', soft: '#EEF4FF', line: '#C9DBFD', ink: '#1E3F7A' },
+        /** The SAT app's own colour: deep teal. White text on it (9.7:1); text on white too. */
+        lagoon: { DEFAULT: '#095256', hover: '#0B676C', soft: '#E7F1F1', line: '#BFD9DA' },
         sage: { DEFAULT: '#86C28A', soft: '#EFF7EF', line: '#CDE6CF', ink: '#24592A' },
         /** The one non-blue accent. Edit the hex in src/index.css (--pop), not here. */
         pop: {

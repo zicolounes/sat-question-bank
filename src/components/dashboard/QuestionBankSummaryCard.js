@@ -57,7 +57,7 @@ export function QuestionBankSummaryCard({ questions, isAdmin, className }) {
         <div className="flex items-baseline justify-between gap-3">
           <div className="text-sm font-semibold text-ink">By difficulty</div>
           {isAdmin ? (
-            <Link to="/browse" className="text-sm font-bold text-cornflower-ink hover:underline">
+            <Link to="/browse" className="text-base font-semibold text-lagoon hover:underline">
               Browse the bank →
             </Link>
           ) : null}

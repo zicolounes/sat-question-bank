@@ -3,12 +3,16 @@
 @tailwind utilities;
 
 /*
- * Type: Cabinet Grotesk ExtraBold for headings, Satoshi for body (Fontshare link in public/index.html).
- * Mona Sans is still bundled (src/index.js) as an option in the Font Lab.
+ * Type: same as the Lounes Learning site. DM Serif Display for headings (one weight, 400),
+ * Crimson Pro for body. Self-hosted from src/fonts.
  *
- * Colour: all blue. Near-white blue pages, blue-black text, the brand blue (#0337E1) for the
- * logo and main actions, a deep navy header. Green and red stay reserved for right and wrong answers.
+ * Colour: the Lounes Learning blue (#86B0FA) and green (#86C28A) as accents on white with navy text,
+ * plus the SAT app's own colour, deep teal #095256 (`lagoon`): main buttons, the logo tile, the headline.
  */
+@font-face { font-family: 'DM Serif Display'; src: url('./fonts/dm-serif-display-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'DM Serif Display'; src: url('./fonts/dm-serif-display-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Crimson Pro'; src: url('./fonts/crimson-pro-var.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Crimson Pro'; src: url('./fonts/crimson-pro-var-italic.woff2') format('woff2'); font-weight: 200 900; font-style: italic; font-display: swap; }
 
 @layer base {
   :root {
@@ -17,7 +21,7 @@
     --canvas-dim: #f5f8ff;
     --canvas-deep: #eaf0fe;
     --rule: #d3ddf7;
-    --brand: #0337e1;
+    --brand: #095256;
     --navy: #0a1633;
 
     /* ================================================================
@@ -28,7 +32,7 @@
      * Ideas to try: #E83E8C pink · #FF6B3D coral · #0EA5A4 teal
      *               #7C3AED violet · #F59E0B amber · #10B981 mint
      * ================================================================ */
-    --pop: #E83E8C;
+    --pop: #86B0FA;
 
     /* Derived shades. Leave these alone; they follow --pop. */
     --pop-soft: color-mix(in oklab, var(--pop) 12%, white);    /* light wash behind pop content */
@@ -37,9 +41,13 @@
     --pop-ring: color-mix(in oklab, var(--pop) 55%, white);    /* borders and rings */
     --pop-on: #ffffff;                                          /* text on a solid pop fill */
     /** Overridden by Font Lab (localStorage) — see `src/fontLab/fontLabPrefs.js`. */
-    --font-sans: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Cabinet Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+    --font-display: 'DM Serif Display', Georgia, 'Times New Roman', serif;
     --font-mono: var(--font-sans);
+  }
+
+  .font-display {
+    font-size-adjust: none;
   }
 
   /** Slightly larger type on desktop only — keeps phones from overscaling rem spacing. */
@@ -66,8 +74,12 @@
   }
 
   body {
-    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans), Georgia, serif;
     font-feature-settings: 'kern' 1;
+    /* Crimson Pro has a small x-height; this scales it to read like a 16px sans at the same size. */
+    font-size-adjust: 0.5;
+    /* DM Serif Display has one weight: never fake a bold. */
+    font-synthesis-weight: none;
     @apply text-ink antialiased;
     background-color: var(--canvas-dim);
   }
@@ -166,7 +178,7 @@
 }
 
 .app-header .nav-underline::after {
-  background: #86b0fa !important;
+  background: #095256 !important;
 }
 
 .app-header .nav-underline[data-active='false']:hover::after {
@@ -209,15 +221,15 @@
 .brand-mark,
 #sat-brand-mark {
   forced-color-adjust: none !important;
-  background-color: #86b0fa !important;
-  color: #0a1633 !important;
-  -webkit-text-fill-color: #0a1633 !important;
+  background-color: #095256 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 .brand-mark-text {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.9rem;
+  font-weight: 400;
+  font-size: 1rem;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -226,16 +238,16 @@
 #sat-nav-practice,
 #sat-nav-practice-mobile {
   forced-color-adjust: none !important;
-  background-color: #86b0fa !important;
+  background-color: #095256 !important;
   background-image: none !important;
-  color: #0a1633 !important;
-  -webkit-text-fill-color: #0a1633 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 .nav-practice-tab:hover,
 #sat-nav-practice:hover,
 #sat-nav-practice-mobile:hover {
-  background-color: #9bbefb !important;
+  background-color: #0b676c !important;
 }
 
 /** Slim animated underline for editorial nav links. */

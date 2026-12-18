@@ -10,6 +10,7 @@ import { QuestionBankSummaryCard } from '../components/dashboard/QuestionBankSum
 import { TodaysPlanBlock, useBankQueueCounts } from '../components/dashboard/StudyCommandSections';
 import {
   BTN_SECONDARY,
+  ContinueAndScores,
   CountCard,
   HomeBand,
   HomeHero,
@@ -96,8 +97,13 @@ export function DashboardPage({ studentId }) {
         </PageContent>
       ) : (
         <>
-          <HomeBand className="[&>div]:pt-8 sm:[&>div]:pt-12">
-            <HomeHero
+          <HomeBand className="[&>div]:py-0">
+            <HomeHero data={dashboard} />
+          </HomeBand>
+
+          <HomeBand tone="tint" labelledBy="home-continue">
+            <SectionHeading id="home-continue" title="Pick up where you left off" />
+            <ContinueAndScores
               data={dashboard}
               loading={showStatsLoading}
               studentId={studentId}
@@ -105,7 +111,7 @@ export function DashboardPage({ studentId }) {
             />
           </HomeBand>
 
-          <HomeBand tone="tint" labelledBy="home-today">
+          <HomeBand labelledBy="home-today">
             <SectionHeading id="home-today" title="Today" sub={showStatsLoading ? undefined : dashboard.subtitle} />
             <TodayCard data={dashboard} loading={showStatsLoading} />
             <div className="mt-8">
@@ -118,7 +124,7 @@ export function DashboardPage({ studentId }) {
             </div>
           </HomeBand>
 
-          <HomeBand labelledBy="home-tests">
+          <HomeBand tone="tint" labelledBy="home-tests">
             <SectionHeading
               id="home-tests"
               title="Practice tests"
@@ -127,7 +133,7 @@ export function DashboardPage({ studentId }) {
             <PracticeTestsCards studentId={studentId} />
           </HomeBand>
 
-          <HomeBand tone="tint" labelledBy="home-bank">
+          <HomeBand labelledBy="home-bank">
             <SectionHeading
               id="home-bank"
               title="Question bank"
@@ -168,7 +174,7 @@ export function DashboardPage({ studentId }) {
             </div>
           </HomeBand>
 
-          <HomeBand labelledBy="home-progress">
+          <HomeBand tone="tint" labelledBy="home-progress">
             <SectionHeading
               id="home-progress"
               title="Progress"
@@ -217,7 +223,7 @@ export function DashboardPage({ studentId }) {
             </div>
           </HomeBand>
 
-          <HomeBand tone="tint">
+          <HomeBand>
             <ChallengesSection challenges={dashboard.challenges} loading={showStatsLoading} />
           </HomeBand>
         </>

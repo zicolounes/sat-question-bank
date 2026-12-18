@@ -58,9 +58,9 @@ export function ResumeSessionCard({ session, loading, className, stacked = false
           className={clsx(
             'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5',
             stacked ? 'w-full shrink-0' : 'shrink-0',
-            'text-base font-bold transition-colors',
+            'text-lg font-semibold transition-colors',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2',
-            'bg-cornflower text-ink hover:bg-cornflower-hover'
+            'bg-lagoon text-white hover:bg-lagoon-hover'
           )}
         >
           {data.cta}

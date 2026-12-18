@@ -163,7 +163,7 @@ export function AppShell({
               <NavLink
                 to="/profile"
                 title="Your profile"
-                className="hidden min-h-[44px] max-w-[14rem] items-center truncate rounded-md px-2 text-right text-[15px] font-semibold leading-tight text-ink hover:text-cornflower-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink md:inline-flex lg:max-w-[16rem]"
+                className="hidden min-h-[44px] max-w-[14rem] items-center truncate rounded-md px-2 text-right text-[15px] font-semibold leading-tight text-ink hover:text-lagoon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink md:inline-flex lg:max-w-[16rem]"
               >
                 {displayName}
                 {activeTitle ? <span className="chrome-title-badge ml-1.5">{activeTitle}</span> : null}

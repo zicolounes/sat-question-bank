@@ -14,27 +14,41 @@ import { listFullTestAttempts } from '../../lib/fullTestHistory';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2';
 
-/** Main action: light blue fill, navy text (7.8:1). */
+/** Main action: deep teal fill, white text (9.7:1). */
 export const BTN_PRIMARY = clsx(
-  'inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-cornflower px-6',
-  'text-base font-bold text-ink transition-colors hover:bg-cornflower-hover',
+  'inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-lagoon px-6',
+  'text-lg font-semibold text-white transition-colors hover:bg-lagoon-hover',
   FOCUS
 );
 
 /** Lower-priority action: outlined. */
 export const BTN_SECONDARY = clsx(
   'inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-rule bg-white px-5',
-  'text-[15px] font-semibold text-ink transition-colors hover:border-ink/40',
+  'text-lg font-semibold text-ink transition-colors hover:border-lagoon/50',
   FOCUS
 );
 
-/** Small blue + green mark that sits above section headings. */
+/** Small teal + blue + green mark that sits above section headings. */
 export function AccentMark({ className }) {
   return (
     <div aria-hidden className={clsx('flex items-center gap-1.5', className)}>
-      <span className="h-1.5 w-7 rounded-full bg-cornflower" />
+      <span className="h-1.5 w-7 rounded-full bg-lagoon" />
+      <span className="h-1.5 w-3 rounded-full bg-cornflower" />
       <span className="h-1.5 w-3 rounded-full bg-sage" />
     </div>
+  );
+}
+
+/** Headline with the last word in teal italic, e.g. "Today's SAT *Practice*". */
+function HeroHeadline({ text }) {
+  const str = String(text ?? '').trim();
+  const cut = str.lastIndexOf(' ');
+  if (cut <= 0) return str;
+  return (
+    <>
+      {str.slice(0, cut)}{' '}
+      <em className="whitespace-nowrap italic text-lagoon">{str.slice(cut + 1)}</em>
+    </>
   );
 }
 
@@ -83,7 +97,7 @@ function LinkCard({ to, children, className }) {
 
 function CardCta({ children }) {
   return (
-    <span className="mt-5 inline-flex items-center gap-1 text-[15px] font-bold text-cornflower-ink group-hover:underline">
+    <span className="mt-5 inline-flex items-center gap-1 text-[17px] font-semibold text-lagoon group-hover:underline">
       {children} <span aria-hidden>→</span>
     </span>
   );
@@ -130,7 +144,7 @@ function RecentScoresCard({ attempts }) {
         {attempts.length ? (
           <Link
             to="/tests"
-            className={clsx('inline-flex min-h-[44px] items-center rounded-md px-1 text-[15px] font-semibold text-cornflower-ink hover:underline', FOCUS)}
+            className={clsx('inline-flex min-h-[44px] items-center rounded-md px-1 text-[17px] font-semibold text-lagoon hover:underline', FOCUS)}
           >
             All results
           </Link>
@@ -162,59 +176,60 @@ function RecentScoresCard({ attempts }) {
   );
 }
 
-export function HomeHero({ data, loading, studentId, questionsAnswered = 0 }) {
+/** First screen: the headline block, centered vertically and horizontally in the viewport. */
+export function HomeHero({ data }) {
+  return (
+    <div className="flex min-h-[calc(100svh-3.75rem-3.25rem)] flex-col items-center justify-center py-10 text-center lg:min-h-[calc(100svh-3.75rem)]">
+      <AccentMark className="mb-6" />
+      <h1 className="max-w-5xl text-balance font-display text-[clamp(3.25rem,2.37rem+3.75vw,6.875rem)] leading-[1] tracking-[-0.02em] text-ink">
+        <HeroHeadline text={data?.headline || "Today's SAT Practice"} />
+      </h1>
+      <p className="mt-6 max-w-2xl text-xl leading-relaxed text-mist sm:text-[22px]">
+        Take full-length, timed practice tests that adapt as you go, drill any skill from the question bank, and
+        review every mistake.
+      </p>
+      <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
+        <Link to="/full-test" id="sat-nav-practice-hero" className={clsx(BTN_PRIMARY, 'min-h-[56px] px-8 text-xl')}>
+          Start a practice test <span aria-hidden>→</span>
+        </Link>
+        <Link to="/practice" className={clsx(BTN_SECONDARY, 'min-h-[56px] px-7 text-xl')}>
+          Practice questions
+        </Link>
+      </div>
+      <nav aria-label="More ways to study" className="mt-4 flex flex-wrap items-center justify-center gap-x-6">
+        {[
+          { to: '/review', label: 'Review mistakes' },
+          { to: '/tests', label: 'Past results' },
+          { to: '/progress', label: 'Your progress' },
+        ].map((l) => (
+          <Link
+            key={l.to}
+            to={l.to}
+            className={clsx(
+              'inline-flex min-h-[44px] items-center rounded-md text-lg font-medium text-mist underline decoration-rule decoration-2 underline-offset-4 hover:text-ink hover:decoration-lagoon',
+              FOCUS
+            )}
+          >
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+/** Resume card + recent scores, side by side, right under the first screen. */
+export function ContinueAndScores({ data, loading, studentId, questionsAnswered = 0 }) {
   const lastSession = useLastSessionCard(studentId, {
     questionsAnswered,
     responseRows: data?.responseRows,
     statsLoading: loading,
   });
   const attempts = useRecentTests(studentId);
-
   return (
-    <div>
-      {/* Centered headline block */}
-      <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <AccentMark className="mb-4" />
-        <h1 className="font-display text-balance text-[2.75rem] leading-[1.02] tracking-tight text-ink sm:text-6xl lg:text-7xl">
-          {data?.headline || "Today's SAT Practice"}
-        </h1>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-mist">
-          Take full-length, timed practice tests that adapt as you go, drill any skill from the question bank, and
-          review every mistake.
-        </p>
-        <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
-          <Link to="/full-test" id="sat-nav-practice-hero" className={clsx(BTN_PRIMARY, 'min-h-[52px] px-7 text-[17px]')}>
-            Start a practice test <span aria-hidden>→</span>
-          </Link>
-          <Link to="/practice" className={clsx(BTN_SECONDARY, 'min-h-[52px]')}>
-            Practice questions
-          </Link>
-        </div>
-        <nav aria-label="More ways to study" className="mt-3 flex flex-wrap items-center justify-center gap-x-6">
-          {[
-            { to: '/review', label: 'Review mistakes' },
-            { to: '/tests', label: 'Past results' },
-            { to: '/progress', label: 'Your progress' },
-          ].map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              className={clsx(
-                'inline-flex min-h-[44px] items-center rounded-md text-[15px] font-semibold text-mist underline decoration-rule decoration-2 underline-offset-4 hover:text-ink hover:decoration-cornflower',
-                FOCUS
-              )}
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      {/* Resume + recent scores, side by side under the headline */}
-      <div className="mx-auto mt-8 grid max-w-5xl gap-4 md:grid-cols-2">
-        <ResumeSessionCard session={lastSession} loading={loading} stacked className="h-full" />
-        <RecentScoresCard attempts={attempts} />
-      </div>
+    <div className="grid gap-4 md:grid-cols-2">
+      <ResumeSessionCard session={lastSession} loading={loading} stacked className="h-full" />
+      <RecentScoresCard attempts={attempts} />
     </div>
   );
 }
@@ -225,7 +240,7 @@ export function HomeHero({ data, loading, studentId, questionsAnswered = 0 }) {
 
 function accuracyTone(pct) {
   if (pct >= 70) return 'text-sage-ink';
-  if (pct >= 40) return 'text-cornflower-ink';
+  if (pct >= 40) return 'text-lagoon';
   return 'text-ink';
 }
 
@@ -267,7 +282,7 @@ export function TodayCard({ data, loading }) {
       label: 'Streak',
       value: loading ? '—' : `${data.currentStreak} ${data.currentStreak === 1 ? 'day' : 'days'}`,
       sub: loading ? '' : `Best ${data.longestStreak}`,
-      icon: <IconFlame className="h-4 w-4 text-cornflower-ink" />,
+      icon: <IconFlame className="h-4 w-4 text-lagoon" />,
       tone: 'text-ink',
     },
     { label: 'Today', value: loading ? '—' : `${todayAcc}%`, sub: 'correct', tone: accuracyTone(todayAcc) },

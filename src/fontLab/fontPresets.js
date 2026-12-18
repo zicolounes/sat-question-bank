@@ -10,8 +10,15 @@
  */
 export const FONT_LAB_PRESETS = [
   {
+    id: 'll-serif',
+    label: 'DM Serif Display + Crimson Pro (default)',
+    googleHref: '',
+    cssFamily: "'Crimson Pro', Georgia, 'Times New Roman', serif",
+    displayFamily: "'DM Serif Display', Georgia, 'Times New Roman', serif",
+  },
+  {
     id: 'brand',
-    label: 'Cabinet Grotesk + Satoshi (default)',
+    label: 'Cabinet Grotesk + Satoshi (needs Fontshare link)',
     googleHref: '',
     cssFamily: "'Satoshi', ui-sans-serif, system-ui, sans-serif",
     displayFamily: "'Cabinet Grotesk', ui-sans-serif, system-ui, sans-serif",
