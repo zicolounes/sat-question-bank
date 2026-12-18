@@ -63,6 +63,14 @@ export function QuestionCard({ question, onDelete, defaultExpanded, canEdit }) {
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <DifficultyBadge difficulty={question.difficulty} />
+            {question.needs_image ? (
+              <span
+                title={question.needs_image}
+                className="rounded-full border border-amber-400 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900"
+              >
+                Needs image · hidden from students
+              </span>
+            ) : null}
             {frq ? (
               <span className="rounded-sm border border-rule bg-paper px-1.5 py-0.5 text-[10.63px] font-semibold text-mist">
                 FRQ
@@ -78,6 +86,9 @@ export function QuestionCard({ question, onDelete, defaultExpanded, canEdit }) {
               </span>
             ) : null}
           </div>
+          {question.needs_image ? (
+            <p className="mt-2 text-sm text-amber-900">Missing: {question.needs_image}</p>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap gap-2">

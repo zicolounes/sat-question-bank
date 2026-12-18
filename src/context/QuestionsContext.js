@@ -9,7 +9,7 @@ import {
 
 const QuestionsContext = React.createContext(null);
 
-export function QuestionsProvider({ children }) {
+export function QuestionsProvider({ children, includeNeedsImage = false }) {
   const [questions, setQuestions] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
@@ -22,7 +22,7 @@ export function QuestionsProvider({ children }) {
     setLoading(true);
     setError(null);
     try {
-      const { questions: qs, headers, expectedHeaders } = await listQuestions();
+      const { questions: qs, headers, expectedHeaders } = await listQuestions({ includeNeedsImage });
       setQuestions(qs);
       setHeadersInfo({ headers, expectedHeaders });
     } catch (e) {
@@ -30,7 +30,7 @@ export function QuestionsProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [includeNeedsImage]);
 
   React.useEffect(() => {
     refresh();

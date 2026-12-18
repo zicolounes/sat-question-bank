@@ -144,28 +144,41 @@ export function getExpectedHeaders() {
 }
 
 /**
- * Questions hidden from the app for now (still stored in Firestore).
- * Match on a unique piece of the question text, lowercase. Delete a line to bring it back.
+ * Questions that need a picture but don't have a real one yet (audit of 2026-12-18; details in
+ * data/IMAGE-AUDIT-2026-12-18.md). Students never get these; admins see them in Browse with a
+ * "Needs image" badge. Once the image is in public/question-images/{id}.png (or image_url points
+ * at a real file), delete the line to bring the question back.
  */
-const HIDDEN_QUESTION_TEXT = [
-  // Needs a picture of the three points; no image uploaded yet.
-  'formed by connecting the three points shown in the xy-plane',
-];
+export const NEEDS_IMAGE = {
+  4: 'Graph of the quadratic and linear equations (no equations are given in the text).',
+  192: 'Graph of the star-cluster line. 192.png is a blank placeholder.',
+  199: 'The three points in the xy-plane. 199.png is a blank placeholder.',
+  202: 'Circle A. 202.png is a blank placeholder.',
+  209: 'The shaded region. image_url points to 209.png, which does not exist.',
+  210: 'Graph of the star-cluster line. image_url points to 210.png, which does not exist.',
+  211: 'Graph of the system of linear equations. image_url points to 211.png, which does not exist.',
+  214: 'Graph of the rectangle perimeter line. image_url points to 214.png, which does not exist.',
+  215: 'The shaded region. image_url points to 215.png, which does not exist.',
+  278: 'Graph of the first experiment (the four answer-choice graphs exist; 278.png does not).',
+};
 
-function isHiddenQuestion(q) {
-  const text = String(q?.question_text ?? '').toLowerCase().replace(/\s+/g, ' ');
-  return HIDDEN_QUESTION_TEXT.some((snippet) => text.includes(snippet));
+function needsImage(q) {
+  return Object.prototype.hasOwnProperty.call(NEEDS_IMAGE, Number(q?.id));
 }
 
 let maxStoredId = 0;
 
-export async function listQuestions() {
+/** @param {{ includeNeedsImage?: boolean }} [opts] admins pass true to see (and fix) flagged questions. */
+export async function listQuestions({ includeNeedsImage = false } = {}) {
   const q = query(collection(db, 'questions'), orderBy('id', 'desc'));
   const snap = await getDocs(q);
   const all = snap.docs.map((d) => coerceQuestion(d.data()));
   // Hidden questions still hold their ids, so new questions must not reuse them.
   maxStoredId = all.reduce((m, qq) => (Number(qq.id) > m ? Number(qq.id) : m), 0);
-  const questions = all.filter((qq) => !isHiddenQuestion(qq));
+  // `needs_image` is display-only: coerceQuestion drops it, so it is never written back.
+  const questions = includeNeedsImage
+    ? all.map((qq) => (needsImage(qq) ? { ...qq, needs_image: NEEDS_IMAGE[qq.id] } : qq))
+    : all.filter((qq) => !needsImage(qq));
   return {
     questions,
     headers: getExpectedHeaders(),

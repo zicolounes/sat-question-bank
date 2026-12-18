@@ -55,7 +55,7 @@ function App() {
   return (
     <BrowserRouter>
       {studentSession ? (
-        <QuestionsProvider>
+        <QuestionsProvider includeNeedsImage={isAdminEmail(studentSession.email)}>
           <UserProfileProvider uid={studentSession.student_id}>
             <FullTestLockProvider>
             <AppShell
