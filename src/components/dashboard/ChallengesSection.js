@@ -4,8 +4,8 @@ import { Card } from '../ui/Card';
 import { Spinner } from '../ui/Spinner';
 
 const STATUS = {
-  in_progress: { label: 'In progress', chip: 'bg-accent-soft text-accent-deep', bar: 'bg-accent', order: 0 },
-  complete: { label: 'Done', chip: 'bg-pop-soft text-pop-ink', bar: 'bg-pop', order: 1 },
+  in_progress: { label: 'In progress', chip: 'bg-cornflower-soft text-cornflower-ink', bar: 'bg-cornflower', order: 0 },
+  complete: { label: 'Done', chip: 'bg-sage-soft text-sage-ink', bar: 'bg-sage', order: 1 },
   locked: { label: 'Locked', chip: 'bg-canvas-deep text-mist', bar: 'bg-rule', order: 2 },
 };
 
@@ -18,16 +18,22 @@ export function ChallengesSection({ challenges, loading, className }) {
 
   return (
     <section className={clsx(className)}>
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="on-band-title font-display flex items-center gap-3 text-2xl font-semibold tracking-tight text-ink sm:text-3xl"><span aria-hidden className="inline-block h-2 w-2 shrink-0 rotate-45 bg-pop" />Challenges</h2>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-2 sm:mb-6">
+        <div>
+          <div aria-hidden className="mb-3 flex items-center gap-1.5">
+            <span className="h-1.5 w-7 rounded-full bg-cornflower" />
+            <span className="h-1.5 w-3 rounded-full bg-sage" />
+          </div>
+          <h2 className="font-display text-[1.75rem] leading-tight tracking-tight text-ink sm:text-[2rem]">Challenges</h2>
+        </div>
         {!loading && list.length ? (
-          <p className="on-band-muted text-sm text-mist">
+          <p className="text-[15px] text-mist">
             {done} of {list.length} done
           </p>
         ) : null}
       </div>
 
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden rounded-2xl border border-rule shadow-none">
         {loading ? (
           <div className="flex items-center gap-3 px-6 py-8 text-sm text-mist">
             <Spinner />
@@ -59,12 +65,12 @@ export function ChallengesSection({ challenges, loading, className }) {
                       <span>{c.status === 'locked' ? 'Not started' : `${prog} of ${c.target}`}</span>
                       <span>{Math.round((prog / max) * 100)}%</span>
                     </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-canvas-deep">
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-cornflower-soft">
                       <div className={clsx('h-1.5 rounded-full', st.bar)} style={{ width: `${(prog / max) * 100}%` }} />
                     </div>
                   </div>
                   <div className="sm:text-right">
-                    <span className="inline-block rounded-full bg-pop-soft px-2.5 py-1 text-sm font-semibold text-pop-ink">
+                    <span className="inline-block rounded-full bg-sage-soft px-3 py-1 text-sm font-bold text-sage-ink">
                       +{c.xp} XP
                     </span>
                   </div>

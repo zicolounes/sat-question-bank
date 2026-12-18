@@ -5,8 +5,8 @@ import clsx from 'clsx';
 const TABS = [
   { to: '/', label: 'Home', end: true },
   { to: '/practice', label: 'Practice', accent: true },
+  { to: '/tests', label: 'Tests' },
   { to: '/progress', label: 'Progress' },
-  { to: '/leaderboard', label: 'Leaderboard' },
   { to: '/profile', label: 'Profile' },
 ];
 
@@ -14,26 +14,31 @@ const TABS = [
 export function MobileBottomNav() {
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
       aria-label="Main"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map(({ to, label, end, accent }) => (
-          <NavLink key={to} to={to} end={end} className="flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 px-1">
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className="flex min-h-[3.25rem] flex-col items-center justify-center gap-1 px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink"
+          >
             {({ isActive }) => (
               <>
                 <span
                   className={clsx(
-                    'text-[10px] font-semibold ',
-                    isActive ? 'text-white' : accent ? 'text-brand-light' : 'text-white/55'
+                    'text-[12px] font-semibold',
+                    isActive ? 'text-ink' : accent ? 'text-cornflower-ink' : 'text-mist'
                   )}
                 >
                   {label}
                 </span>
                 <span
                   className={clsx(
-                    'h-0.5 w-5 rounded-full transition-opacity',
-                    isActive ? 'bg-brand-light opacity-100' : 'opacity-0'
+                    'h-1 w-6 rounded-full transition-opacity',
+                    isActive ? 'bg-cornflower opacity-100' : 'opacity-0'
                   )}
                   aria-hidden
                 />

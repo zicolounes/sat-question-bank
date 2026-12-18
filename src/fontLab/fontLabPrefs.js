@@ -3,9 +3,9 @@ export const FONT_LAB_STORAGE_KEY = 'satBank.fontLab.v1';
 
 export function defaultFontStacks() {
   return {
-    sans: "'Brygada 1918 Variable', ui-serif, Georgia, serif",
-    display: "'Brygada 1918 Variable', ui-serif, Georgia, serif",
-    mono: "'Brygada 1918 Variable', ui-serif, Georgia, serif",
+    sans: "'Satoshi', ui-sans-serif, system-ui, sans-serif",
+    display: "'Cabinet Grotesk', ui-sans-serif, system-ui, sans-serif",
+    mono: "'Satoshi', ui-sans-serif, system-ui, sans-serif",
   };
 }
 

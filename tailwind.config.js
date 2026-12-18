@@ -46,6 +46,9 @@ module.exports = {
           soft: 'rgba(13, 107, 86, 0.10)',
         },
         iris: '#4B3F8F',
+        /** Brand accents (homepage + chrome). Use the fills for marks/buttons with navy text; use `ink` for text on white. */
+        cornflower: { DEFAULT: '#86B0FA', hover: '#9BBEFB', soft: '#EEF4FF', line: '#C9DBFD', ink: '#1E3F7A' },
+        sage: { DEFAULT: '#86C28A', soft: '#EFF7EF', line: '#CDE6CF', ink: '#24592A' },
         /** The one non-blue accent. Edit the hex in src/index.css (--pop), not here. */
         pop: {
           DEFAULT: 'var(--pop)',

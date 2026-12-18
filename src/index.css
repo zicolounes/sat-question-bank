@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * Type: Brygada 1918 (serif) throughout, self-hosted from @fontsource (imported in src/index.js).
+ * Type: Cabinet Grotesk ExtraBold for headings, Satoshi for body (Fontshare link in public/index.html).
  * Mona Sans is still bundled (src/index.js) as an option in the Font Lab.
  *
  * Colour: all blue. Near-white blue pages, blue-black text, the brand blue (#0337E1) for the
@@ -37,8 +37,8 @@
     --pop-ring: color-mix(in oklab, var(--pop) 55%, white);    /* borders and rings */
     --pop-on: #ffffff;                                          /* text on a solid pop fill */
     /** Overridden by Font Lab (localStorage) — see `src/fontLab/fontLabPrefs.js`. */
-    --font-sans: 'Brygada 1918 Variable', ui-serif, Georgia, serif;
-    --font-display: 'Brygada 1918 Variable', ui-serif, Georgia, serif;
+    --font-sans: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Cabinet Grotesk', ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-sans);
   }
 
@@ -159,27 +159,29 @@
  * Dark app chrome — one neutral palette; blue only on logo + Practice CTA.
  */
 .app-header {
-  background-color: var(--navy);
-  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.96);
+  color: var(--navy);
+  border-bottom: 1px solid #e3e9f5;
+  backdrop-filter: saturate(1.4) blur(8px);
 }
 
 .app-header .nav-underline::after {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: #86b0fa !important;
 }
 
 .app-header .nav-underline[data-active='false']:hover::after {
-  background: rgba(255, 255, 255, 0.45) !important;
+  background: #c9dbfd !important;
 }
 
 .chrome-ghost-btn {
-  @apply type-nav-cta rounded-sm border border-white/15 px-2.5 py-2;
-  @apply text-white/60 transition-colors;
-  @apply hover:border-white/30 hover:bg-white/10 hover:text-white;
-  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-ink;
+  @apply type-nav-cta inline-flex min-h-[44px] items-center rounded-lg border border-rule px-3.5 py-2;
+  @apply text-mist transition-colors;
+  @apply hover:border-ink/40 hover:text-ink;
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-white;
 }
 
 .chrome-title-badge {
-  @apply inline-block rounded-sm bg-white/10 px-1.5 py-px text-[11px] font-semibold text-pop-tint;
+  @apply inline-block rounded-sm bg-cornflower-soft px-1.5 py-px text-[11px] font-semibold text-cornflower-ink;
   vertical-align: baseline;
 }
 
@@ -207,15 +209,15 @@
 .brand-mark,
 #sat-brand-mark {
   forced-color-adjust: none !important;
-  background-color: #0337e1 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  background-color: #86b0fa !important;
+  color: #0a1633 !important;
+  -webkit-text-fill-color: #0a1633 !important;
 }
 
 .brand-mark-text {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.85rem;
+  font-weight: 800;
+  font-size: 0.9rem;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -224,16 +226,16 @@
 #sat-nav-practice,
 #sat-nav-practice-mobile {
   forced-color-adjust: none !important;
-  background-color: var(--brand) !important;
+  background-color: #86b0fa !important;
   background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  color: #0a1633 !important;
+  -webkit-text-fill-color: #0a1633 !important;
 }
 
 .nav-practice-tab:hover,
 #sat-nav-practice:hover,
 #sat-nav-practice-mobile:hover {
-  background-color: #2557fc !important;
+  background-color: #9bbefb !important;
 }
 
 /** Slim animated underline for editorial nav links. */

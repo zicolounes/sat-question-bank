@@ -86,10 +86,10 @@ export function TodaysPlanBlock({
   // New students (no attempts this week): one full-width card instead of two half-empty ones.
   if (!loading && !merged) {
     return (
-      <Card className="overflow-hidden border-ink/10 border-t-4 border-t-pop">
+      <Card className="overflow-hidden rounded-2xl border border-rule shadow-none">
         <div className="flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <div>
-            <span className="mb-2 inline-block rounded-full bg-pop-soft px-2.5 py-1 text-[13px] font-semibold text-pop-ink">
+            <span className="mb-2 inline-block rounded-full bg-sage-soft px-3 py-1 text-[13px] font-bold text-sage-ink">
               Start here
             </span>
             <h3 className="font-display text-xl font-bold tracking-tight text-ink">Build your baseline</h3>
@@ -100,7 +100,7 @@ export function TodaysPlanBlock({
           </div>
           <Link
             to="/practice"
-            className="inline-flex h-11 shrink-0 items-center whitespace-nowrap justify-center rounded px-5 text-[15.94px] font-medium tracking-tight bg-accent text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+            className="inline-flex min-h-[48px] shrink-0 items-center whitespace-nowrap justify-center rounded-xl bg-cornflower px-6 text-base font-bold text-ink hover:bg-cornflower-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
           >
             Start practicing →
           </Link>
@@ -137,8 +137,8 @@ export function TodaysPlanBlock({
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-6">
       <div className="flex flex-col lg:col-span-7">
-      <h3 className="on-band-title mb-3 font-display text-lg font-bold tracking-tight text-ink">Top pick for today</h3>
-      <Card className="flex-1 overflow-hidden border-ink/10 border-t-4 border-t-pop">
+      <h3 className="mb-3 font-display text-xl tracking-tight text-ink">Top pick for today</h3>
+      <Card className="flex-1 overflow-hidden rounded-2xl border border-rule shadow-none">
         {loading ? (
           <div className="flex min-h-[22rem] items-center justify-center gap-3 px-6 text-sm text-mist">
             <Spinner />
@@ -147,7 +147,7 @@ export function TodaysPlanBlock({
         ) : merged ? (
           <div className="flex h-full flex-col justify-center px-6 py-8 sm:px-10 sm:py-10">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-pop-soft px-2.5 py-1 text-[13px] font-semibold text-pop-ink">
+              <span className="rounded-full bg-sage-soft px-3 py-1 text-[13px] font-bold text-sage-ink">
                 Best next step
               </span>
               <span className="text-base font-semibold text-mist">{subjectDisplay(merged.subject)}</span>
@@ -167,24 +167,24 @@ export function TodaysPlanBlock({
             <p className="mt-6 max-w-xl text-base leading-relaxed text-ink/80">{merged.why}</p>
 
             <ul className="mt-6 flex flex-wrap gap-2 text-sm font-medium text-ink">
-              <li className="rounded-sm bg-canvas-deep px-3 py-1.5">{merged.suggestedCount ?? 8} questions</li>
+              <li className="rounded-full bg-canvas-dim px-3 py-1.5">{merged.suggestedCount ?? 8} questions</li>
               <li
                 className={clsx(
-                  'rounded-sm border px-3 py-1.5',
+                  'rounded-full border px-3 py-1.5',
                   DIFFICULTY_TAG[merged.suggestedDifficulty || 'Medium'] ?? 'border-transparent bg-canvas-deep'
                 )}
               >
                 {merged.suggestedDifficulty || 'Medium'}
               </li>
-              <li className="rounded-sm bg-canvas-deep px-3 py-1.5">About {minutes} minutes</li>
+              <li className="rounded-full bg-canvas-dim px-3 py-1.5">About {minutes} minutes</li>
             </ul>
 
             <div className="mt-8">
               <Link
                 to={startHref}
                 className={clsx(
-                  'inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-md px-7 text-base font-semibold tracking-tight transition-colors',
-                  'bg-accent text-white hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas'
+                  'inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-xl px-7 text-base font-bold transition-colors',
+                  'bg-cornflower text-ink hover:bg-cornflower-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2'
                 )}
               >
                 Start this set →
@@ -196,9 +196,9 @@ export function TodaysPlanBlock({
       </div>
 
       <div className="flex flex-col lg:col-span-5">
-        <h3 className="on-band-title mb-3 font-display text-lg font-bold tracking-tight text-ink">Also recommended</h3>
+        <h3 className="mb-3 font-display text-xl tracking-tight text-ink">Also recommended</h3>
         {loading ? (
-          <Card className="flex flex-1 items-center gap-3 px-5 py-8 text-sm text-mist">
+          <Card className="flex flex-1 items-center gap-3 rounded-2xl border border-rule px-5 py-8 text-sm text-mist shadow-none">
             <Spinner />
             <span>Loading sets</span>
           </Card>
@@ -206,7 +206,7 @@ export function TodaysPlanBlock({
           <ul className="flex flex-1 flex-col gap-3">
             {alsoRecommended.map((r) => (
               <li key={r.key} className="flex-1">
-                <Card className="flex h-full flex-col justify-center px-5 py-4 sm:px-6">
+                <Card className="flex h-full flex-col justify-center rounded-2xl border border-rule px-5 py-4 shadow-none sm:px-6">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-mist">{r.subject}</div>
@@ -223,7 +223,7 @@ export function TodaysPlanBlock({
                     <span className="min-w-0 text-[13px] text-mist">{r.detail}</span>
                     <Link
                       to={r.href}
-                      className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded border border-rule bg-paper px-4 text-sm font-semibold text-ink transition-colors hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                      className="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-rule bg-paper px-4 text-sm font-semibold text-ink transition-colors hover:border-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
                     >
                       Start →
                     </Link>
@@ -244,7 +244,7 @@ function ContinueCard({ count, unit, detail, cta, to, loading }) {
     <Link
       to={to}
       className={clsx(
-        'group flex flex-col rounded-md border border-rule bg-paper p-5 shadow-soft transition-colors sm:p-6',
+        'group flex flex-col rounded-2xl border border-rule bg-paper p-5 transition-colors sm:p-6',
         'hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas'
       )}
     >
@@ -259,7 +259,7 @@ function ContinueCard({ count, unit, detail, cta, to, loading }) {
             <span className="text-base font-semibold text-ink">{unit}</span>
           </div>
           <p className="mt-2 flex-1 text-sm leading-relaxed text-mist">{detail}</p>
-          <span className="mt-4 text-sm font-semibold text-accent group-hover:underline">{cta} →</span>
+          <span className="mt-4 text-[15px] font-bold text-cornflower-ink group-hover:underline">{cta} →</span>
         </>
       )}
     </Link>

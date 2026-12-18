@@ -10,8 +10,15 @@
  */
 export const FONT_LAB_PRESETS = [
   {
+    id: 'brand',
+    label: 'Cabinet Grotesk + Satoshi (default)',
+    googleHref: '',
+    cssFamily: "'Satoshi', ui-sans-serif, system-ui, sans-serif",
+    displayFamily: "'Cabinet Grotesk', ui-sans-serif, system-ui, sans-serif",
+  },
+  {
     id: 'brygada',
-    label: 'Brygada 1918 (default)',
+    label: 'Brygada 1918',
     googleHref: '',
     cssFamily: "'Brygada 1918 Variable', ui-serif, Georgia, serif",
     displayFamily: "'Brygada 1918 Variable', ui-serif, Georgia, serif",

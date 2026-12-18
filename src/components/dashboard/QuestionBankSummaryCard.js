@@ -43,12 +43,12 @@ export function QuestionBankSummaryCard({ questions, isAdmin, className }) {
   ];
 
   return (
-    <Card className={clsx('grid gap-6 p-6 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-10', className)}>
+    <Card className={clsx('grid gap-6 rounded-2xl border border-rule p-6 shadow-none sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-10', className)}>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         {tiles.map((t) => (
           <div key={t.label}>
             <dt className="text-[13px] font-medium text-mist">{t.label}</dt>
-            <dd className="mt-0.5 font-display text-3xl font-bold text-ink">{t.value.toLocaleString()}</dd>
+            <dd className="mt-1 font-display text-3xl text-ink">{t.value.toLocaleString()}</dd>
           </div>
         ))}
       </dl>
@@ -57,7 +57,7 @@ export function QuestionBankSummaryCard({ questions, isAdmin, className }) {
         <div className="flex items-baseline justify-between gap-3">
           <div className="text-sm font-semibold text-ink">By difficulty</div>
           {isAdmin ? (
-            <Link to="/browse" className="text-sm font-semibold text-accent hover:underline">
+            <Link to="/browse" className="text-sm font-bold text-cornflower-ink hover:underline">
               Browse the bank →
             </Link>
           ) : null}
