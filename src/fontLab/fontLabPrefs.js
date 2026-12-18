@@ -3,9 +3,9 @@ export const FONT_LAB_STORAGE_KEY = 'satBank.fontLab.v1';
 
 export function defaultFontStacks() {
   return {
-    sans: "'Ranade', ui-sans-serif, system-ui, sans-serif",
-    display: "'Ranade', ui-sans-serif, system-ui, sans-serif",
-    mono: "'Ranade', ui-sans-serif, system-ui, sans-serif",
+    sans: "'Manrope Variable', ui-sans-serif, system-ui, sans-serif",
+    display: "'Manrope Variable', ui-sans-serif, system-ui, sans-serif",
+    mono: "'Manrope Variable', ui-sans-serif, system-ui, sans-serif",
   };
 }
 
