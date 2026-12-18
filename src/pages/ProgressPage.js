@@ -241,15 +241,15 @@ export function ProgressView({ stats, publicProfile }) {
     <div className="pb-0">
       <PageBand tone="navy" flushTop>
         <PageIntro title="Progress" sub="Your lifetime totals and the last 30 days of practice." />
-        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md bg-white/10 md:grid-cols-5">
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-rule bg-rule md:grid-cols-5">
           {kpis.map((k, i) => (
             <div
               key={k.label}
-              className={clsx('bg-navy-mid/60 px-5 py-4', i === kpis.length - 1 && 'col-span-2 md:col-span-1')}
+              className={clsx('bg-white px-5 py-4', i === kpis.length - 1 && 'col-span-2 md:col-span-1')}
             >
-              <dt className="text-sm font-medium text-white/75">{k.label}</dt>
-              <dd className={clsx('mt-1 font-display text-3xl font-bold tracking-tight', k.pop ? 'text-pop-tint' : 'text-white')}>{k.value}</dd>
-              <dd className="mt-0.5 text-[13px] text-white/75">{k.sub}</dd>
+              <dt className="text-sm font-medium text-mist">{k.label}</dt>
+              <dd className={clsx('mt-1 font-display text-3xl font-bold tracking-tight', k.pop ? 'text-lagoon' : 'text-ink')}>{k.value}</dd>
+              <dd className="mt-0.5 text-[13px] text-mist">{k.sub}</dd>
             </div>
           ))}
         </dl>

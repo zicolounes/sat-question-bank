@@ -305,7 +305,7 @@ export function PracticeSetBuilder({
 
       <aside className="lg:sticky lg:top-24">
         <Card className="overflow-hidden">
-          <div className="bg-navy px-6 py-5 text-white">
+          <div className="bg-lagoon px-6 py-5 text-white">
             <div className="text-sm font-medium text-white/75">Your set</div>
             <div className="mt-1 truncate font-display text-3xl font-bold leading-tight tracking-tight">
               {poolSize ? summaryTitle : 'No questions match'}

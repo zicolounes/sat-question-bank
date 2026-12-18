@@ -3,7 +3,7 @@ import clsx from 'clsx';
 /** Editorial pill — square-ish, uppercase, hairline border. */
 function badgeBase(className) {
   return clsx(
-    'inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[10.63px] font-semibold ',
+    'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
     className
   );
 }
@@ -21,7 +21,7 @@ export function difficultyMultiSelectClasses(option, active) {
     if (o === 'Easy') return 'border-emerald-700 bg-emerald-700 text-white';
     if (o === 'Medium') return 'border-amber-500 bg-amber-400 text-ink';
     if (o === 'Hard') return 'border-red-700 bg-red-600 text-white';
-    return 'border-ink bg-ink text-white';
+    return 'border-lagoon bg-lagoon text-white';
   }
   if (o === 'Easy') return 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100';
   if (o === 'Medium') return 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100';

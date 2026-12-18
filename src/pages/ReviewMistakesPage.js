@@ -7,6 +7,7 @@ import { FormattedText } from '../components/FormattedText';
 import { useQuestions } from '../context/QuestionsContext';
 import { listResponsesForStudentSince } from '../lib/firebase';
 import { buildMistakeReviewSessionQuestions } from '../lib/mistakeReviewSession';
+import { AccentMark } from '../components/PageBand';
 
 function formatWhen(d) {
   const date = new Date(d);
@@ -134,11 +135,11 @@ export function ReviewMistakesPage({ studentId }) {
     <div className="space-y-10 pb-8">
       {/* Editorial header */}
       <div className="mb-6">
-        <div className="kicker">Review</div>
-        <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        <AccentMark className="mb-4" />
+        <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
           What to fix next
         </h1>
-        <p className="mt-3 max-w-2xl text-sm text-mist">
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-mist">
           Missed questions from the last 30 days. Start a focused round of up to{' '}
           <span className="font-semibold text-ink">10</span> items that match those
           skills — your misses first, then similar items from the bank.

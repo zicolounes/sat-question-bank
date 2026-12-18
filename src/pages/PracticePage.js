@@ -35,6 +35,7 @@ import { QuestionReportModal } from '../components/QuestionReportModal';
 import { DifficultyBadge } from '../components/ui/Badge';
 import { PracticeSetBuilder } from '../components/practice/PracticeSetBuilder';
 import { loadLastSession, saveInProgressPractice, saveLastPracticeRound } from '../lib/lastSession';
+import { AccentMark } from '../components/PageBand';
 
 function shuffle(arr) {
   const a = [...arr];
@@ -238,13 +239,13 @@ function SectionHeader({ kicker, title, sub, right }) {
   return (
     <div className="flex items-baseline justify-between mb-3">
       <div>
-        <div className="kicker">{kicker}</div>
+        <AccentMark className="mb-4" />
         {title ? (
-          <h1 className="font-display mt-1 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+          <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
             {title}
           </h1>
         ) : null}
-        {sub ? <p className="mt-2 max-w-xl text-sm text-mist">{sub}</p> : null}
+        {sub ? <p className="mt-2 max-w-xl text-lg leading-relaxed text-mist">{sub}</p> : null}
       </div>
       {right ? (
         <div className="hidden text-[11.69px] text-mist sm:block">

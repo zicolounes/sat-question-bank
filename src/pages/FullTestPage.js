@@ -15,6 +15,7 @@ import { scorePracticeTest, getMissedQuestions } from '../lib/testScoring';
 import { saveFullTestAttempt } from '../lib/fullTestHistory';
 import { saveLastFullTest } from '../lib/lastSession';
 import { useFullTestLock, isFullTestLockedMode } from '../context/FullTestLockContext';
+import { AccentMark } from '../components/PageBand';
 
 export const STORAGE_KEY = 'sat-full-test-session';
 
@@ -164,8 +165,8 @@ function IntroScreen({ onStartScope, poolCheck, loading }) {
   return (
     <div className="space-y-8 max-w-3xl mx-auto">
       <div className="mb-4">
-        <div className="kicker">Practice Test</div>
-        <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-ink">
+        <AccentMark className="mb-4" />
+        <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
           Full-Length SAT Practice
         </h1>
         <p className="mt-2 text-mist">
@@ -630,8 +631,8 @@ function ResultsScreen({ results, modules, answers, testScope, onNewTest }) {
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
       <div className="mb-4">
-        <div className="kicker">Practice Test Complete</div>
-        <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-ink">
+        <AccentMark className="mb-4" />
+        <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
           {TEST_SCOPE_LABELS[testScope] || 'Your Results'}
         </h1>
       </div>

@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { resendVerificationEmail, reloadCurrentUser } from '../lib/firebase';
+import { AccentMark } from '../components/PageBand';
 
 export function VerifyEmailPage({ email, isAdmin, isVerified, onVerified }) {
   const [sending, setSending] = React.useState(false);
@@ -45,8 +46,8 @@ export function VerifyEmailPage({ email, isAdmin, isVerified, onVerified }) {
 
   return (
     <div className="mx-auto max-w-xl py-12">
-      <div className="kicker">Verify your email</div>
-      <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink">
+      <AccentMark className="mb-4" />
+      <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
         Verify your email
       </h1>
       <p className="mt-3 text-sm text-mist">

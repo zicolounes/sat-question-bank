@@ -5,6 +5,7 @@ import { DashProgressBar } from '../components/dashboard/DashProgressBar';
 import { listResponsesForAdminSince } from '../lib/firebase';
 import { coerceFirestoreDate } from '../lib/firestoreDates';
 import { computeCurrentStreak, formatDayKey } from '../lib/practiceStreaks';
+import { AccentMark } from '../components/PageBand';
 
 function toPct(n, d) {
   if (!d) return 0;
@@ -171,11 +172,11 @@ export function AdminStudentsPage() {
   return (
     <div className="space-y-8 pb-8">
       <div className="mb-6">
-        <div className="kicker">Students</div>
-        <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        <AccentMark className="mb-4" />
+        <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
           Class activity
         </h1>
-        <p className="mt-3 max-w-2xl text-sm text-mist">
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-mist">
           Everyone who logged practice in the last 30 days from the Firestore{' '}
           <span className="text-ink">responses</span> collection.
         </p>

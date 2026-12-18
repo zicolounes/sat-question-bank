@@ -6,6 +6,7 @@ import { Card } from '../components/ui/Card';
 import { Spinner } from '../components/ui/Spinner';
 import { useIsAdmin } from '../context/AdminContext';
 import { useQuestions } from '../context/QuestionsContext';
+import { AccentMark } from '../components/PageBand';
 
 export function EditQuestionPage() {
   const isAdmin = useIsAdmin();
@@ -62,11 +63,11 @@ export function EditQuestionPage() {
   return (
     <div className="space-y-6 pb-8">
       <div className="mb-6">
-        <div className="kicker">Question bank</div>
-        <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        <AccentMark className="mb-4" />
+        <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
           Edit question <span className="stat-num text-mist">#{existing.id}</span>
         </h1>
-        <p className="mt-3 max-w-2xl text-sm text-mist">
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-mist">
           Updates the existing document in Firestore.
         </p>
       </div>

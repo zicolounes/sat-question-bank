@@ -38,7 +38,7 @@ export function MultiSelectPills({
               variant === 'difficulty'
                 ? difficultyMultiSelectClasses(opt, active)
                 : active
-                  ? 'border-ink bg-ink text-white'
+                  ? 'border-lagoon bg-lagoon text-white'
                   : 'border-rule bg-paper text-ink hover:bg-canvas/60 hover:border-ink';
             return (
               <Pill

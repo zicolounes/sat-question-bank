@@ -192,21 +192,21 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
             />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="truncate font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                <h1 className="truncate font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
                   {displayName}
                 </h1>
                 {publicProfile?.activeTitle ? (
-                  <span className="rounded-sm bg-white/10 px-2 py-1 text-sm font-semibold text-pop-tint">
+                  <span className="rounded-sm bg-lagoon-soft px-2 py-1 text-sm font-semibold text-lagoon">
                     {publicProfile.activeTitle}
                   </span>
                 ) : null}
               </div>
               <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span className="font-display text-xl font-bold text-pop-tint">Level {prog.level}</span>
-                <span className="text-sm text-white/75">{xp.toLocaleString()} XP total</span>
+                <span className="font-display text-xl font-bold text-lagoon">Level {prog.level}</span>
+                <span className="text-sm text-mist">{xp.toLocaleString()} XP total</span>
               </div>
               <div
-                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/15"
+                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-lagoon-soft"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={xpNeed}
@@ -218,7 +218,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                   style={{ width: `${Math.min(100, (xpInto / Math.max(1, xpNeed)) * 100)}%` }}
                 />
               </div>
-              <div className="mt-1.5 text-sm text-white/75">
+              <div className="mt-1.5 text-sm text-mist">
                 {xpInto.toLocaleString()} / {xpNeed.toLocaleString()} XP to Level {prog.level + 1}
               </div>
             </div>
@@ -299,7 +299,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
             {/* Summary tile fills out the last row so the grid never ends on a lone badge. */}
             <li
               className={clsx(
-                'flex flex-col justify-center rounded-md bg-navy p-5 text-white',
+                'flex flex-col justify-center rounded-2xl bg-lagoon p-5 text-white',
                 SUMMARY_SPAN.sm[BADGE_DEFS.length % 2],
                 SUMMARY_SPAN.lg[BADGE_DEFS.length % 3],
                 SUMMARY_SPAN.xl[BADGE_DEFS.length % 4]

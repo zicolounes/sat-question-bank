@@ -58,15 +58,15 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
             sub="Students ranked by total XP. Earn XP by answering questions and finishing challenges."
           />
           {me ? (
-            <div className="rounded-md bg-navy-mid/60 px-6 py-5">
-              <div className="text-sm font-medium text-white/75">Your rank</div>
+            <div className="rounded-2xl border border-rule bg-white px-6 py-5">
+              <div className="text-sm font-medium text-mist">Your rank</div>
               <div className="mt-1 flex items-baseline gap-3">
-                <span className="font-display text-4xl font-bold text-pop-tint">#{myIndex + 1}</span>
-                <span className="text-sm text-white/75">
+                <span className="font-display text-4xl font-bold text-lagoon">#{myIndex + 1}</span>
+                <span className="text-sm text-mist">
                   of {list.length} · {fmt(me.xp)} XP · Level {me.level ?? 1}
                 </span>
               </div>
-              <p className="mt-2 text-sm text-white">
+              <p className="mt-2 text-sm text-ink">
                 {ahead
                   ? `${fmt(gap)} XP to pass ${name(ahead)} for #${myIndex}.`
                   : "You're in first place. Keep it up."}
@@ -116,7 +116,7 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
                       <span
                         className={clsx(
                           'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold sm:mb-3',
-                          i === 0 ? 'bg-pop text-pop-on' : 'bg-navy text-white'
+                          i === 0 ? 'bg-pop text-pop-on' : 'bg-lagoon text-white'
                         )}
                       >
                         {i + 1}
