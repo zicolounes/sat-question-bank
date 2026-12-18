@@ -15,7 +15,7 @@ export const MilestoneShareCard = React.forwardRef(function MilestoneShareCard(
         'box-border w-[540px] rounded-3xl border border-ink/10 border-t-8 border-t-pop bg-paper p-10 text-ink shadow-lift'
       )}
     >
-      <div className="font-display text-xs font-bold text-mist">Lounes Learning SAT Prep</div>
+      <div className="font-display text-xs font-bold text-mist">SAT Summit by Lounes Learning</div>
       <div className="mt-6 font-display text-4xl font-extrabold tracking-tight text-pop-ink">Level {milestone}</div>
       <div className="mt-2 text-lg font-semibold text-mist">Milestone unlocked</div>
       <div className="mt-8 border-t border-ink/10 pt-8">

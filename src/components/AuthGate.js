@@ -116,7 +116,7 @@ export function AuthGate({ onAuthenticated }) {
               <span className="brand-mark-text">LL</span>
             </div>
             <div>
-              <div className="font-display text-lg font-bold leading-none">SAT Prep</div>
+              <div className="font-display text-lg font-bold leading-none">SAT Summit</div>
               <div className="mt-1 text-xs text-white/60">by Lounes Learning</div>
             </div>
           </div>
@@ -162,7 +162,7 @@ export function AuthGate({ onAuthenticated }) {
               <span className="brand-mark-text">LL</span>
             </div>
             <div>
-              <div className="font-display text-lg font-bold leading-none text-ink">SAT Prep</div>
+              <div className="font-display text-lg font-bold leading-none text-ink">SAT Summit</div>
               <div className="mt-1 text-xs text-mist">by Lounes Learning</div>
             </div>
           </div>

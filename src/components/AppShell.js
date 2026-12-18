@@ -120,7 +120,7 @@ export function AppShell({
             />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="font-display text-[16px] leading-none tracking-tight text-ink sm:text-[18px]">
-                SAT Prep
+                SAT Summit
               </span>
               <span className="hidden text-[12px] font-medium leading-none text-mist sm:block">{brandKicker}</span>
             </div>
@@ -266,7 +266,7 @@ export function AppShell({
             APP_CONTENT_MAX
           )}
         >
-          <div className="kicker">SAT Prep Platform · Lounes Learning · {new Date().getFullYear()}</div>
+          <div className="kicker">SAT Summit · Lounes Learning · {new Date().getFullYear()}</div>
           <div className="kicker">
             {isAdmin ? 'Built for focused reps · Firebase' : 'Built for focused SAT practice'}
           </div>
