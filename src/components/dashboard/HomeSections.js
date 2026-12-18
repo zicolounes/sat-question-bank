@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { Card } from '../ui/Card';
 import { Spinner } from '../ui/Spinner';
+import { GridPattern } from '../ui/GridPattern';
 import { IconFlame } from './DashIcons';
 import { ResumeSessionCard } from './ResumeSessionCard';
 import { useLastSessionCard } from '../../hooks/useLastSessionCard';
@@ -68,14 +69,34 @@ export function SectionHeading({ id, title, sub, action }) {
 }
 
 /** Full-width section background; content stays in the page column. */
-export function HomeBand({ tone = 'white', labelledBy, children, className }) {
+export function HomeBand({ tone = 'white', labelledBy, backdrop, children, className }) {
   return (
     <section
       aria-labelledby={labelledBy}
-      className={clsx('band-bleed', tone === 'tint' ? 'bg-[#F7F9FD]' : 'bg-white', className)}
+      className={clsx(
+        'band-bleed',
+        backdrop && 'relative isolate overflow-hidden',
+        tone === 'tint' ? 'bg-[#F7F9FD]' : 'bg-white',
+        className
+      )}
     >
-      <div className="mx-auto w-full max-w-[76rem] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
+      {backdrop}
+      <div className="relative mx-auto w-full max-w-[76rem] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
     </section>
+  );
+}
+
+/** Faint dashed teal grid behind the first screen, fading out toward the edges. */
+export function HeroGrid() {
+  return (
+    <GridPattern
+      width={30}
+      height={30}
+      x={-1}
+      y={-1}
+      strokeDasharray="4 2"
+      className="-z-10 stroke-lagoon/[0.22] [mask-image:radial-gradient(ellipse_62%_58%_at_center,white_30%,transparent)]"
+    />
   );
 }
 

@@ -13,6 +13,7 @@ import {
   ContinueAndScores,
   CountCard,
   HomeBand,
+  HeroGrid,
   HomeHero,
   PracticeTestsCards,
   SectionHeading,
@@ -97,7 +98,7 @@ export function DashboardPage({ studentId }) {
         </PageContent>
       ) : (
         <>
-          <HomeBand className="[&>div]:py-0">
+          <HomeBand className="[&>div]:py-0" backdrop={<HeroGrid />}>
             <HomeHero data={dashboard} />
           </HomeBand>
 
