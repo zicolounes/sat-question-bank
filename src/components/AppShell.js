@@ -111,12 +111,13 @@ export function AppShell({
             to="/"
             className="flex min-h-[44px] min-w-0 shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:gap-3"
           >
-            <div
-              id="sat-brand-mark"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg preserve-brand-colors"
-            >
-              <span className="brand-mark-text">LL</span>
-            </div>
+            <img
+              src={`${process.env.PUBLIC_URL}/ss-logo-96.png`}
+              alt=""
+              width="40"
+              height="40"
+              className="h-10 w-10 shrink-0 rounded-lg"
+            />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="font-display text-[16px] leading-none tracking-tight text-ink sm:text-[18px]">
                 SAT Prep
