@@ -7,6 +7,7 @@ const TABS = [
   { to: '/practice', label: 'Practice', accent: true },
   { to: '/tests', label: 'Tests' },
   { to: '/progress', label: 'Progress' },
+  { to: '/leaderboard', label: 'Leaderboard' },
   { to: '/profile', label: 'Profile' },
 ];
 
@@ -17,13 +18,13 @@ export function MobileBottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
       aria-label="Main"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5">
+      <div className="mx-auto flex max-w-lg px-1">
         {TABS.map(({ to, label, end, accent }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
-            className="flex min-h-[3.25rem] flex-col items-center justify-center gap-1 px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink"
+            className="flex min-h-[3.25rem] flex-auto flex-col items-center justify-center gap-1 px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink"
           >
             {({ isActive }) => (
               <>

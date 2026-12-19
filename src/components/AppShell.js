@@ -6,11 +6,13 @@ import { useUserProfile } from '../context/UserProfileContext';
 import { fontLabNavVisible } from '../fontLab/fontLabPrefs';
 import { useFullTestLockOptional } from '../context/FullTestLockContext';
 import { MobileBottomNav } from './MobileBottomNav';
+import { StudentAvatar } from './StudentAvatar';
 
-/** Kept short on purpose. Profile is the name on the right; Leaderboard is linked from Home and Progress. */
+/** Main links. Profile is the avatar + name button on the right. */
 const CORE_NAV = [
   { to: '/tests', label: 'Practice tests' },
   { to: '/progress', label: 'Progress' },
+  { to: '/leaderboard', label: 'Leaderboard' },
 ];
 
 /** One content band site-wide — wide enough to avoid empty side gutters on desktop. */
@@ -160,14 +162,29 @@ export function AppShell({
           )}
 
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-            {displayName ? (
+            {!testLocked ? (
               <NavLink
                 to="/profile"
                 title="Your profile"
-                className="hidden min-h-[44px] max-w-[14rem] items-center truncate rounded-md px-2 text-right text-[15px] font-semibold leading-tight text-ink hover:text-lagoon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink md:inline-flex lg:max-w-[16rem]"
+                aria-label="Your profile"
+                className={({ isActive }) =>
+                  clsx(
+                    'inline-flex min-h-[44px] min-w-0 items-center gap-2 rounded-lg px-1.5 text-[15px] font-semibold leading-tight text-ink transition-colors sm:px-2',
+                    'hover:bg-lagoon-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink',
+                    isActive && 'bg-lagoon-soft'
+                  )
+                }
               >
-                {displayName}
-                {activeTitle ? <span className="chrome-title-badge ml-1.5">{activeTitle}</span> : null}
+                <StudentAvatar
+                  avatarColor={publicProfile?.avatarColor}
+                  avatarSymbol={publicProfile?.avatarSymbol}
+                  size={30}
+                  rounded="rounded-md"
+                />
+                <span className="hidden max-w-[9rem] truncate md:block">{displayName || 'Profile'}</span>
+                {activeTitle ? (
+                  <span className="chrome-title-badge hidden whitespace-nowrap xl:inline-block">{activeTitle}</span>
+                ) : null}
               </NavLink>
             ) : null}
 

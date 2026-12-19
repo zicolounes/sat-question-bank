@@ -22,16 +22,8 @@ import {
 import { AVATAR_PRESET_COLORS, AVATAR_SYMBOL_IDS } from '../lib/studentAvatar';
 import { StudentAvatar } from '../components/StudentAvatar';
 import { MilestoneShareCard } from '../components/MilestoneShareCard';
-import { PageBand } from '../components/PageBand';
-
-// eslint-disable-next-line no-unused-vars
-function SectionLabel({ index, title, sub }) {
-  return (
-    <div className="mb-3">
-      <h2 className="font-display text-xl font-bold tracking-tight text-ink">{sub || title}</h2>
-    </div>
-  );
-}
+import { AccentMark, PageBand } from '../components/PageBand';
+import { BTN_SECONDARY, SectionHeading } from '../components/dashboard/HomeSections';
 
 /** Column span for the badge summary tile, keyed by (badge count % columns), so the last row is full. */
 const SUMMARY_SPAN = {
@@ -187,22 +179,23 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
               avatarColor={publicProfile?.avatarColor}
               avatarSymbol={publicProfile?.avatarSymbol}
               size={112}
-              rounded="rounded-lg"
+              rounded="rounded-2xl"
               title="Your avatar"
             />
             <div className="min-w-0 flex-1">
+              <AccentMark className="mb-3" />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="truncate font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                <h1 className="max-w-full break-words font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
                   {displayName}
                 </h1>
                 {publicProfile?.activeTitle ? (
-                  <span className="rounded-sm bg-lagoon-soft px-2 py-1 text-sm font-semibold text-lagoon">
+                  <span className="rounded-full bg-lagoon-soft px-3 py-1 text-sm font-semibold text-lagoon">
                     {publicProfile.activeTitle}
                   </span>
                 ) : null}
               </div>
               <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span className="font-display text-xl font-bold text-lagoon">Level {prog.level}</span>
+                <span className="font-display text-2xl text-lagoon">Level {prog.level}</span>
                 <span className="text-sm text-mist">{xp.toLocaleString()} XP total</span>
               </div>
               <div
@@ -214,13 +207,16 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                 aria-label={`XP toward level ${prog.level + 1}`}
               >
                 <div
-                  className="h-2 rounded-full bg-pop"
+                  className="h-2 rounded-full bg-lagoon"
                   style={{ width: `${Math.min(100, (xpInto / Math.max(1, xpNeed)) * 100)}%` }}
                 />
               </div>
               <div className="mt-1.5 text-sm text-mist">
                 {xpInto.toLocaleString()} / {xpNeed.toLocaleString()} XP to Level {prog.level + 1}
               </div>
+              <Link to="/leaderboard" className={clsx(BTN_SECONDARY, 'mt-5')}>
+                See the leaderboard <span aria-hidden>→</span>
+              </Link>
             </div>
           </div>
 
@@ -230,7 +226,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
             </div>
             {closestFocus ? (
               <>
-                <div className="mt-1 font-display text-xl font-bold tracking-tight text-ink">{closestFocus.title}</div>
+                <div className="mt-1 font-display text-2xl tracking-tight text-ink">{closestFocus.title}</div>
                 <p className="mt-1 text-sm leading-snug text-mist line-clamp-2">{closestFocus.description}</p>
                 <div className="mt-4 flex items-baseline justify-between gap-3">
                   <span className="text-sm text-mist">Progress</span>
@@ -243,7 +239,8 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                   <DashProgressBar
                     value={closestFocus.current}
                     max={Math.max(1, closestFocus.target)}
-                    height="h-1.5"
+                    height="h-2"
+                    className="rounded-full"
                     palette="jade"
                   />
                 </div>
@@ -263,7 +260,10 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
 
       <PageBand tone="light">
         <section>
-          <h2 className="mb-4 font-display text-xl font-bold tracking-tight text-ink">Badges</h2>
+          <SectionHeading
+            title="Badges"
+            sub="Earned from streaks, total questions, correct answers and levels. Each one unlocks a title for your name."
+          />
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {sortedBadges.map((b) => {
               const has = earned.has(b.id);
@@ -271,15 +271,15 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                 <li
                   key={b.id}
                   className={clsx(
-                    'flex gap-3 rounded-md border p-4',
-                    has ? 'border-pop-ring bg-pop-soft' : 'border-rule bg-paper'
+                    'flex gap-3 rounded-2xl border p-5',
+                    has ? 'border-sage-line bg-sage-soft' : 'border-rule bg-paper'
                   )}
                 >
                   <span
                     aria-hidden
                     className={clsx(
                       'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold',
-                      has ? 'bg-pop text-pop-on' : 'border border-dashed border-ruleStrong text-mist'
+                      has ? 'bg-sage text-ink' : 'border border-dashed border-ruleStrong text-mist'
                     )}
                   >
                     {has ? '✓' : b.title.charAt(0)}
@@ -287,7 +287,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-semibold text-ink">{b.title}</span>
-                      <span className={clsx('text-xs font-semibold', has ? 'text-pop-ink' : 'text-mist')}>
+                      <span className={clsx('text-xs font-semibold', has ? 'text-sage-ink' : 'text-mist')}>
                         {has ? 'Earned' : 'Locked'}
                       </span>
                     </div>
@@ -299,42 +299,39 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
             {/* Summary tile fills out the last row so the grid never ends on a lone badge. */}
             <li
               className={clsx(
-                'flex flex-col justify-center rounded-2xl bg-lagoon p-5 text-white',
+                'flex flex-col justify-center rounded-2xl border border-lagoon-line bg-lagoon-soft p-5 text-ink',
                 SUMMARY_SPAN.sm[BADGE_DEFS.length % 2],
                 SUMMARY_SPAN.lg[BADGE_DEFS.length % 3],
                 SUMMARY_SPAN.xl[BADGE_DEFS.length % 4]
               )}
             >
               <div className="flex items-baseline justify-between gap-3">
-                <span className="font-display text-2xl font-bold">
+                <span className="font-display text-2xl">
                   {earnedCount} of {BADGE_DEFS.length} earned
                 </span>
-                <span className="text-sm text-white/75">{BADGE_DEFS.length - earnedCount} to go</span>
+                <span className="text-sm text-mist">{BADGE_DEFS.length - earnedCount} to go</span>
               </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/15">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white">
                 <div
-                  className="h-2 rounded-full bg-pop"
+                  className="h-2 rounded-full bg-lagoon"
                   style={{ width: `${(earnedCount / Math.max(1, BADGE_DEFS.length)) * 100}%` }}
                 />
               </div>
-              <p className="mt-3 text-sm text-white/75">
-                Badges come from streaks, total questions, correct answers and levels. Each one you earn
-                unlocks a title for your name.
-              </p>
             </li>
           </ul>
         </section>
       </PageBand>
 
-      <PageBand tone="dark">
+      <PageBand tone="teal">
         <section>
-          <h2 className="mb-4 font-display text-xl font-bold tracking-tight text-ink">Edit profile</h2>
+          <SectionHeading title="Edit profile" sub="Your name, title and avatar, as other students see them on the leaderboard." />
           <Card className="grid gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:gap-12">
             <div className="space-y-6">
               <div>
                 <Field label="Display name" hint="Shown on the leaderboard">
                   <div className="flex gap-3">
                     <Input
+                      className="!rounded-lg !text-base"
                       value={nameDraft}
                       onChange={(e) => setNameDraft(e.target.value)}
                       maxLength={80}
@@ -350,7 +347,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
               <div>
                 <Field label="Title" hint="Shown next to your name">
                   <select
-                    className="block w-full rounded border border-rule bg-paper px-3 py-2 text-sm font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
+                    className="block min-h-[44px] w-full rounded-lg border border-rule bg-paper px-3 py-2 text-base font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
                     value={publicProfile?.activeTitle ?? ''}
                     onChange={(e) => {
                       const v = e.target.value;
@@ -449,7 +446,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
       {prog.level >= 10 ? (
         <PageBand tone="light">
         <section>
-          <SectionLabel index="04" title="Share" sub="Share a milestone" />
+          <SectionHeading title="Share a milestone" sub="Download a card for each level milestone you have reached." />
           <Card className="p-6">
             <div className="flex flex-wrap gap-2">
               {[10, 25, 50].map((m) =>

@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { Card } from '../components/ui/Card';
 import { Spinner } from '../components/ui/Spinner';
 import { PageBand, PageIntro } from '../components/PageBand';
+import { SectionHeading } from '../components/dashboard/HomeSections';
 import { fetchLeaderboardTop, syncProgressionFromXp } from '../lib/userProfile';
 import { StudentAvatar } from '../components/StudentAvatar';
 
@@ -61,7 +62,7 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
             <div className="rounded-2xl border border-rule bg-white px-6 py-5">
               <div className="text-sm font-medium text-mist">Your rank</div>
               <div className="mt-1 flex items-baseline gap-3">
-                <span className="font-display text-4xl font-bold text-lagoon">#{myIndex + 1}</span>
+                <span className="font-display text-5xl leading-none text-lagoon">#{myIndex + 1}</span>
                 <span className="text-sm text-mist">
                   of {list.length} · {fmt(me.xp)} XP · Level {me.level ?? 1}
                 </span>
@@ -76,6 +77,7 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
         </div>
       </PageBand>
 
+      {loading || error || !list.length ? (
       <PageBand tone="dark">
         {loading ? (
           <Card className="p-8">
@@ -89,12 +91,16 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
             <div className="font-semibold text-ink">Couldn&apos;t load the leaderboard</div>
             <div className="mt-2 text-sm text-mist">{String(error?.message ?? error)}</div>
           </Card>
-        ) : !list.length ? (
-          <Card className="px-6 py-10 text-center text-sm text-mist">
+        ) : (
+          <Card className="px-6 py-10 text-center text-base text-mist">
             No one is ranked yet. Answer a question to appear here.
           </Card>
-        ) : (
-          <div className="space-y-6">
+        )}
+      </PageBand>
+      ) : (
+        <>
+          <PageBand tone="teal">
+            <SectionHeading title="Top three" />
             <ol className="grid gap-4 sm:grid-cols-3 sm:items-end">
               {podium.map((r, i) => {
                 const isYou = r.id === studentId;
@@ -129,14 +135,14 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
                         title={name(r)}
                       />
                       <div className="min-w-0 flex-1 sm:w-full sm:flex-none">
-                      <div className="max-w-full truncate font-display text-lg font-bold text-ink sm:mt-3">
+                      <div className="max-w-full truncate font-display text-xl text-ink sm:mt-3">
                         {name(r)}
                         {isYou ? <span className="ml-1.5 text-sm font-semibold text-accent">(you)</span> : null}
                       </div>
                       <div className="text-sm font-medium text-pop-ink sm:mt-0.5 sm:h-5">{r.activeTitle || ''}</div>
                       </div>
                       <div className="shrink-0 text-right sm:mt-3 sm:text-center">
-                        <div className={clsx('font-display text-xl font-bold sm:text-2xl', i === 0 ? 'text-pop-ink' : 'text-ink')}>{fmt(r.xp)} XP</div>
+                        <div className={clsx('font-display text-xl sm:text-[1.75rem]', i === 0 ? 'text-pop-ink' : 'text-ink')}>{fmt(r.xp)} XP</div>
                         <div className="text-sm text-mist">Level {r.level ?? 1}</div>
                       </div>
                     </Card>
@@ -144,8 +150,11 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
                 );
               })}
             </ol>
+          </PageBand>
 
-            {rest.length ? (
+          {rest.length ? (
+            <PageBand tone="dark">
+              <SectionHeading title="Everyone else" sub="Fourth place and down, by total XP." />
               <Card className="overflow-hidden">
                 <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_5.5rem] items-center gap-4 border-b border-rule px-5 py-3 text-[13px] font-semibold text-mist sm:grid-cols-[2.5rem_minmax(0,16rem)_minmax(0,1fr)_4rem_5.5rem] sm:px-6">
                   <span>Rank</span>
@@ -196,10 +205,10 @@ export function LeaderboardView({ rows, loading, error, studentId }) {
                   })}
                 </ol>
               </Card>
-            ) : null}
-          </div>
-        )}
-      </PageBand>
+            </PageBand>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }
