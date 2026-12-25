@@ -264,13 +264,7 @@ function IntroScreen({ onStartScope, poolCheck, loading }) {
 /** Question card during test */
 function QuestionCard({ question, answer, onAnswer, flagged, onToggleFlag, disabled, onReportQuestion }) {
   const frq = isFrq(question);
-  const [frqInput, setFrqInput] = React.useState(answer?.selected || '');
 
-  // Keep the textbox independent per-question (prevents FRQ inputs from "linking" across navigation).
-  React.useEffect(() => {
-    setFrqInput(answer?.selected || '');
-  }, [question?.id, answer?.selected]);
-  
   const choiceText = {
     A: question.choice_a,
     B: question.choice_b,
@@ -278,10 +272,13 @@ function QuestionCard({ question, answer, onAnswer, flagged, onToggleFlag, disab
     D: question.choice_d,
   };
   
-  function handleFrqSubmit() {
-    if (!frqInput.trim()) return;
-    const correct = frqMatches(question.correct_answer, frqInput);
-    onAnswer({ selected: frqInput.trim(), correct });
+  // Saved as the student types, so moving on or running out of time can't lose it.
+  function handleFrqChange(value) {
+    onAnswer(
+      value.trim()
+        ? { selected: value, correct: frqMatches(question.correct_answer, value) }
+        : null
+    );
   }
   
   function handleMcqSelect(choice) {
@@ -351,17 +348,14 @@ function QuestionCard({ question, answer, onAnswer, flagged, onToggleFlag, disab
         <div className="space-y-3">
           <input
             type="text"
-            value={frqInput}
-            onChange={(e) => setFrqInput(e.target.value)}
+            aria-label="Your answer"
+            value={answer?.selected ?? ''}
+            onChange={(e) => handleFrqChange(e.target.value)}
             disabled={disabled}
-            placeholder="Type your answer..."
+            placeholder="Type your answer"
             className="w-full rounded border border-rule px-4 py-3 text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
           />
-          {!answer && (
-            <Button onClick={handleFrqSubmit} disabled={!frqInput.trim() || disabled}>
-              Submit Answer
-            </Button>
-          )}
+          <p className="text-sm text-mist">Saved as you type. You can change it until you submit the module.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -1072,7 +1066,12 @@ export function FullTestPage({ studentId, studentEmail }) {
   }, [mode, modules, registerTestActions, handleForfeitTest, getCurrentModule]);
   
   function handleAnswer(questionId, answer) {
-    setAnswers(prev => ({ ...prev, [questionId]: answer }));
+    setAnswers(prev => {
+      const next = { ...prev };
+      if (answer) next[questionId] = answer;
+      else delete next[questionId];
+      return next;
+    });
   }
   
   function handleToggleFlag(questionId) {
