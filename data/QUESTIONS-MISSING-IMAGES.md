@@ -4,20 +4,22 @@ Checked 2026-12-24 against all 463 questions in live Firestore.
 
 A question counts as having an image if its `image_url` points at a real file, or if `public/question-images/{id}.png` (or .jpg/.jpeg) exists and is not a blank placeholder. Every question without an image whose text mentions a graph, table, figure, shaded region, points "shown", and so on was then read by hand. Only these **10** truly need a picture: they cannot be answered without it. All are Math. No English question needs an image.
 
+**Update 2026-12-24:** 8 are fixed. Their graphs were cut from the College Board export pages and saved as `public/question-images/{id}.png`, and they are back in the student pool. **Still missing: #4 and #278.**
+
 SSQB IDs come from the College Board question-bank pages in `import-export/`. #4 and #278 are not in those pages, so they have no ID here.
 
-| App ID | SSQB ID | Picture needed | Export page |
-|---:|---|---|---|
-| 4 | not found | Graph of the quadratic and the linear equation | n/a |
-| 192 | `1a1a95de` | Graph of the star-cluster line (M-type vs K-type stars) | `questionbank-export-2026-5-14-042.png` |
-| 199 | `eb70d2d0` | The three points in the xy-plane | `questionbank-export-2026-5-14-055.png` |
-| 202 | `a38c0183` | Circle A on the xy-plane | `questionbank-export-2026-5-14-076.png` |
-| 209 | `187f74bc` | Graph of the shaded region (y > -4) | `questionbank-export-2026-5-14-034.png` |
-| 210 | `1a1a95de` | Graph of the star-cluster line (M-type vs K-type stars) | `questionbank-export-2026-5-14-042.png` |
-| 211 | `b0fc3166` | Graph of the two lines in the system | `questionbank-export-2026-5-14-046.png` |
-| 214 | `9b0a4eae` | Graph of the rectangle-perimeter line, with the point (8, 10) | `questionbank-export-2026-5-14-052.png` |
-| 215 | `744ee7d7` | Graph of the shaded region (y >= 36) | `questionbank-export-2026-5-14-019.png` |
-| 278 | not found | Graph of the first part of the experiment (the stem graph) | n/a |
+| App ID | SSQB ID | Picture needed | Export page | Status |
+|---:|---|---|---|---|
+| 4 | not found | Graph of the quadratic and the linear equation | n/a | **still missing** |
+| 192 | `1a1a95de` | Graph of the star-cluster line (M-type vs K-type stars) | `questionbank-export-2026-5-14-042.png` | fixed |
+| 199 | `eb70d2d0` | The three points in the xy-plane | `questionbank-export-2026-5-14-055.png` | fixed |
+| 202 | `a38c0183` | Circle A on the xy-plane | `questionbank-export-2026-5-14-076.png` | fixed |
+| 209 | `187f74bc` | Graph of the shaded region (y > -4) | `questionbank-export-2026-5-14-034.png` | fixed |
+| 210 | `1a1a95de` | Graph of the star-cluster line (M-type vs K-type stars) | `questionbank-export-2026-5-14-042.png` | fixed |
+| 211 | `b0fc3166` | Graph of the two lines in the system | `questionbank-export-2026-5-14-046.png` | fixed |
+| 214 | `9b0a4eae` | Graph of the rectangle-perimeter line, with the point (8, 10) | `questionbank-export-2026-5-14-052.png` | fixed |
+| 215 | `744ee7d7` | Graph of the shaded region (y >= 36) | `questionbank-export-2026-5-14-019.png` | fixed |
+| 278 | not found | Graph of the first part of the experiment (the stem graph) | n/a | **still missing** |
 
 ---
 

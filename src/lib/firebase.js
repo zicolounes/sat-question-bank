@@ -151,14 +151,6 @@ export function getExpectedHeaders() {
  */
 export const NEEDS_IMAGE = {
   4: 'Graph of the quadratic and linear equations (no equations are given in the text).',
-  192: 'Graph of the star-cluster line. 192.png is a blank placeholder.',
-  199: 'The three points in the xy-plane. 199.png is a blank placeholder.',
-  202: 'Circle A. 202.png is a blank placeholder.',
-  209: 'The shaded region. image_url points to 209.png, which does not exist.',
-  210: 'Graph of the star-cluster line. image_url points to 210.png, which does not exist.',
-  211: 'Graph of the system of linear equations. image_url points to 211.png, which does not exist.',
-  214: 'Graph of the rectangle perimeter line. image_url points to 214.png, which does not exist.',
-  215: 'The shaded region. image_url points to 215.png, which does not exist.',
   278: 'Graph of the first experiment (the four answer-choice graphs exist; 278.png does not).',
 };
 
