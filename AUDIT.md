@@ -2,7 +2,7 @@
 
 Taken 2026-12-25 on branch `ui-redesign`, before any UI change.
 
-**How it was done.** The app ran against local Firebase emulators, with the real 463-question bank and made-up students. No real accounts were touched. 34 screens were captured at 375, 768, 1280 and 1440 px (32 of them at all 4 widths, the 2 dialogs at 375 and 1280), and one full 98-question test was taken end to end. Colors, type and spacing below were read from the rendered pages, not guessed from the code. Screenshots are in `redesign-screens/before/`. That folder is gitignored because the shots show College Board questions.
+**How it was done.** The app ran against local Firebase emulators, with the real 463-question bank and made-up students. No real accounts were touched. 33 screens were captured at 375, 768, 1280 and 1440 px (31 of them at all 4 widths, the 2 dialogs at 375 and 1280), and one full 98-question test was taken end to end. Colors, type and spacing below were read from the rendered pages, not guessed from the code. Screenshots are in `redesign-screens/before/`. That folder is gitignored because the shots show College Board questions.
 
 **Not covered:** `/font-lab` (an internal tool), 200% zoom, a screen-reader pass, and Lighthouse on logged-in pages. The Impeccable critique and audit were scored by one reviewer in one pass.
 
@@ -199,7 +199,7 @@ Unused files: `BentoStatCard`, `RecentActivityCard`, `StreakCard`, `TopicStrengt
 | Eyebrow above every heading | **Found** | the three-dash mark: `PageBand.js:40`, `HomeSections.js:60, 204`, `ChallengesSection.js`, and 9 pages |
 | Decorative pills and numbering | **Found** | "Full length / Timed / Adaptive", `HomeSections.js:391`; "Best next step", `StudyCommandSections.js` |
 | Emoji or sparkle icons | **Partly** | text symbols ★ ☆ ✓ › as icons, `FullTestPage.js:330`, `PracticeSetBuilder.js:77`, `ProfilePage.js:285` |
-| Arrows on every button | **Found** | 19 places, including `HomeSections.js:122`, `AppShell.js:80`, `FullTestPage.js:237-255` |
+| Arrows on every button | **Found** | about 20 places, including `HomeSections.js:122`, `AppShell.js:80`, `FullTestPage.js:237-255` |
 | Glassmorphism | **Partly** | blurred header, `index.css:177` |
 | Fade-in on scroll | Clear | but every page fades and slides in on load, `PageTransition.js:8` |
 | Bouncing, blinking dots | Clear | |
@@ -243,7 +243,7 @@ Unused files: `BentoStatCard`, `RecentActivityCard`, `StreakCard`, `TopicStrengt
 | Integrity | 1 | Repeated decoration, duplicated components, wrong scores. |
 
 **Automated checks**
-- axe found problems on 13 of the 32 fully captured screens: unnamed progress bars (Home, Progress, Profile, Students), contrast (login, sign-up, practice setup, set results, Browse), missing H1 (test, break, practice question), skipped heading level (practice setup), and the "Elim" target size.
+- axe found problems on 16 of the 33 captured screens: unnamed progress bars (Home, Progress, Profile, Students), contrast (login, sign-up, practice setup, set results, Browse), missing H1 (test, break, practice question), skipped heading level (practice setup), and the "Elim" target size.
 - axe can't see the dialog problems. Those came from keyboard testing.
 - No `prefers-reduced-motion` handling anywhere in the live code.
 - Every page shares one title, "SAT Summit".
