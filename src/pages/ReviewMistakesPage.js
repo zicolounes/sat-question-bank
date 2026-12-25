@@ -7,7 +7,7 @@ import { Icon } from '../components/ui/Icon';
 import { LoadError } from '../components/ui/LoadError';
 import { Segmented } from '../components/ui/Segmented';
 import { useQuestions } from '../context/QuestionsContext';
-import { listResponsesForStudentSince } from '../lib/firebase';
+import { listRecentResponses } from '../lib/firebase';
 import { useResponsesVersion } from '../lib/fullTestResponses';
 import { plural, sectionName } from '../lib/labels';
 import { buildMistakeReviewSessionQuestions } from '../lib/mistakeReviewSession';
@@ -79,9 +79,7 @@ export function ReviewMistakesPage({ studentId }) {
       setLoading(true);
       setError(null);
       try {
-        const since = new Date();
-        since.setDate(since.getDate() - 30);
-        const res = await listResponsesForStudentSince(studentId, since.toISOString(), 2500);
+        const res = await listRecentResponses(studentId);
         if (cancelled) return;
         setQueue(buildReviewQueue(res));
       } catch (e) {

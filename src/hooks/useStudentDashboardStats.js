@@ -1,5 +1,5 @@
 import React from 'react';
-import { listResponsesForStudentSince } from '../lib/firebase';
+import { listRecentResponses } from '../lib/firebase';
 import { isSkippedResponse, useResponsesVersion } from '../lib/fullTestResponses';
 import { buildReviewQueue } from '../lib/reviewQueue';
 import {
@@ -312,9 +312,7 @@ export function useStudentDashboardStats({ studentId, streakGraceDayKey } = {}) 
       }));
       try {
         const now = new Date();
-        const since = new Date(now);
-        since.setDate(since.getDate() - 30);
-        const responses = await listResponsesForStudentSince(studentId, since.toISOString(), 3000);
+        const responses = await listRecentResponses(studentId);
         if (cancelled) return;
 
         const allRows = responses

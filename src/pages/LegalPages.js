@@ -12,8 +12,7 @@ function Legal({ title, sub, sections }) {
     <>
       <PageBand space="intro">
         <PageIntro title={title} sub={sub} />
-        {/* TODO(zico): have these pages checked before launch, then delete this line and add the date. */}
-        <p className="mt-6 text-ink-muted">TODO(zico): draft. Check this page and add the date it takes effect.</p>
+        <p className="mt-6 text-ink-muted">Takes effect TODO(zico): launch date.</p>
       </PageBand>
       <PageBand space="tight">
         <div className="space-y-8">
@@ -37,6 +36,21 @@ export function PrivacyPage() {
       sub="What SAT Summit stores about you, who can see it, and how to have it removed."
       sections={[
         [
+          'Who runs SAT Summit',
+          <p>
+            Zachariah Lounes, a tutor at Lounes Learning. “We” on this page means Zachariah. Write to <Mail /> with any
+            question about your data.
+          </p>,
+        ],
+        [
+          'Children under 13',
+          <p>
+            SAT Summit isn&apos;t for children under 13. Everyone has to confirm they&apos;re 13 or older to make an
+            account, and we don&apos;t knowingly collect data from anyone younger. If you think a child under 13 has an
+            account, email us and we&apos;ll delete it.
+          </p>,
+        ],
+        [
           'What we store',
           <>
             <p>Your name and email. If you log in with Google, also the link to your Google profile picture.</p>
@@ -49,10 +63,16 @@ export function PrivacyPage() {
         ],
         [
           'What stays on your device',
-          <p>
-            Practice test scores and results are saved in the browser you took the test in. Clearing your browser
-            data deletes them. The answers themselves are also saved to your account.
-          </p>,
+          <>
+            <p>
+              Practice test scores and results are saved in the browser you took the test in. Clearing your browser
+              data deletes them. The answers themselves are also saved to your account.
+            </p>
+            <p>
+              To load faster, your browser also keeps a copy of the questions and of your last 30 days of answers.
+              Logging out deletes the copy of your answers.
+            </p>
+          </>,
         ],
         [
           'Who can see it',
@@ -75,14 +95,13 @@ export function PrivacyPage() {
           </>,
         ],
         [
-          'Having your data removed',
+          'How long we keep it, and deleting it',
           <>
             <p>
-              Email <Mail /> from the address on your account and ask.
+              We keep your data until you ask us to delete it. Email <Mail /> from the address on your account, and
+              we&apos;ll delete your account and its data within 30 days.
             </p>
-            <p className="text-ink-muted">
-              TODO(zico): how long you keep data, how fast you delete it, and your rule for students under 13.
-            </p>
+            <p>Practice tests saved in your own browser are yours to clear.</p>
           </>,
         ],
       ]}
@@ -96,6 +115,14 @@ export function TermsPage() {
       title="Terms"
       sub="The short version: practice honestly, keep the questions here, and treat scores as estimates."
       sections={[
+        [
+          'Who you’re agreeing with',
+          <p>
+            SAT Summit is run by Zachariah Lounes. These terms are an agreement between you and Zachariah. Lounes
+            Learning is the name Zachariah tutors under, not a registered company.
+          </p>,
+        ],
+        ['Who can use it', <p>Anyone 13 or older. It&apos;s free.</p>],
         [
           'Your account',
           <p>Use your own name or a nickname that isn&apos;t offensive, and keep your password to yourself.</p>,
@@ -118,13 +145,10 @@ export function TermsPage() {
           </p>,
         ],
         [
-          'Questions about these terms',
-          <>
-            <p>
-              Email <Mail />.
-            </p>
-            <p className="text-ink-muted">TODO(zico): add the business’s legal name and which state’s law applies.</p>
-          </>,
+          'Law and contact',
+          <p>
+            Virginia law applies to these terms. Email <Mail /> with any questions.
+          </p>,
         ],
       ]}
     />

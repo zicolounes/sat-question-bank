@@ -23,6 +23,9 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "prestart": "node scripts/list-question-images.js",
+    "pretest": "node scripts/list-question-images.js",
+    "prebuild": "node scripts/list-question-images.js",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",

@@ -1,6 +1,8 @@
 import { initializeApp } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
+  getAdditionalUserInfo,
   GoogleAuthProvider,
   onAuthStateChanged,
   reload,
@@ -26,6 +28,8 @@ import {
 } from 'firebase/firestore';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
 import { connectFirestoreEmulator } from 'firebase/firestore';
+import { clearQuestionCache, readQuestionCache, writeQuestionCache } from './questionCache';
+import { addCachedResponses, clearResponseCache, loadRecentResponses } from './responseCache';
 
 function requireEnv(name) {
   const value = process.env[name];
@@ -161,22 +165,40 @@ function needsImage(q) {
 
 let maxStoredId = 0;
 
-/** @param {{ includeNeedsImage?: boolean }} [opts] admins pass true to see (and fix) flagged questions. */
+/**
+ * Students get the copy saved on their device for up to a day. Admins always get the live bank,
+ * including flagged questions, so they can fix them.
+ * @param {{ includeNeedsImage?: boolean }} [opts]
+ */
 export async function listQuestions({ includeNeedsImage = false } = {}) {
+  const headers = getExpectedHeaders();
+  const result = (questions) => ({ questions, headers, expectedHeaders: headers });
+  if (includeNeedsImage) return result(await fetchQuestions({ includeNeedsImage }));
+
+  const saved = readQuestionCache();
+  if (saved?.fresh) return result(saved.questions);
+  try {
+    const questions = await fetchQuestions({ includeNeedsImage });
+    // Offline, Firestore returns nothing instead of failing.
+    if (!questions.length && saved) return result(saved.questions);
+    writeQuestionCache(questions);
+    return result(questions);
+  } catch (e) {
+    if (saved) return result(saved.questions);
+    throw e;
+  }
+}
+
+async function fetchQuestions({ includeNeedsImage }) {
   const q = query(collection(db, 'questions'), orderBy('id', 'desc'));
   const snap = await getDocs(q);
   const all = snap.docs.map((d) => coerceQuestion(d.data()));
   // Hidden questions still hold their ids, so new questions must not reuse them.
   maxStoredId = all.reduce((m, qq) => (Number(qq.id) > m ? Number(qq.id) : m), 0);
   // `needs_image` is display-only: coerceQuestion drops it, so it is never written back.
-  const questions = includeNeedsImage
+  return includeNeedsImage
     ? all.map((qq) => (needsImage(qq) ? { ...qq, needs_image: NEEDS_IMAGE[qq.id] } : qq))
     : all.filter((qq) => !needsImage(qq));
-  return {
-    questions,
-    headers: getExpectedHeaders(),
-    expectedHeaders: getExpectedHeaders(),
-  };
 }
 
 export function getNextId(questions) {
@@ -194,14 +216,17 @@ export async function appendQuestion(question) {
     created_at: question.created_at ?? new Date().toISOString(),
   });
   await setDoc(doc(db, 'questions', String(payload.id)), payload);
+  clearQuestionCache();
 }
 
 export async function updateQuestion(question) {
+  clearQuestionCache();
   const payload = coerceQuestion(question);
   await setDoc(doc(db, 'questions', String(payload.id)), payload);
 }
 
 export async function deleteQuestion(questionId) {
+  clearQuestionCache();
   await deleteDoc(doc(db, 'questions', String(questionId)));
 }
 
@@ -226,17 +251,21 @@ function toResponseDoc(response) {
 }
 
 export async function appendResponseLog(response) {
-  await addDoc(collection(db, 'responses'), toResponseDoc(response));
+  const row = toResponseDoc(response);
+  const ref = await addDoc(collection(db, 'responses'), row);
+  addCachedResponses(row.student_id, [{ id: ref.id, ...row }]);
 }
 
 /** Saves one full test's rows together. Fixed ids mean the same test can't be saved twice. */
 export async function saveResponseLogs(rows) {
   const batch = writeBatch(db);
-  rows.forEach((r) => {
-    const id = `${r.student_id}_${r.session_id}_${r.question_id}`;
-    batch.set(doc(db, 'responses', id), toResponseDoc(r));
-  });
+  const saved = rows.map((r) => ({
+    id: `${r.student_id}_${r.session_id}_${r.question_id}`,
+    ...toResponseDoc(r),
+  }));
+  saved.forEach(({ id, ...row }) => batch.set(doc(db, 'responses', id), row));
   await batch.commit();
+  if (saved.length) addCachedResponses(saved[0].student_id, saved);
 }
 
 export async function hasResponsesForSession(studentId, sessionId) {
@@ -257,18 +286,21 @@ function parseIso(iso) {
 /** Firestore hard cap per query (see Firebase docs). */
 const FIRESTORE_MAX_QUERY_LIMIT = 10000;
 
-export async function listResponsesForStudentSince(studentId, sinceIso, max = 1000) {
-  const sinceDate = parseIso(sinceIso) ?? new Date(0);
-  const capped = Math.max(1, Math.min(FIRESTORE_MAX_QUERY_LIMIT, Number(max) || 1000));
+async function fetchResponsesSince(studentId, sinceIso) {
   const q = query(
     collection(db, 'responses'),
     where('student_id', '==', String(studentId)),
-    where('timestamp', '>=', sinceDate.toISOString()),
+    where('timestamp', '>=', sinceIso),
     orderBy('timestamp', 'desc'),
-    limit(capped)
+    limit(3000)
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return { rows: snap.docs.map((d) => ({ ...d.data(), id: d.id })), fromCache: snap.metadata.fromCache };
+}
+
+/** A student's last 30 days of answers, newest first. Only reads what this device doesn't have yet. */
+export function listRecentResponses(studentId) {
+  return loadRecentResponses(studentId, { fetch: fetchResponsesSince });
 }
 
 export async function submitQuestionReport({
@@ -353,11 +385,27 @@ export async function signInWithEmail({ email, password }) {
   return cred.user;
 }
 
-export async function signInWithGoogle() {
+/** While true, sign-in changes aren't passed on: a Google account may be about to be turned away. */
+let checkingAge = false;
+
+/**
+ * Google makes an account for anyone who logs in, so someone new could skip the age check at
+ * sign-up. Unless `ageConfirmed`, a new account is removed again and `app/age-check` is thrown.
+ */
+export async function signInWithGoogle({ ageConfirmed = false } = {}) {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  const cred = await signInWithPopup(auth, provider);
-  return cred.user;
+  checkingAge = true;
+  try {
+    const cred = await signInWithPopup(auth, provider);
+    if (!ageConfirmed && getAdditionalUserInfo(cred)?.isNewUser) {
+      await deleteUser(cred.user).catch(() => signOut(auth));
+      throw Object.assign(new Error('Confirm your age first.'), { code: 'app/age-check' });
+    }
+    return cred.user;
+  } finally {
+    checkingAge = false;
+  }
 }
 
 export async function resendVerificationEmail() {
@@ -378,10 +426,14 @@ export async function reloadCurrentUser() {
 
 export async function logOut() {
   await signOut(auth);
+  // Someone else may use this device next.
+  clearResponseCache();
 }
 
 export function observeAuthState(onChange) {
-  return onAuthStateChanged(auth, onChange);
+  return onAuthStateChanged(auth, (user) => {
+    if (!checkingAge) onChange(user);
+  });
 }
 
 export { db, auth };

@@ -41,8 +41,8 @@ function ModuleFork() {
 
 const FAQ = [
   [
-    'Do I need to be tutored by Lounes Learning?',
-    'No. Anyone can make an account and use everything here. If you do have a Lounes Learning tutor, they can see your practice and plan sessions around it.',
+    'Who can use it?',
+    'Anyone 13 or older. It’s free, and you don’t need to be tutored by Lounes Learning. If you do have a Lounes Learning tutor, they can see your practice and plan sessions around it.',
   ],
   [
     'Are these real SAT scores?',

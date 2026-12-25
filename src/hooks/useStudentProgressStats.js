@@ -1,5 +1,5 @@
 import React from 'react';
-import { listResponsesForStudentSince } from '../lib/firebase';
+import { listRecentResponses } from '../lib/firebase';
 import { isSkippedResponse, useResponsesVersion } from '../lib/fullTestResponses';
 import {
   readProgressStatsCache,
@@ -66,13 +66,7 @@ export function useStudentProgressStats({ studentId, questions = [] } = {}) {
 
       try {
         const now = new Date();
-        const since = new Date(now);
-        since.setDate(since.getDate() - 30);
-        const raw = await listResponsesForStudentSince(
-          studentId,
-          since.toISOString(),
-          3000
-        );
+        const raw = await listRecentResponses(studentId);
         if (cancelled) return;
 
         const parsed = parseResponses(raw.filter((r) => !isSkippedResponse(r)));

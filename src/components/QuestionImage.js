@@ -1,10 +1,6 @@
 import React from 'react';
 import clsx from 'clsx';
-
-function buildPublicImageUrl({ id, ext }) {
-  const base = process.env.PUBLIC_URL || '';
-  return `${base}/question-images/${id}.${ext}`;
-}
+import { questionImageSrc } from '../lib/questionImages';
 
 /** Taller than wide — allow more vertical space so width scales up with object-contain. */
 const RATIO_PORTRAIT = 1.12;
@@ -33,34 +29,17 @@ export function QuestionImage({
   imgClassName,
   sizing = 'static',
 }) {
-  const id = Number(questionId);
   const explicit = String(imageUrl ?? '').trim();
 
-  const candidates = React.useMemo(() => {
-    if (explicit) return [explicit];
-    if (!Number.isFinite(id) || id <= 0) return [];
-    return [
-      buildPublicImageUrl({ id, ext: 'png' }),
-      buildPublicImageUrl({ id, ext: 'jpg' }),
-      buildPublicImageUrl({ id, ext: 'jpeg' }),
-    ];
-  }, [explicit, id]);
-
-  const [idx, setIdx] = React.useState(0);
+  const src = explicit || questionImageSrc(String(questionId));
   const [hidden, setHidden] = React.useState(false);
   const [aspect, setAspect] = React.useState(null);
 
   React.useEffect(() => {
-    setIdx(0);
     setHidden(false);
     setAspect(null);
-  }, [candidates]);
+  }, [src, sizing]);
 
-  React.useEffect(() => {
-    setAspect(null);
-  }, [idx, sizing]);
-
-  const src = candidates[idx];
   if (!src || hidden) return null;
 
   function handleLoad(e) {
@@ -85,14 +64,11 @@ export function QuestionImage({
     <div className={containerClassName}>
       <img
         src={src}
-        alt={`Question ${Number.isFinite(id) ? id : ''}`.trim()}
+        alt="Figure for this question"
         className={imgClasses}
         loading="lazy"
         onLoad={handleLoad}
-        onError={() => {
-          if (idx < candidates.length - 1) setIdx((i) => i + 1);
-          else setHidden(true);
-        }}
+        onError={() => setHidden(true)}
       />
     </div>
   );
