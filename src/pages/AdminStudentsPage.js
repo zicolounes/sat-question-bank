@@ -3,6 +3,7 @@ import { Card } from '../components/ui/Card';
 import { Spinner } from '../components/ui/Spinner';
 import { DashProgressBar } from '../components/dashboard/DashProgressBar';
 import { listResponsesForAdminSince } from '../lib/firebase';
+import { isSkippedResponse } from '../lib/fullTestResponses';
 import { coerceFirestoreDate } from '../lib/firestoreDates';
 import { computeCurrentStreak, formatDayKey } from '../lib/practiceStreaks';
 import { AccentMark } from '../components/PageBand';
@@ -70,6 +71,7 @@ export function AdminStudentsPage() {
         if (res.length >= 10000) setHitLimit(true);
 
         const parsed = res
+          .filter((r) => !isSkippedResponse(r))
           .map((r) => {
             const ts = coerceFirestoreDate(r.timestamp);
             if (!ts) return null;

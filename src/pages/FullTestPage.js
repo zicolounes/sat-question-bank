@@ -13,6 +13,7 @@ import { frqMatches, isFrq } from '../lib/questionFormat';
 import { TEST_CONFIG, generateModule1, generateModule2, checkPoolSufficiency } from '../lib/testGenerator';
 import { scorePracticeTest, getMissedQuestions } from '../lib/testScoring';
 import { saveFullTestAttempt } from '../lib/fullTestHistory';
+import { syncFullTests } from '../lib/fullTestResponses';
 import { saveLastFullTest } from '../lib/lastSession';
 import { useFullTestLock, isFullTestLockedMode } from '../context/FullTestLockContext';
 import { AccentMark } from '../components/PageBand';
@@ -790,7 +791,7 @@ function ResultsScreen({ results, modules, answers, testScope, onNewTest }) {
 }
 
 /** Main test page component */
-export function FullTestPage({ studentId, studentEmail }) {
+export function FullTestPage({ studentId, studentEmail, studentName }) {
   const { questions, loading } = useQuestions();
   const { setLocked, registerTestActions, promptLeaveTest } = useFullTestLock();
   
@@ -968,6 +969,7 @@ export function FullTestPage({ studentId, studentEmail }) {
           flagged: Array.from(flagged),
         },
       });
+      void syncFullTests({ studentId, studentEmail, studentName, questions });
     } catch {
       // ignore
     }

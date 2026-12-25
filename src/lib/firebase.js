@@ -22,6 +22,7 @@ import {
   query,
   setDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
 import { connectFirestoreEmulator } from 'firebase/firestore';
@@ -204,8 +205,8 @@ export async function deleteQuestion(questionId) {
   await deleteDoc(doc(db, 'questions', String(questionId)));
 }
 
-export async function appendResponseLog(response) {
-  await addDoc(collection(db, 'responses'), {
+function toResponseDoc(response) {
+  return {
     student_id: response.student_id ?? '',
     student_email: response.student_email ?? '',
     student_name: response.student_name ?? '',
@@ -221,7 +222,31 @@ export async function appendResponseLog(response) {
     time_spent_seconds: String(response.time_spent_seconds ?? ''),
     answer_changed: Boolean(response.answer_changed),
     timestamp: response.timestamp ?? new Date().toISOString(),
+  };
+}
+
+export async function appendResponseLog(response) {
+  await addDoc(collection(db, 'responses'), toResponseDoc(response));
+}
+
+/** Saves one full test's rows together. Fixed ids mean the same test can't be saved twice. */
+export async function saveResponseLogs(rows) {
+  const batch = writeBatch(db);
+  rows.forEach((r) => {
+    const id = `${r.student_id}_${r.session_id}_${r.question_id}`;
+    batch.set(doc(db, 'responses', id), toResponseDoc(r));
   });
+  await batch.commit();
+}
+
+export async function hasResponsesForSession(studentId, sessionId) {
+  const q = query(
+    collection(db, 'responses'),
+    where('student_id', '==', String(studentId)),
+    where('session_id', '==', String(sessionId)),
+    limit(1)
+  );
+  return !(await getDocs(q)).empty;
 }
 
 function parseIso(iso) {

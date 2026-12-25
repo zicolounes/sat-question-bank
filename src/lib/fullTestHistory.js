@@ -56,6 +56,14 @@ export function saveFullTestAttempt({ studentId, attempt }) {
   return normalized;
 }
 
+/** Marks an attempt as copied to the student's practice records (see fullTestResponses.js). */
+export function markFullTestSynced({ studentId, attemptId }) {
+  const attempts = listFullTestAttempts({ studentId }).map((a) =>
+    a?.id === attemptId ? { ...a, responsesSavedAt: nowIso() } : a
+  );
+  localStorage.setItem(keyForStudent(studentId), JSON.stringify({ version: HISTORY_VERSION, attempts }));
+}
+
 export function deleteFullTestAttempt({ studentId, attemptId }) {
   const key = keyForStudent(studentId);
   const existing = listFullTestAttempts({ studentId });

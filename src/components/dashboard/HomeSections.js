@@ -318,14 +318,14 @@ export function TodayCard({ data, loading }) {
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-display text-xl tracking-tight text-ink">Daily goal</h3>
             {done ? (
-              <span className="rounded-full bg-sage-soft px-3 py-1 text-sm font-bold text-sage-ink">Complete</span>
+              <span className="rounded-full bg-sage-soft px-3 py-1 text-sm font-bold text-sage-ink">Goal met</span>
             ) : null}
           </div>
           {loading ? (
             <SkeletonLine className="mt-3 h-10 w-40" />
           ) : (
             <p className="mt-2 flex items-baseline gap-2">
-              <span className="font-display text-5xl text-ink">{completed}</span>
+              <span className="font-display text-5xl text-ink">{Math.min(completed, goal)}</span>
               <span className="text-base text-mist">of {goal} questions</span>
             </p>
           )}

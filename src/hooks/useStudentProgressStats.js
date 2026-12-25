@@ -1,5 +1,6 @@
 import React from 'react';
 import { listResponsesForStudentSince } from '../lib/firebase';
+import { isSkippedResponse, useResponsesVersion } from '../lib/fullTestResponses';
 import {
   readProgressStatsCache,
   writeProgressStatsCache,
@@ -23,6 +24,7 @@ function statsHasSignal(s) {
  */
 export function useStudentProgressStats({ studentId, questions = [] } = {}) {
   const lastGoodRef = React.useRef(null);
+  const responsesVersion = useResponsesVersion();
   const lastParsedRef = React.useRef(null);
   const questionsRef = React.useRef(questions);
   questionsRef.current = questions;
@@ -73,7 +75,7 @@ export function useStudentProgressStats({ studentId, questions = [] } = {}) {
         );
         if (cancelled) return;
 
-        const parsed = parseResponses(raw);
+        const parsed = parseResponses(raw.filter((r) => !isSkippedResponse(r)));
         lastParsedRef.current = parsed;
         const base = computeProgressStats(parsed, now);
         const stats = { ...base, coverage: computeCoverage(parsed, questionsRef.current) };
@@ -104,7 +106,7 @@ export function useStudentProgressStats({ studentId, questions = [] } = {}) {
     return () => {
       cancelled = true;
     };
-  }, [studentId]);
+  }, [studentId, responsesVersion]);
 
   /** Re-merge coverage when the question bank finishes loading (no extra network). */
   React.useEffect(() => {

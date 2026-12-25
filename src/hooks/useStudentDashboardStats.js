@@ -1,5 +1,7 @@
 import React from 'react';
 import { listResponsesForStudentSince } from '../lib/firebase';
+import { isSkippedResponse, useResponsesVersion } from '../lib/fullTestResponses';
+import { buildReviewQueue } from '../lib/reviewQueue';
 import {
   coerceFirestoreDate,
   readDashStatsCache,
@@ -131,25 +133,6 @@ function responseQuestionKey(r) {
   const raw = r.question_id ?? r.questionId ?? r.q_id ?? r.questionID;
   if (raw == null || raw === '') return '';
   return String(raw).trim();
-}
-
-/** Distinct questions whose latest wrong attempt (in window) is still “in review” — mirrors ReviewMistakesPage. */
-function countMistakeReviewQueue(parsed) {
-  const wrongRows = [];
-  for (const r of parsed) {
-    if (r.is_correct) continue;
-    const qid = Number(responseQuestionKey(r));
-    if (!Number.isFinite(qid)) continue;
-    const ts =
-      r.timestamp instanceof Date ? r.timestamp.toISOString() : String(r.timestamp ?? '');
-    wrongRows.push({ questionId: qid, ts });
-  }
-  const latest = new Map();
-  for (const r of wrongRows) {
-    const prev = latest.get(r.questionId);
-    if (!prev || r.ts > prev) latest.set(r.questionId, r.ts);
-  }
-  return latest.size;
 }
 
 function recentSliceForSkill(weekResponses, subject, skillLabel, maxN) {
@@ -329,6 +312,7 @@ function buildDailyChallenges({
 
 export function useStudentDashboardStats({ studentId, streakGraceDayKey } = {}) {
   const lastGoodStatsRef = React.useRef(null);
+  const responsesVersion = useResponsesVersion();
 
   const [state, setState] = React.useState(() => {
     const disk = studentId ? readDashStatsCache(studentId) : null;
@@ -369,7 +353,7 @@ export function useStudentDashboardStats({ studentId, streakGraceDayKey } = {}) 
         const responses = await listResponsesForStudentSince(studentId, since.toISOString(), 3000);
         if (cancelled) return;
 
-        const parsed = responses
+        const allRows = responses
           .map((r) => {
             const ts = coerceFirestoreDate(
               r.timestamp ?? r.created_at ?? r.createdAt ?? r.answered_at
@@ -386,6 +370,9 @@ export function useStudentDashboardStats({ studentId, streakGraceDayKey } = {}) 
             };
           })
           .filter(Boolean);
+
+        // Skipped full-test questions are for Review only: no goal, streak, badge or accuracy.
+        const parsed = allRows.filter((r) => !isSkippedResponse(r));
 
         const responseDayKeySet = new Set(parsed.map((r) => formatDayKey(r.timestamp)));
         const practiceDaysLast30 = responseDayKeySet.size;
@@ -560,7 +547,7 @@ export function useStudentDashboardStats({ studentId, streakGraceDayKey } = {}) 
           };
         }
 
-        const mistakeReviewQueueCount = countMistakeReviewQueue(parsed);
+        const mistakeReviewQueueCount = buildReviewQueue(parsed).wrong.length;
 
         // daily plan: 5/5/5, completion from todayCompleted
         const dailyGoal = 15;
@@ -645,7 +632,7 @@ export function useStudentDashboardStats({ studentId, streakGraceDayKey } = {}) 
     return () => {
       cancelled = true;
     };
-  }, [studentId, streakGraceDayKey]);
+  }, [studentId, streakGraceDayKey, responsesVersion]);
 
   // Ensure arrays exist even if empty, keep UI stable
   const mergedStats = React.useMemo(() => {

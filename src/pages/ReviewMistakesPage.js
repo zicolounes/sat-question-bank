@@ -6,7 +6,9 @@ import { Spinner } from '../components/ui/Spinner';
 import { FormattedText } from '../components/FormattedText';
 import { useQuestions } from '../context/QuestionsContext';
 import { listResponsesForStudentSince } from '../lib/firebase';
+import { useResponsesVersion } from '../lib/fullTestResponses';
 import { buildMistakeReviewSessionQuestions } from '../lib/mistakeReviewSession';
+import { buildReviewQueue } from '../lib/reviewQueue';
 import { AccentMark } from '../components/PageBand';
 
 function formatWhen(d) {
@@ -18,6 +20,8 @@ function formatWhen(d) {
   if (days === 1) return 'Yesterday';
   return `${days}d ago`;
 }
+
+const PAGE_SIZE = 30;
 
 /** Map MCQ letter to choice text when available. */
 function formatStoredAnswer(q, raw) {
@@ -40,17 +44,21 @@ function formatStoredAnswer(q, raw) {
 
 export function ReviewMistakesPage({ studentId }) {
   const navigate = useNavigate();
+  const responsesVersion = useResponsesVersion();
   const { questions, loading: questionsLoading, error: questionsError } = useQuestions();
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
-  const [items, setItems] = React.useState([]);
+  const [queue, setQueue] = React.useState({ wrong: [], skipped: [] });
+  const [filter, setFilter] = React.useState('wrong');
+  const [shown, setShown] = React.useState(PAGE_SIZE);
+  const items = queue[filter];
 
   React.useEffect(() => {
     let cancelled = false;
     async function run() {
       if (!studentId) {
         setLoading(false);
-        setItems([]);
+        setQueue({ wrong: [], skipped: [] });
         return;
       }
       setLoading(true);
@@ -60,25 +68,7 @@ export function ReviewMistakesPage({ studentId }) {
         since.setDate(since.getDate() - 30);
         const res = await listResponsesForStudentSince(studentId, since.toISOString(), 2500);
         if (cancelled) return;
-        const wrong = res
-          .map((r) => ({
-            questionId: Number(r.question_id),
-            isCorrect: Boolean(r.is_correct),
-            ts: String(r.timestamp ?? ''),
-            selectedAnswer: String(r.selected_answer ?? r.selectedAnswer ?? '').trim(),
-            correctAnswer: String(r.correct_answer ?? r.correctAnswer ?? '').trim(),
-          }))
-          .filter((r) => Number.isFinite(r.questionId) && !r.isCorrect);
-
-        const latest = new Map();
-        for (const r of wrong) {
-          const prev = latest.get(r.questionId);
-          if (!prev || String(r.ts) > String(prev.ts)) latest.set(r.questionId, r);
-        }
-        const list = Array.from(latest.values())
-          .sort((a, b) => String(b.ts).localeCompare(String(a.ts)))
-          .slice(0, 30);
-        setItems(list);
+        setQueue(buildReviewQueue(res));
       } catch (e) {
         setError(e);
       } finally {
@@ -89,7 +79,7 @@ export function ReviewMistakesPage({ studentId }) {
     return () => {
       cancelled = true;
     };
-  }, [studentId]);
+  }, [studentId, responsesVersion]);
 
   function goPracticeFromMistakes(mistakeSubset) {
     if (!questions.length) return;
@@ -155,21 +145,39 @@ export function ReviewMistakesPage({ studentId }) {
               : 'Start review'}
           </Button>
           <span className="text-[11.69px] text-mist">
-            {items.length} mistake{items.length === 1 ? '' : 's'} in window
+            {queue.wrong.length} {queue.wrong.length === 1 ? 'mistake' : 'mistakes'} to review
           </span>
+        </div>
+        <div role="group" aria-label="Show" className="mt-5 flex gap-2">
+          {[
+            ['wrong', 'Mistakes'],
+            ['skipped', 'Skipped'],
+          ].map(([key, label]) => (
+            <Button
+              key={key}
+              variant={filter === key ? 'primary' : 'secondary'}
+              aria-pressed={filter === key}
+              onClick={() => {
+                setFilter(key);
+                setShown(PAGE_SIZE);
+              }}
+            >
+              {label} ({queue[key].length})
+            </Button>
+          ))}
         </div>
       </div>
 
       {items.length ? (
         <Card className="overflow-hidden">
           <div className="flex items-baseline justify-between border-b border-rule px-5 py-3">
-            <div className="kicker">Recent misses</div>
+            <div className="kicker">{filter === 'skipped' ? 'Left blank in full tests' : 'Recent misses'}</div>
             <div className="text-[11.69px] text-mist">
               Last 30 days
             </div>
           </div>
           <ul className="divide-y divide-rule">
-            {items.map((it) => {
+            {items.slice(0, shown).map((it) => {
               const q = questions.find((qq) => Number(qq.id) === it.questionId);
               const yourLabel = formatStoredAnswer(q, it.selectedAnswer);
               const correctLabel = formatStoredAnswer(
@@ -218,7 +226,7 @@ export function ReviewMistakesPage({ studentId }) {
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="border border-red-200/80 bg-red-50/80 px-4 py-3">
                         <div className="kicker text-red-800">Your answer</div>
-                        <div className="mt-2 text-sm font-medium leading-snug text-red-950">{yourLabel}</div>
+                        <div className="mt-2 text-sm font-medium leading-snug text-red-950">{filter === 'skipped' ? 'No answer' : yourLabel}</div>
                       </div>
                       <div className="border border-jade/40 bg-jade-soft px-4 py-3">
                         <div className="kicker text-jade">Correct answer</div>
@@ -230,13 +238,22 @@ export function ReviewMistakesPage({ studentId }) {
               );
             })}
           </ul>
+          {items.length > shown ? (
+            <div className="border-t border-rule px-5 py-4">
+              <Button variant="secondary" onClick={() => setShown((n) => n + PAGE_SIZE)}>
+                Show {Math.min(PAGE_SIZE, items.length - shown)} more
+              </Button>
+            </div>
+          ) : null}
         </Card>
       ) : (
         <Card className="p-8">
           <div className="kicker text-pop-ink">All clear</div>
-          <div className="mt-2 font-display text-lg font-bold text-ink">No mistakes found</div>
+          <div className="mt-2 font-display text-lg font-bold text-ink">{filter === 'skipped' ? 'Nothing skipped' : 'No mistakes found'}</div>
           <div className="mt-1.5 text-sm text-mist">
-            Once you miss a few questions in practice, they’ll show up here.
+            {filter === 'skipped'
+              ? 'Questions you leave blank in a full test show up here.'
+              : 'Once you miss a few questions in practice, they’ll show up here.'}
           </div>
         </Card>
       )}

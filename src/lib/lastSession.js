@@ -201,6 +201,7 @@ export function deriveLastSessionFromResponses(responses) {
   const bySession = new Map();
   for (const r of responses) {
     const sid = String(r.session_id ?? '').trim() || `orphan-${r.timestamp}`;
+    if (sid.startsWith('ft_')) continue; // full tests have their own card
     if (!bySession.has(sid)) bySession.set(sid, []);
     bySession.get(sid).push(r);
   }

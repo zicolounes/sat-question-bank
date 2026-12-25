@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { AuthGate } from './components/AuthGate';
 import { PageTransition } from './components/ui/PageTransition';
-import { QuestionsProvider } from './context/QuestionsContext';
+import { QuestionsProvider, useQuestions } from './context/QuestionsContext';
 import { UserProfileProvider } from './context/UserProfileContext';
 import {
   buildStudentSession,
@@ -12,6 +12,7 @@ import {
   logOut,
   observeAuthState,
 } from './lib/firebase';
+import { syncFullTests } from './lib/fullTestResponses';
 import { AddQuestionPage } from './pages/AddQuestionPage';
 import { BrowsePage } from './pages/BrowsePage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -29,6 +30,20 @@ import { FontLabPage } from './pages/FontLabPage';
 import { QuestionReportsDevPage } from './pages/QuestionReportsDevPage';
 import { fontLabNavVisible } from './fontLab/fontLabPrefs';
 import { FullTestLockProvider } from './context/FullTestLockContext';
+
+/** Copies full tests finished on this device into the student's Progress and Review. */
+function FullTestSync({ session }) {
+  const { questions } = useQuestions();
+  React.useEffect(() => {
+    void syncFullTests({
+      studentId: session.student_id,
+      studentEmail: session.email,
+      studentName: session.first_name,
+      questions,
+    });
+  }, [session.student_id, session.email, session.first_name, questions]);
+  return null;
+}
 
 function App() {
   const [studentSession, setStudentSession] = React.useState(null);
@@ -58,6 +73,7 @@ function App() {
         <QuestionsProvider includeNeedsImage={isAdminEmail(studentSession.email)}>
           <UserProfileProvider uid={studentSession.student_id}>
             <FullTestLockProvider>
+            <FullTestSync session={studentSession} />
             <AppShell
               studentFirstName={studentSession.first_name}
               isAdmin={isAdminEmail(studentSession.email)}
@@ -152,6 +168,7 @@ function App() {
                       <FullTestPage
                         studentId={studentSession.student_id}
                         studentEmail={studentSession.email}
+                        studentName={studentSession.first_name}
                       />
                     )}
                   </PageTransition>
