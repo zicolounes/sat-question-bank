@@ -618,8 +618,12 @@ function BreakScreen({ timeRemaining, onContinue }) {
 
 /** Results screen */
 function ResultsScreen({ results, modules, answers, testScope, onNewTest }) {
-  const rwMax = (modules.rw1?.questions?.length || 0) + (modules.rw2?.questions?.length || 0);
-  const mathMax = (modules.math1?.questions?.length || 0) + (modules.math2?.questions?.length || 0);
+  // Only the sections the student took.
+  const sections = [
+    { label: 'Reading & Writing', short: 'RW', result: results.rw, m1: modules.rw1, m2: modules.rw2 },
+    { label: 'Math', short: 'Math', result: results.math, m1: modules.math1, m2: modules.math2 },
+  ].filter((s) => s.result);
+  const count = (m) => m?.questions?.length || 0;
   const allQuestions = [
     ...(modules.rw1?.questions || []),
     ...(modules.rw2?.questions || []),
@@ -640,42 +644,34 @@ function ResultsScreen({ results, modules, answers, testScope, onNewTest }) {
       {/* Estimated Scores */}
       <Card>
         <div className="p-6">
-          <div className="text-center">
-            <div className="kicker text-pop-ink">Estimated SAT Score</div>
-            <div className="mt-2 text-5xl font-bold text-pop-ink">
-              {results.total.range.low}–{results.total.range.high}
+          {results.total.range ? (
+            <div className="mb-8 text-center">
+              <div className="kicker text-pop-ink">Estimated SAT Score</div>
+              <div className="mt-2 text-5xl font-bold text-pop-ink">
+                {results.total.range.low}–{results.total.range.high}
+              </div>
             </div>
-          </div>
+          ) : null}
           
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <div className="border border-rule p-4 text-center">
-              <div className="kicker text-accent">Reading & Writing</div>
-              <div className="mt-2 text-3xl font-bold text-ink">
-                {results.rw.range.low}–{results.rw.range.high}
+          <div className={clsx('grid gap-4', sections.length > 1 && 'sm:grid-cols-2')}>
+            {sections.map((s) => (
+              <div key={s.short} className="border border-rule p-4 text-center">
+                <div className="kicker text-accent">{s.label}</div>
+                <div className="mt-2 text-3xl font-bold text-ink">
+                  {s.result.range.low}–{s.result.range.high}
+                </div>
+                <div className="mt-1 text-sm text-mist">
+                  {s.result.raw.total} / {count(s.m1) + count(s.m2)} correct
+                </div>
+                <div className="mt-1 text-xs text-mist">
+                  {s.result.isHarderRoute ? 'Harder' : 'Easier'} Module 2
+                </div>
               </div>
-              <div className="mt-1 text-sm text-mist">
-                {results.rw.raw.total} / {rwMax || 54} correct
-              </div>
-              <div className="mt-1 text-xs text-mist">
-                {results.rw.isHarderRoute ? 'Harder' : 'Easier'} Module 2
-              </div>
-            </div>
-            <div className="border border-rule p-4 text-center">
-              <div className="kicker text-accent">Math</div>
-              <div className="mt-2 text-3xl font-bold text-ink">
-                {results.math.range.low}–{results.math.range.high}
-              </div>
-              <div className="mt-1 text-sm text-mist">
-                {results.math.raw.total} / {mathMax || 44} correct
-              </div>
-              <div className="mt-1 text-xs text-mist">
-                {results.math.isHarderRoute ? 'Harder' : 'Easier'} Module 2
-              </div>
-            </div>
+            ))}
           </div>
           
           <div className="mt-6 text-center text-xs text-mist">
-            This is an estimated SAT score based on this app's adaptive module path and answer pattern.
+            This is an estimated {results.total.range ? 'SAT score' : 'section score'} based on this app's adaptive module path and answer pattern.
             Official SAT scores are calculated by College Board using proprietary scoring.
           </div>
         </div>
@@ -687,12 +683,15 @@ function ResultsScreen({ results, modules, answers, testScope, onNewTest }) {
           <h2 className="font-display text-lg font-bold text-ink">Module Breakdown</h2>
         </div>
         <div className="divide-y divide-rule">
-          {[
-            { label: 'RW Module 1', raw: results.rw.raw.m1, total: 27 },
-            { label: 'RW Module 2', raw: results.rw.raw.m2, total: 27, note: results.rw.isHarderRoute ? '(Harder)' : '(Easier)' },
-            { label: 'Math Module 1', raw: results.math.raw.m1, total: 22 },
-            { label: 'Math Module 2', raw: results.math.raw.m2, total: 22, note: results.math.isHarderRoute ? '(Harder)' : '(Easier)' },
-          ].map((m, i) => (
+          {sections.flatMap((s) => [
+            { label: `${s.short} Module 1`, raw: s.result.raw.m1, total: count(s.m1) },
+            {
+              label: `${s.short} Module 2`,
+              raw: s.result.raw.m2,
+              total: count(s.m2),
+              note: s.result.isHarderRoute ? '(Harder)' : '(Easier)',
+            },
+          ]).map((m, i) => (
             <div key={i} className="flex items-center justify-between px-6 py-3">
               <span className="text-ink">
                 {m.label} {m.note && <span className="text-mist text-sm">{m.note}</span>}
@@ -983,10 +982,8 @@ export function FullTestPage({ studentId, studentEmail }) {
       const correct = testResults?.total?.raw ?? 0;
       const total = testResults?.total?.maxRaw ?? 0;
       const pct = total ? Math.round((correct / total) * 100) : 0;
-      const low = testResults?.total?.range?.low;
-      const high = testResults?.total?.range?.high;
-      const range =
-        Number.isFinite(low) && Number.isFinite(high) ? ` · Est. ${low}–${high}` : '';
+      const est = testResults.total.range ?? (testResults.math ?? testResults.rw)?.range;
+      const range = est ? ` · Estimated ${est.low}–${est.high}` : '';
       saveLastFullTest(studentId, {
         scoreLabel: TEST_SCOPE_LABELS[testScope] || 'Practice test',
         detail: `${correct}/${total} correct (${pct}%)${range} · Just now`,

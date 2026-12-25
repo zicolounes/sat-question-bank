@@ -6,7 +6,7 @@ import { DifficultyBadge } from '../components/ui/Badge';
 import { useQuestions } from '../context/QuestionsContext';
 import { FormattedText } from '../components/FormattedText';
 import { PageBand, PageIntro } from '../components/PageBand';
-import { getMissedQuestions } from '../lib/testScoring';
+import { getAttemptScores, getHeadlineScore, getMissedQuestions } from '../lib/testScoring';
 import { deleteFullTestAttempt, getFullTestAttempt, listFullTestAttempts } from '../lib/fullTestHistory';
 
 function formatDate(iso) {
@@ -39,9 +39,8 @@ function scoreRangeText(range) {
 }
 
 function AttemptCard({ attempt }) {
-  const total = attempt?.results?.total?.range;
-  const rw = attempt?.results?.rw?.range;
-  const math = attempt?.results?.math?.range;
+  const { rw, math, total } = getAttemptScores(attempt);
+  const headline = getHeadlineScore(attempt);
   const taken = formatCardDate(attempt.completedAt || attempt.createdAt);
   const rwRoute = attempt?.meta?.route?.rw2Harder ? 'Harder' : 'Easier';
   const mathRoute = attempt?.meta?.route?.math2Harder ? 'Harder' : 'Easier';
@@ -58,7 +57,9 @@ function AttemptCard({ attempt }) {
             <div className="mt-1.5 font-display text-lg font-bold leading-snug tracking-tight text-ink sm:text-xl">
               {taken}
             </div>
-            <div className="mt-1.5 text-[11.69px] font-medium text-mist">Full-length practice test</div>
+            <div className="mt-1.5 text-[11.69px] font-medium text-mist">
+              {total ? 'Full-length practice test' : `${headline.label} section`}
+            </div>
           </div>
           <span
             className="shrink-0 pt-6 text-[11.69px] font-semibold text-accent opacity-0 transition-opacity group-hover:opacity-100"
@@ -69,11 +70,11 @@ function AttemptCard({ attempt }) {
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center px-5 py-8 text-center">
-          <div className="kicker text-pop-ink">Total score</div>
+          <div className="kicker text-pop-ink">{headline.label} score</div>
           <div className="stat-num mt-2 text-5xl font-bold tabular-nums leading-[0.95] tracking-tight text-ink sm:text-6xl md:text-7xl">
-            {scoreRangeText(total)}
+            {scoreRangeText(headline.range)}
           </div>
-          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-0 overflow-hidden rounded-sm border border-rule divide-x divide-rule">
+          {total ? <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-0 overflow-hidden rounded-sm border border-rule divide-x divide-rule">
             <div className="bg-paper px-3 py-5 sm:px-4">
               <div className="kicker text-accent">Reading & Writing</div>
               <div className="stat-num mt-1.5 text-xl font-semibold tabular-nums text-ink sm:text-2xl">
@@ -86,11 +87,11 @@ function AttemptCard({ attempt }) {
                 {scoreRangeText(math)}
               </div>
             </div>
-          </div>
+          </div> : null}
         </div>
 
         <div className="mt-auto border-t border-rule bg-canvas/50 px-5 py-3 text-center text-[10.63px] text-mist">
-          RW M2 {rwRoute} · Math M2 {mathRoute}
+          {[rw && `RW M2 ${rwRoute}`, math && `Math M2 ${mathRoute}`].filter(Boolean).join(' · ')}
         </div>
       </Card>
     </Link>
@@ -182,16 +183,15 @@ function PastTestDetail({ studentId }) {
     );
   }
 
-  const total = attempt?.results?.total?.range;
-  const rw = attempt?.results?.rw?.range;
-  const math = attempt?.results?.math?.range;
+  const { rw, math, total } = getAttemptScores(attempt);
+  const route = attempt?.meta?.route;
 
   return (
     <div className="pb-0">
       <PageBand tone="navy" flushTop>
         <PageIntro
           kicker="Practice test"
-          title="Full-length SAT practice"
+          title={total ? 'Full-length SAT practice' : `${getHeadlineScore(attempt).label} section practice`}
           sub={`Completed ${formatDate(attempt.completedAt || attempt.createdAt)}`}
           actions={
             <div className="flex gap-2">
@@ -216,29 +216,34 @@ function PastTestDetail({ studentId }) {
       <PageBand tone="dark">
         <Card>
           <div className="p-6">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="text-center">
-                <div className="kicker text-pop-ink">Total</div>
-                <div className="mt-2 text-4xl font-bold text-pop-ink">
-                  {total ? `${total.low}–${total.high}` : '—'}
+            <div className={total ? 'grid gap-4 sm:grid-cols-3' : undefined}>
+              {total ? (
+                <div className="text-center">
+                  <div className="kicker text-pop-ink">Total</div>
+                  <div className="mt-2 text-4xl font-bold text-pop-ink">{scoreRangeText(total)}</div>
                 </div>
-              </div>
-              <div className="text-center">
-                <div className="kicker text-accent">Reading & Writing</div>
-                <div className="mt-2 text-3xl font-bold text-ink">
-                  {rw ? `${rw.low}–${rw.high}` : '—'}
+              ) : null}
+              {rw ? (
+                <div className="text-center">
+                  <div className="kicker text-accent">Reading & Writing</div>
+                  <div className="mt-2 text-3xl font-bold text-ink">{scoreRangeText(rw)}</div>
                 </div>
-              </div>
-              <div className="text-center">
-                <div className="kicker text-accent">Math</div>
-                <div className="mt-2 text-3xl font-bold text-ink">
-                  {math ? `${math.low}–${math.high}` : '—'}
+              ) : null}
+              {math ? (
+                <div className="text-center">
+                  <div className="kicker text-accent">Math</div>
+                  <div className="mt-2 text-3xl font-bold text-ink">{scoreRangeText(math)}</div>
                 </div>
-              </div>
+              ) : null}
             </div>
             <div className="mt-6 text-center text-xs text-mist">
-              Route · RW {attempt?.meta?.route?.rw2Harder ? 'Harder' : 'Easier'} Module 2 · Math{' '}
-              {attempt?.meta?.route?.math2Harder ? 'Harder' : 'Easier'} Module 2
+              Route ·{' '}
+              {[
+                rw && `RW ${route?.rw2Harder ? 'Harder' : 'Easier'} Module 2`,
+                math && `Math ${route?.math2Harder ? 'Harder' : 'Easier'} Module 2`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </div>
           </div>
         </Card>

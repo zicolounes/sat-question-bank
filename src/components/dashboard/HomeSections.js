@@ -8,6 +8,7 @@ import { IconFlame } from './DashIcons';
 import { ResumeSessionCard } from './ResumeSessionCard';
 import { useLastSessionCard } from '../../hooks/useLastSessionCard';
 import { listFullTestAttempts } from '../../lib/fullTestHistory';
+import { getHeadlineScore } from '../../lib/testScoring';
 
 /* ------------------------------------------------------------------ */
 /* Shared bits                                                         */
@@ -181,8 +182,8 @@ function RecentScoresCard({ attempts }) {
               >
                 <span className="text-[15px] text-mist">{formatTestDate(a.completedAt || a.createdAt)}</span>
                 <span className="text-right">
-                  <span className="font-display text-xl text-ink">{rangeText(a?.results?.total?.range)}</span>
-                  <span className="ml-1.5 text-sm text-mist">total</span>
+                  <span className="font-display text-xl text-ink">{rangeText(getHeadlineScore(a).range)}</span>
+                  <span className="ml-1.5 text-sm text-mist">{getHeadlineScore(a).label}</span>
                 </span>
               </Link>
             </li>

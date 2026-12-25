@@ -110,6 +110,13 @@ export function buildResumeNavigation(last) {
   return { href: last.href ?? '/practice', state: undefined };
 }
 
+/** Section-only tests finished before 2026-12-25 saved an invented total here. Drop it. */
+function cleanDetail(last) {
+  const detail = last.detail ?? '';
+  const sectionOnly = last.kind === 'fullTest' && / section$/.test(last.label ?? '');
+  return sectionOnly ? detail.replace(/ · Est\. \d+–\d+/, '') : detail;
+}
+
 function toResumeCard(last, { inProgress = false } = {}) {
   const nav = buildResumeNavigation(last);
   const kind = last.kind ?? 'practice';
@@ -118,7 +125,7 @@ function toResumeCard(last, { inProgress = false } = {}) {
     kicker: 'Resume last session',
     kind,
     label: last.label ?? (kind === 'fullTest' ? 'Full-length SAT practice' : 'Practice set'),
-    detail: last.detail ?? '',
+    detail: cleanDetail(last),
     href: nav.href,
     linkState: nav.state,
     cta:
