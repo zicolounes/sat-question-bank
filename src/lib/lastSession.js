@@ -31,21 +31,17 @@ function formatWhen(ts) {
 }
 
 function subjectLabel(subject) {
-  if (subject === 'English') return 'R&W';
+  if (subject === 'English') return 'Reading and Writing';
   if (subject === 'Math') return 'Math';
   return subject || '';
 }
 
 export function buildPracticeSessionLabel(questions) {
-  const q = questions?.[0];
-  if (!q) return 'Practice set';
-  const parts = [];
-  const sub = subjectLabel(q.subject);
-  if (sub) parts.push(sub);
-  if (q.skill) parts.push(q.skill);
-  else if (q.domain) parts.push(q.domain);
-  if (q.difficulty) parts.push(q.difficulty);
-  return parts.length ? parts.join(' · ') : 'Practice set';
+  const list = questions ?? [];
+  if (!list.length) return 'Practice set';
+  // Only name what every question in the set shares.
+  const shared = (key) => (list.every((q) => q[key] && q[key] === list[0][key]) ? list[0][key] : '');
+  return shared('skill') || shared('domain') || subjectLabel(shared('subject')) || 'Mixed practice';
 }
 
 function uniqueQuestionIds(questionsOrRows) {
@@ -62,11 +58,11 @@ function uniqueQuestionIds(questionsOrRows) {
 
 function fullTestPhaseLabel(mode) {
   const map = {
-    'rw-1': 'Reading & Writing · Module 1',
-    'rw-2': 'Reading & Writing · Module 2',
+    'rw-1': 'Reading and Writing, Module 1',
+    'rw-2': 'Reading and Writing, Module 2',
     break: 'Break',
-    'math-1': 'Math · Module 1',
-    'math-2': 'Math · Module 2',
+    'math-1': 'Math, Module 1',
+    'math-2': 'Math, Module 2',
     starting: 'Starting test',
   };
   return map[mode] || 'In progress';
@@ -110,6 +106,13 @@ export function buildResumeNavigation(last) {
   return { href: last.href ?? '/practice', state: undefined };
 }
 
+/** Section-only tests finished before 2026-12-25 saved an invented total here. Drop it. */
+function cleanDetail(last) {
+  const detail = last.detail ?? '';
+  const sectionOnly = last.kind === 'fullTest' && / section$/.test(last.label ?? '');
+  return sectionOnly ? detail.replace(/ · Est\. \d+–\d+/, '') : detail;
+}
+
 function toResumeCard(last, { inProgress = false } = {}) {
   const nav = buildResumeNavigation(last);
   const kind = last.kind ?? 'practice';
@@ -117,8 +120,8 @@ function toResumeCard(last, { inProgress = false } = {}) {
     variant: 'last',
     kicker: 'Resume last session',
     kind,
-    label: last.label ?? (kind === 'fullTest' ? 'Full-length SAT practice' : 'Practice set'),
-    detail: last.detail ?? '',
+    label: last.label ?? (kind === 'fullTest' ? 'Full practice test' : 'Practice set'),
+    detail: cleanDetail(last),
     href: nav.href,
     linkState: nav.state,
     cta:
@@ -194,6 +197,7 @@ export function deriveLastSessionFromResponses(responses) {
   const bySession = new Map();
   for (const r of responses) {
     const sid = String(r.session_id ?? '').trim() || `orphan-${r.timestamp}`;
+    if (sid.startsWith('ft_')) continue; // full tests have their own card
     if (!bySession.has(sid)) bySession.set(sid, []);
     bySession.get(sid).push(r);
   }
@@ -241,13 +245,12 @@ function pickNewer(a, b) {
 export function getLastSessionCard(studentId, { responses = [], questionsAnswered = 0 } = {}) {
   const inProgressTest = loadInProgressFullTest();
   if (inProgressTest) {
-    const when = formatWhen(inProgressTest.savedAt);
     return toResumeCard(
       {
         kind: 'fullTest',
         inProgress: true,
-        label: 'Full-length SAT practice',
-        detail: `${fullTestPhaseLabel(inProgressTest.mode)}${when ? ` · ${when}` : ''}`,
+        label: 'Full practice test',
+        detail: fullTestPhaseLabel(inProgressTest.mode),
         savedAt: inProgressTest.savedAt,
       },
       { inProgress: true }
@@ -261,7 +264,7 @@ export function getLastSessionCard(studentId, { responses = [], questionsAnswere
     return toResumeCard(
       {
         ...stored,
-        detail: `Question ${Math.min(idx + 1, total)} of ${total} · in progress`,
+        detail: `question ${Math.min(idx + 1, total)} of ${total}`,
       },
       { inProgress: true }
     );

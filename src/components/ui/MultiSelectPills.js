@@ -1,65 +1,34 @@
+import React from 'react';
 import clsx from 'clsx';
-import { difficultyMultiSelectClasses } from './Badge';
+import { Icon } from './Icon';
 
-function Pill({ children, className, ...props }) {
+/** Pick any number of short options. The check mark shows what's on without relying on color. */
+export function MultiSelectPills({ label, options, selected, onChange }) {
+  const id = React.useId();
   return (
-    <button
-      type="button"
-      className={clsx(
-        'rounded-md border px-3 py-1.5 text-[13.81px] font-medium leading-snug tracking-tight transition-colors',
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </button>
-  );
-}
-
-export function MultiSelectPills({
-  label,
-  options,
-  selected,
-  onChange,
-  disabled,
-  emptyLabel = 'No options',
-  /** When `"difficulty"`, Easy/Medium/Hard pills use green / blue / red tones. */
-  variant,
-}) {
-  const selectedSet = new Set(selected ?? []);
-  return (
-    <div className={clsx(disabled && 'opacity-60')}>
-      {label ? <div className="kicker mb-2">{label}</div> : null}
-      <div className="flex flex-wrap gap-2 sm:gap-2.5">
-        {options?.length ? (
-          options.map((opt) => {
-            const active = selectedSet.has(opt);
-            const toneClass =
-              variant === 'difficulty'
-                ? difficultyMultiSelectClasses(opt, active)
-                : active
-                  ? 'border-lagoon bg-lagoon text-white'
-                  : 'border-rule bg-paper text-ink hover:bg-canvas/60 hover:border-ink';
-            return (
-              <Pill
-                key={opt}
-                className={toneClass}
-                disabled={disabled}
-                onClick={() => {
-                  if (disabled) return;
-                  const next = new Set(selectedSet);
-                  if (active) next.delete(opt);
-                  else next.add(opt);
-                  onChange?.(Array.from(next));
-                }}
-              >
-                {opt}
-              </Pill>
-            );
-          })
-        ) : (
-          <div className="text-sm text-mist">{emptyLabel}</div>
-        )}
+    <div role="group" aria-labelledby={id}>
+      <p id={id} className="label mb-2">
+        {label}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {options.map((opt) => {
+          const active = (selected ?? []).includes(opt);
+          return (
+            <button
+              key={opt}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(active ? selected.filter((o) => o !== opt) : [...(selected ?? []), opt])}
+              className={clsx(
+                'inline-flex min-h-[44px] items-center gap-2 rounded border px-3 py-2 text-left text-sm font-medium transition-colors',
+                active ? 'border-brand bg-brand text-white hover:bg-brand-hover' : 'border-line-control bg-page hover:border-ink hover:bg-surface'
+              )}
+            >
+              {active ? <Icon name="check" size={16} /> : null}
+              {opt}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

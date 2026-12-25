@@ -149,6 +149,51 @@ export function calculateScoreRange(score, questionCount, hasRealIrtParams = fal
   return { low, high };
 }
 
+/** Estimated score for one section, or null if the student didn't take it. */
+function scoreSection(section, module1, module2, answers) {
+  const questions = [...(module1?.questions || []), ...(module2?.questions || [])];
+  if (!questions.length) return null;
+
+  const raw = {
+    m1: countCorrect(module1?.questions || [], answers),
+    m2: countCorrect(module2?.questions || [], answers),
+  };
+  raw.total = raw.m1 + raw.m2;
+
+  const theta = estimateTheta(questions, answers);
+  const score = applyRouteAdjustment(thetaToScore(theta), section, module2?.isHarder ?? true);
+  return {
+    raw,
+    theta,
+    score,
+    range: calculateScoreRange(score, questions.length),
+    isHarderRoute: module2?.isHarder ?? false,
+  };
+}
+
+/**
+ * Score ranges to show for a saved attempt. A section the student didn't take is null, and so is
+ * the total unless they took both. Tests saved before 2026-12-25 hold invented scores for the
+ * section that was skipped, so this goes by which questions were in the test.
+ */
+export function getAttemptScores(attempt) {
+  const m = attempt?.modules;
+  const took = (a, b) =>
+    !m || Boolean(m[a]?.questionIds?.length || m[b]?.questionIds?.length);
+  const rw = took('rw1', 'rw2') ? attempt?.results?.rw?.range ?? null : null;
+  const math = took('math1', 'math2') ? attempt?.results?.math?.range ?? null : null;
+  return { rw, math, total: rw && math ? attempt?.results?.total?.range ?? null : null };
+}
+
+/** The one score to headline: the total for a full test, otherwise the section that was taken. */
+export function getHeadlineScore(attempt) {
+  const { rw, math, total } = getAttemptScores(attempt);
+  if (total) return { label: 'Total', range: total };
+  if (math) return { label: 'Math', range: math };
+  if (rw) return { label: 'Reading and Writing', range: rw };
+  return { label: 'Total', range: null };
+}
+
 /**
  * Score a complete practice test.
  * @param {object} testAttempt - Full test attempt data
@@ -167,39 +212,17 @@ export function scorePracticeTest(testAttempt) {
     ...(modules.math2?.questions || []),
   ];
   
-  // Calculate raw scores
-  const rwRaw = {
-    m1: countCorrect(modules.rw1?.questions || [], answers),
-    m2: countCorrect(modules.rw2?.questions || [], answers),
-  };
-  rwRaw.total = rwRaw.m1 + rwRaw.m2;
-  
-  const mathRaw = {
-    m1: countCorrect(modules.math1?.questions || [], answers),
-    m2: countCorrect(modules.math2?.questions || [], answers),
-  };
-  mathRaw.total = mathRaw.m1 + mathRaw.m2;
-  
-  // Estimate theta for each section
-  const rwTheta = estimateTheta(rwQuestions, answers);
-  const mathTheta = estimateTheta(mathQuestions, answers);
-  
-  // Convert to section scores
-  let rwScore = thetaToScore(rwTheta);
-  let mathScore = thetaToScore(mathTheta);
-  
-  // Apply route adjustments
-  rwScore = applyRouteAdjustment(rwScore, 'rw', modules.rw2?.isHarder ?? true);
-  mathScore = applyRouteAdjustment(mathScore, 'math', modules.math2?.isHarder ?? true);
-  
-  // Calculate ranges
-  const rwRange = calculateScoreRange(rwScore, rwQuestions.length);
-  const mathRange = calculateScoreRange(mathScore, mathQuestions.length);
-  
-  const totalRange = {
-    low: Math.max(400, rwRange.low + mathRange.low),
-    high: Math.min(1600, rwRange.high + mathRange.high),
-  };
+  const rw = scoreSection('rw', modules.rw1, modules.rw2, answers);
+  const math = scoreSection('math', modules.math1, modules.math2, answers);
+
+  // An SAT total needs both sections.
+  const totalRange =
+    rw && math
+      ? {
+          low: Math.max(400, rw.range.low + math.range.low),
+          high: Math.min(1600, rw.range.high + math.range.high),
+        }
+      : null;
   
   // Domain breakdown
   const domainBreakdown = calculateDomainBreakdown(
@@ -214,22 +237,10 @@ export function scorePracticeTest(testAttempt) {
   );
   
   return {
-    rw: {
-      raw: rwRaw,
-      theta: rwTheta,
-      score: rwScore,
-      range: rwRange,
-      isHarderRoute: modules.rw2?.isHarder ?? false,
-    },
-    math: {
-      raw: mathRaw,
-      theta: mathTheta,
-      score: mathScore,
-      range: mathRange,
-      isHarderRoute: modules.math2?.isHarder ?? false,
-    },
+    rw,
+    math,
     total: {
-      raw: rwRaw.total + mathRaw.total,
+      raw: (rw?.raw.total ?? 0) + (math?.raw.total ?? 0),
       maxRaw: rwQuestions.length + mathQuestions.length,
       range: totalRange,
     },
@@ -271,7 +282,7 @@ function calculateDifficultyBreakdown(questions, answers) {
 }
 
 /**
- * Get all missed questions with details.
+ * Get all wrong and skipped questions with details.
  * @param {Array} questions - All questions
  * @param {object} answers - Answer map
  * @returns {Array} Missed questions with student answer, correct answer, etc.
@@ -280,7 +291,7 @@ export function getMissedQuestions(questions, answers) {
   const missed = [];
   for (const q of questions) {
     const ans = answers[q.id];
-    if (ans && !ans.correct) {
+    if (!ans?.correct) {
       missed.push({
         id: q.id,
         subject: q.subject,
@@ -288,7 +299,8 @@ export function getMissedQuestions(questions, answers) {
         skill: q.skill,
         difficulty: q.difficulty,
         question_text: q.question_text,
-        studentAnswer: ans.selected,
+        studentAnswer: ans?.selected ?? null,
+        skipped: !ans,
         correctAnswer: q.correct_answer,
         explanation: q.explanation,
         choice_a: q.choice_a,

@@ -2,7 +2,7 @@
   "name": "sat-question-bank",
   "version": "0.1.0",
   "private": true,
-  "homepage": ".",
+  "homepage": "/",
   "dependencies": {
     "@fontsource-variable/brygada-1918": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",
@@ -23,6 +23,9 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "prestart": "node scripts/list-question-images.js",
+    "pretest": "node scripts/list-question-images.js",
+    "prebuild": "node scripts/list-question-images.js",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
@@ -39,6 +42,12 @@
       "react-app",
       "react-app/jest"
     ]
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js",
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
+    }
   },
   "browserslist": {
     "production": [

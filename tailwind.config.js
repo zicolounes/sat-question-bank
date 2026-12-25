@@ -1,93 +1,59 @@
 /** @type {import('tailwindcss').Config} */
+// Values live in src/index.css as CSS variables. DESIGN.md explains each one.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
+    // Replaces Tailwind's scale: these 8 sizes are the only ones.
+    fontSize: {
+      sm: ['0.875rem', { lineHeight: '1.45' }],
+      base: ['1rem', { lineHeight: '1.55' }],
+      lg: ['1.125rem', { lineHeight: '1.6' }],
+      xl: ['1.25rem', { lineHeight: '1.4' }],
+      '2xl': ['1.5625rem', { lineHeight: '1.2', letterSpacing: '-0.01em' }],
+      '3xl': ['1.9375rem', { lineHeight: '1.15', letterSpacing: '-0.01em' }],
+      '4xl': ['clamp(1.9375rem, 1.5rem + 1.9vw, 2.4375rem)', { lineHeight: '1.1', letterSpacing: '-0.02em' }],
+      '5xl': ['clamp(2.4375rem, 1.625rem + 3.4vw, 3.8125rem)', { lineHeight: '1.05', letterSpacing: '-0.02em' }],
+    },
+    borderRadius: { none: '0', DEFAULT: '6px', card: '12px', full: '9999px' },
+    boxShadow: {
+      none: 'none',
+      raised: '0 1px 2px rgb(14 35 36 / .06), 0 2px 6px rgb(14 35 36 / .06)',
+      popover: '0 2px 4px rgb(14 35 36 / .08), 0 8px 24px rgb(14 35 36 / .12)',
+      dialog: '0 4px 8px rgb(14 35 36 / .10), 0 24px 48px rgb(14 35 36 / .18)',
+    },
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      white: '#FFFFFF',
+      page: v('bg'),
+      surface: { DEFAULT: v('surface'), deep: v('surface-deep') },
+      ink: { DEFAULT: v('ink'), muted: v('ink-muted'), faint: v('ink-faint') },
+      line: { DEFAULT: v('border'), control: v('border-control') },
+      brand: {
+        DEFAULT: v('brand-primary'),
+        hover: v('brand-primary-hover'),
+        active: v('brand-primary-active'),
+        tint: v('brand-tint'),
+        mint: v('brand-mint'),
+      },
+      blue: { DEFAULT: v('brand-secondary') },
+      green: { DEFAULT: v('brand-accent') },
+      reading: v('data-reading'),
+      math: v('data-math'),
+      success: { DEFAULT: v('success'), bg: v('success-bg') },
+      warning: { DEFAULT: v('warning'), bg: v('warning-bg') },
+      danger: { DEFAULT: v('danger'), bg: v('danger-bg') },
+      info: { DEFAULT: v('info'), bg: v('info-bg') },
+      focus: v('focus'),
+    },
     extend: {
-      fontFamily: {
-        display: ['var(--font-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-mono)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-      },
-      colors: {
-        /** Page backgrounds: near-white blues. DEFAULT = light band, dim = page base, deep = darker band. */
-        canvas: {
-          DEFAULT: '#FFFFFF',
-          dim: '#F5F8FF',
-          deep: '#EAF0FE',
-        },
-        /** Cards. */
-        paper: '#FFFFFF',
-        /** Body text: blue-black. */
-        ink: '#0A1633',
-        /** Secondary text (6:1 on the page background). */
-        mist: '#46557A',
-        /** Hairlines. */
-        rule: '#D3DDF7',
-        ruleStrong: '#AFC0EE',
-        /** Dark blues for the header, mastheads, section bands and footer. */
-        navy: { DEFAULT: '#0A1633', mid: '#12285F' },
-        /** Brand blue (logo, Practice button) and a light blue for use on the dark header. */
-        brand: { DEFAULT: '#095256', light: '#86B0FA', soft: '#E7F1F1' },
-
-        /** Primary actions and emphasis. `soft` is the light blue wash (e.g. your row on the leaderboard). */
-        /** Primary actions and emphasis: the SAT app's deep teal (#095256). */
-        accent: {
-          DEFAULT: '#095256',
-          hover: '#0B676C',
-          deep: '#063B3E',
-          muted: '#4F8F92',
-          soft: '#E7F1F1',
-          glow: 'rgba(9, 82, 86, 0.22)',
-        },
-        honey: { DEFAULT: '#2557FC', deep: '#0337E1' },
-        sky: { DEFAULT: '#6186FD', soft: '#9DB4FE' },
-        jade: {
-          DEFAULT: '#0d6b56',
-          bright: '#12a182',
-          soft: 'rgba(13, 107, 86, 0.10)',
-        },
-        iris: '#4B3F8F',
-        /** Brand accents (homepage + chrome). Use the fills for marks/buttons with navy text; use `ink` for text on white. */
-        cornflower: { DEFAULT: '#86B0FA', hover: '#9BBEFB', soft: '#EEF4FF', line: '#C9DBFD', ink: '#1E3F7A' },
-        /** The SAT app's own colour: deep teal. White text on it (9.7:1); text on white too. */
-        lagoon: { DEFAULT: '#095256', hover: '#0B676C', soft: '#E7F1F1', line: '#BFD9DA' },
-        sage: { DEFAULT: '#86C28A', soft: '#EFF7EF', line: '#CDE6CF', ink: '#24592A' },
-        /** The one non-blue accent. Edit the hex in src/index.css (--pop), not here. */
-        pop: {
-          DEFAULT: 'var(--pop)',
-          soft: 'var(--pop-soft)',
-          tint: 'var(--pop-tint)',
-          ink: 'var(--pop-ink)',
-          ring: 'var(--pop-ring)',
-          on: 'var(--pop-on)',
-        },
-      },
-      borderRadius: {
-        none: '0px',
-        sm: '2px',
-        DEFAULT: '4px',
-        md: '6px',
-        lg: '8px',
-        xl: '10px',
-        '2xl': '12px',
-        '3xl': '16px',
-        full: '9999px',
-      },
-      boxShadow: {
-        edge: '0 0 0 1px #D3DDF7',
-        edgeStrong: '0 0 0 1px #0a1224',
-        soft: '0 1px 2px rgba(3, 55, 225, 0.05), 0 8px 24px -12px rgba(3, 55, 225, 0.10)',
-        lift: '0 1px 0 rgba(3, 55, 225, 0.05), 0 12px 28px -14px rgba(3, 55, 225, 0.20), 0 0 0 1px #D3DDF7',
-        glow: '0 0 0 1px rgba(37, 87, 252, 0.4), 0 10px 28px -10px rgba(3, 55, 225, 0.35)',
-      },
-      letterSpacing: {
-        kicker: '0',
-      },
-      fontSize: {
-        kicker: ['12px', { lineHeight: '1', letterSpacing: '0' }],
-      },
+      fontFamily: { display: 'var(--font-display)', sans: 'var(--font-sans)', mono: 'var(--font-mono)' },
+      maxWidth: { page: '77.5rem', prose: '65ch' },
+      transitionDuration: { DEFAULT: '120ms', fast: '120ms', base: '220ms' },
+      transitionTimingFunction: { DEFAULT: 'cubic-bezier(.2, .7, .2, 1)' },
     },
   },
   plugins: [],
-  safelist: ['bg-canvas-dim', 'bg-canvas-deep'],
 };

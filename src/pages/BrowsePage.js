@@ -1,14 +1,14 @@
 import React from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
 import { QuestionCard } from '../components/QuestionCard';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
+import { Button, buttonClass } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 import { Input } from '../components/ui/Input';
 import { MultiSelectPills } from '../components/ui/MultiSelectPills';
 import { Select } from '../components/ui/Select';
-import { Spinner } from '../components/ui/Spinner';
+import { LoadError } from '../components/ui/LoadError';
+import { PageIntro } from '../components/PageBand';
 import {
   DIFFICULTIES,
   SAT_TAXONOMY,
@@ -17,7 +17,6 @@ import {
 import { useIsAdmin } from '../context/AdminContext';
 import { useQuestions } from '../context/QuestionsContext';
 import { filterQuestions, uniq } from '../lib/filtering';
-import { AccentMark } from '../components/PageBand';
 
 function getDomainsBySubject(subject) {
   if (subject === 'Both') {
@@ -41,6 +40,8 @@ function getSkillsBySubjectsAndDomains(subject, domains) {
     )
   );
 }
+
+const PAGE_SIZE = 25;
 
 export function BrowsePage({ canEdit }) {
   const isAdmin = useIsAdmin();
@@ -84,136 +85,100 @@ export function BrowsePage({ canEdit }) {
     [questions, subject, domains, skills, difficulties, keyword]
   );
 
+  const [shown, setShown] = React.useState(PAGE_SIZE);
+  React.useEffect(() => setShown(PAGE_SIZE), [filtered]);
+  // The question just saved goes first, so it's never hidden behind "Show more".
+  const ordered = React.useMemo(() => {
+    const id = Number(highlightId);
+    return highlightId
+      ? [...filtered].sort((a, b) => Number(b.id === id) - Number(a.id === id))
+      : filtered;
+  }, [filtered, highlightId]);
+
   if (!isAdmin) {
     return <Navigate to="/" replace />;
   }
 
-  return (
-    <div className="space-y-8 pb-8">
-      <div className="mb-6">
-        <AccentMark className="mb-4" />
-        <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
-          Question bank
-        </h1>
-        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-mist">
-          Filter, view, edit, or delete questions from Firestore.
-        </p>
-      </div>
+  if (error) return <LoadError title="We couldn't load the question bank" />;
 
-      <Card className="p-6">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Field label="Subject">
+  return (
+    <div>
+      <PageIntro
+        title="Question bank"
+        sub={loading ? 'Loading questions' : `${questions.length} questions. Students can't see this page.`}
+        actions={
+          <Link to="/add" className={buttonClass()}>
+            Add a question
+          </Link>
+        }
+      />
+      <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-12 lg:items-start">
+        <aside aria-label="Filters" className="space-y-6 lg:col-span-4">
+          <Field label="Search question text">
+            <Input type="search" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+          </Field>
+          <Field label="Section">
             <Select value={subject} onChange={(e) => setSubject(e.target.value)}>
               <option value="Both">Both</option>
-              <option value="Math">Math only</option>
-              <option value="English">English only</option>
+              <option value="Math">Math</option>
+              <option value="English">Reading and Writing</option>
             </Select>
           </Field>
+          <MultiSelectPills label="Topic" options={domainOptions} selected={domains} onChange={setDomains} />
+          {domains.length ? (
+            <MultiSelectPills label="Skill" options={skillOptions} selected={skills} onChange={setSkills} />
+          ) : null}
+          <MultiSelectPills label="Difficulty" options={DIFFICULTIES} selected={difficulties} onChange={setDifficulties} />
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setDomains([]);
+              setSkills([]);
+              setDifficulties([]);
+              setKeyword('');
+              setSubject('Both');
+            }}
+          >
+            Clear filters
+          </Button>
+        </aside>
 
-          <Field label="Keyword search">
-            <Input
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              placeholder="Search question text…"
-            />
-          </Field>
-
-          <div className="flex items-end gap-2">
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={() => {
-                setDomains([]);
-                setSkills([]);
-                setDifficulties([]);
-                setKeyword('');
-                setSubject('Both');
-              }}
-            >
-              Reset filters
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <MultiSelectPills
-            label="Domain"
-            options={domainOptions}
-            selected={domains}
-            onChange={setDomains}
-            emptyLabel="Pick a subject to see domains."
-          />
-          <MultiSelectPills
-            label="Skill"
-            options={skillOptions}
-            selected={skills}
-            onChange={setSkills}
-            disabled={!domains.length}
-            emptyLabel="Select one or more domains first."
-          />
-        </div>
-
-        <div className="mt-6 border-t border-rule pt-6">
-          <MultiSelectPills
-            label="Difficulty"
-            variant="difficulty"
-            options={DIFFICULTIES}
-            selected={difficulties}
-            onChange={setDifficulties}
-          />
-        </div>
-      </Card>
-
-      {loading ? (
-        <Card className="p-6">
-          <div className="flex items-center gap-3 text-sm text-mist">
-            <Spinner />
-            <span className="text-[11.69px]">Loading questions</span>
-          </div>
-        </Card>
-      ) : error ? (
-        <Card className="p-6">
-          <div className="kicker text-accent">Firestore error</div>
-          <div className="mt-2 text-sm text-ink">{error.message}</div>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          <div className="flex items-baseline justify-between mb-3">
-            <div className="kicker">Results</div>
-            <div className="text-[12.75px] text-mist">
-              <span className="stat-num text-ink">{filtered.length}</span>
-              <span className="text-mist/50"> / </span>
-              <span className="stat-num">{questions.length}</span>
+        <section aria-label="Questions" className="lg:col-span-8">
+          {loading ? (
+            <div className="space-y-3" aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="skeleton h-24 w-full" />
+              ))}
             </div>
-          </div>
-
-          {filtered.length ? (
-            filtered.map((q) => (
-              <div
-                key={q.id}
-                className={clsx(q.id === Number(highlightId) && 'ring-2 ring-accent')}
-              >
-                <QuestionCard
-                  question={q}
-                  onDelete={deleteQuestion}
-                  defaultExpanded={q.id === Number(highlightId)}
-                  canEdit={Boolean(canEdit && isAdmin)}
-                />
-              </div>
-            ))
           ) : (
-            <Card className="p-6">
-              <div className="kicker">No matches</div>
-              <div className="mt-2 text-sm font-semibold text-ink">
-                No questions match these filters.
+            <>
+              <div role="status">
+                <h2 className="text-xl">
+                {filtered.length === 1 ? '1 question matches' : filtered.length ? `${filtered.length} questions match` : 'No questions match'}
+              </h2>
               </div>
-              <div className="mt-1 text-sm text-mist">
-                Try clearing a few filters or removing the keyword.
-              </div>
-            </Card>
+              {filtered.length ? null : <p className="mt-2 text-ink-muted">Clear a filter or change the search.</p>}
+              <ul className="mt-4 divide-y divide-line border-y border-line">
+                {ordered.slice(0, shown).map((q) => (
+                  <li key={q.id} className={clsx(q.id === Number(highlightId) && 'bg-brand-tint px-4')}>
+                    <QuestionCard
+                      question={q}
+                      onDelete={deleteQuestion}
+                      defaultExpanded={q.id === Number(highlightId)}
+                      canEdit={Boolean(canEdit && isAdmin)}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {filtered.length > shown ? (
+                <Button variant="secondary" className="mt-6" onClick={() => setShown((n) => n + PAGE_SIZE)}>
+                  Show {Math.min(PAGE_SIZE, filtered.length - shown)} more
+                </Button>
+              ) : null}
+            </>
           )}
-        </div>
-      )}
+        </section>
+      </div>
     </div>
   );
 }

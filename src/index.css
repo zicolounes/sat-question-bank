@@ -2,63 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Type: same as the Lounes Learning site. DM Serif Display for headings (one weight, 400),
- * Crimson Pro for body. Self-hosted from src/fonts.
- *
- * Colour: the Lounes Learning blue (#86B0FA) and green (#86C28A) as accents on white with navy text,
- * plus the SAT app's own colour, deep teal #095256 (`lagoon`): main buttons, the logo tile, the headline.
- */
-@font-face { font-family: 'DM Serif Display'; src: url('./fonts/dm-serif-display-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'DM Serif Display'; src: url('./fonts/dm-serif-display-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: 'Crimson Pro'; src: url('./fonts/crimson-pro-var.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Crimson Pro'; src: url('./fonts/crimson-pro-var-italic.woff2') format('woff2'); font-weight: 200 900; font-style: italic; font-display: swap; }
-
+/* Design tokens. DESIGN.md has the reasoning and the contrast ratio of every pair.
+   Fonts are declared in public/index.html so the browser can preload them. */
 @layer base {
   :root {
     color-scheme: light;
-    --canvas: #ffffff;
-    --canvas-dim: #f5f8ff;
-    --canvas-deep: #eaf0fe;
-    --rule: #d3ddf7;
-    --brand: #095256;
-    --navy: #0a1633;
 
-    /* ================================================================
-     * POP COLOR — the one non-blue color in the app.
-     * Change the hex on the next line and every pop shade updates:
-     * XP, streaks, levels, rank #1, "Top pick", level-up banners,
-     * earned badges and titles, test total scores, goal complete.
-     * Ideas to try: #E83E8C pink · #FF6B3D coral · #0EA5A4 teal
-     *               #7C3AED violet · #F59E0B amber · #10B981 mint
-     * ================================================================ */
-    --pop: #86B0FA;
+    --bg: 255 255 255;
+    --surface: 243 247 247;
+    --surface-deep: 230 238 238;
+    --ink: 14 35 36;
+    --ink-muted: 70 92 93;
+    --ink-faint: 91 113 114;
+    --border: 211 223 223;
+    --border-control: 111 134 135;
+    --brand-primary: 9 82 86;
+    --brand-primary-hover: 7 63 66;
+    --brand-primary-active: 5 46 48;
+    --brand-tint: 220 235 235;
+    --brand-mint: 191 227 215;
+    --brand-secondary: 134 176 250;
+    --brand-accent: 134 194 138;
+    --data-reading: 43 95 184;
+    --data-math: 47 122 58;
+    --success: 31 100 48;
+    --success-bg: 231 244 232;
+    --warning: 122 75 0;
+    --warning-bg: 255 243 214;
+    --danger: 169 42 33;
+    --danger-bg: 252 236 234;
+    --info: 36 80 143;
+    --info-bg: 233 240 254;
+    --focus: 14 35 36;
 
-    /* Derived shades. Leave these alone; they follow --pop. */
-    --pop-soft: color-mix(in oklab, var(--pop) 12%, white);    /* light wash behind pop content */
-    --pop-tint: color-mix(in oklab, var(--pop) 45%, white);    /* pop text/bars on navy */
-    --pop-ink: color-mix(in oklab, var(--pop) 62%, #0a1633);   /* pop text on white (readable) */
-    --pop-ring: color-mix(in oklab, var(--pop) 55%, white);    /* borders and rings */
-    --pop-on: #ffffff;                                          /* text on a solid pop fill */
-    /** Overridden by Font Lab (localStorage) — see `src/fontLab/fontLabPrefs.js`. */
-    --font-sans: 'Crimson Pro', Georgia, 'Times New Roman', serif;
-    --font-display: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+    /* Font Lab (admin) can override these; see src/fontLab/fontLabPrefs.js. */
+    --font-sans: 'Satoshi', 'Satoshi Fallback', sans-serif;
+    --font-display: 'Cabinet Grotesk', 'Cabinet Fallback', sans-serif;
     --font-mono: var(--font-sans);
   }
 
-  .font-display {
-    font-size-adjust: none;
-  }
-
-  /** Slightly larger type on desktop only — keeps phones from overscaling rem spacing. */
   html {
-    font-size: 100%;
-  }
-
-  @media (min-width: 1024px) {
-    html {
-      font-size: 106.25%;
-    }
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 5rem;
   }
 
   html,
@@ -67,59 +52,109 @@
     height: 100%;
   }
 
-  /* Nothing scrolls sideways. `clip` (not `hidden`) keeps the sticky header working. */
+  /* `clip` rather than `hidden` keeps the sticky header working. */
   html,
   body {
     overflow-x: clip;
   }
 
   body {
-    font-family: var(--font-sans), Georgia, serif;
-    font-feature-settings: 'kern' 1;
-    /* Crimson Pro has a small x-height; this scales it to read like a 16px sans at the same size. */
-    font-size-adjust: 0.5;
-    /* DM Serif Display has one weight: never fake a bold. */
-    font-synthesis-weight: none;
-    @apply text-ink antialiased;
-    background-color: var(--canvas-dim);
-  }
-
-  /* Selecting text looks like a highlighter stroke. */
-  ::selection {
-    background: #cfdbff;
-    color: #0a1633;
+    @apply bg-page font-sans text-base text-ink antialiased;
+    caret-color: rgb(var(--brand-primary));
   }
 
   h1,
   h2,
-  h3,
-  .font-display {
-    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.015em;
-    font-stretch: 112%;
+  h3 {
+    @apply font-display;
+    font-weight: 800;
+    text-wrap: balance;
   }
 
-  /* Mona Sans's tabular figures are drawn in a monospace style, so keep its normal figures. */
-  .tabular-nums {
-    font-variant-numeric: normal;
-    font-feature-settings: normal;
+  p {
+    text-wrap: pretty;
   }
 
-  /** Subtle blue caret matches accent. */
-  input,
-  textarea,
-  select {
-    caret-color: #0337e1;
+  ::selection {
+    background: rgb(var(--brand-mint));
+    color: rgb(var(--ink));
+  }
+
+  /* One focus ring everywhere. White on teal, ink elsewhere. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: 2px;
+  }
+  .on-teal :focus-visible {
+    outline-color: #fff;
+  }
+  .on-teal .off-teal :focus-visible {
+    outline-color: rgb(var(--focus));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
-  /**
-   * Primary nav labels, header Practice CTA, log out, and dashboard hero action row.
-   * Slightly larger than the old 12.75px editorial mono scale so chrome stays readable.
-   */
-  .type-nav-cta {
-    @apply text-[15px] font-semibold;
+  .font-display {
+    font-weight: 800;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded px-4 text-base font-bold;
+    @apply transition-colors disabled:cursor-not-allowed aria-disabled:cursor-not-allowed;
+  }
+  .btn-lg {
+    @apply min-h-[52px] px-6 text-lg;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-hover active:bg-brand-active;
+    @apply disabled:bg-surface-deep disabled:text-ink-faint;
+  }
+  .btn-secondary {
+    @apply border border-line-control bg-page text-ink hover:border-ink hover:bg-surface active:bg-surface-deep;
+    @apply disabled:border-line disabled:bg-page disabled:text-ink-faint;
+  }
+  .btn-tertiary {
+    @apply px-2 text-brand underline decoration-line-control underline-offset-4 hover:text-brand-active hover:decoration-current active:bg-brand-tint;
+    @apply disabled:text-ink-faint disabled:no-underline;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-ink active:bg-ink disabled:bg-surface-deep disabled:text-ink-faint;
+  }
+  /* On a teal band the filled button turns white. */
+  .on-teal .btn-primary {
+    @apply bg-white text-brand hover:bg-brand-mint active:bg-brand-tint;
+  }
+  /* ...except inside a white panel (`off-teal`) sitting on the band. */
+  .on-teal .off-teal .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-hover active:bg-brand-active;
+  }
+
+  .link {
+    @apply font-medium text-brand underline decoration-line-control underline-offset-4 transition-colors hover:text-brand-active hover:decoration-current;
+  }
+
+  /* 16px text so iOS doesn't zoom in on focus. */
+  .input {
+    @apply block min-h-[44px] w-full rounded border border-line-control bg-page px-3 py-2 text-base text-ink transition-colors;
+    @apply placeholder:text-ink-faint hover:border-ink disabled:bg-surface disabled:text-ink-faint;
+  }
+  .input[aria-invalid='true'] {
+    @apply border-danger;
+  }
+
+  .label {
+    @apply text-sm font-bold text-ink;
   }
 }
 
@@ -127,194 +162,41 @@
   .text-balance {
     text-wrap: balance;
   }
-
-  /** Small label above a heading or number. Sentence case, no letter-spacing. */
-  .kicker {
-    @apply text-mist;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  /** Label on the dark header. */
-  .kicker-on-dark {
-    @apply text-white/55;
-    font-size: 12px;
-    font-weight: 500;
-  }
-
-  /** Hairline rule used between sections. */
-  .rule-x {
-    height: 1px;
-    background: var(--rule);
-  }
-
-  /** Numeric stat — mono + tight tracking. */
+  .tabular-nums,
   .stat-num {
-    font-feature-settings: normal;
-    font-variant-numeric: normal;
-    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
   }
 
-  /** “Pre-paint” for badges/buttons that get hit by Dark Reader, etc. */
-  .preserve-brand-colors {
-    forced-color-adjust: none;
+  /* Loading placeholder: static, so nothing moves on its own. */
+  .skeleton {
+    @apply rounded bg-surface-deep;
   }
 
-  /** Editorial focus ring. */
-  .focus-ring {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--brand);
+  /* Full-width band inside the centered page column. */
+  .band-bleed {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
   }
 }
 
-/**
- * Dark app chrome — one neutral palette; blue only on logo + Practice CTA.
- */
-.app-header {
-  background-color: rgba(255, 255, 255, 0.96);
-  color: var(--navy);
-  border-bottom: 1px solid #e3e9f5;
-  backdrop-filter: saturate(1.4) blur(8px);
-}
-
-.app-header .nav-underline::after {
-  background: #095256 !important;
-}
-
-.app-header .nav-underline[data-active='false']:hover::after {
-  background: #c9dbfd !important;
-}
-
-.chrome-ghost-btn {
-  @apply type-nav-cta inline-flex min-h-[44px] items-center rounded-lg border border-rule px-3.5 py-2;
-  @apply text-mist transition-colors;
-  @apply hover:border-ink/40 hover:text-ink;
-  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-white;
-}
-
-.chrome-title-badge {
-  @apply inline-block rounded-sm bg-cornflower-soft px-1.5 py-px text-[11px] font-semibold text-cornflower-ink;
-  vertical-align: baseline;
-}
-
-/**
- * Brand: the blue LL tile, and the blue Practice button.
- * IDs + !important resist forced-colors and aggressive extension overrides.
- */
-.band-navy .on-band-title {
-  color: #ffffff;
-}
-.band-navy .on-band-muted {
-  color: #b9c8f5;
-}
-.band-navy .on-band-label {
-  color: #9db4fe;
-}
-/* Shadows on the navy bands are a deeper navy (same hue), not the light-page blue wash. */
-.band-navy .shadow-soft {
-  box-shadow: 0 1px 2px rgba(2, 8, 28, 0.35), 0 10px 28px -12px rgba(2, 8, 28, 0.6);
-}
-.band-navy .shadow-lift {
-  box-shadow: 0 1px 0 rgba(2, 8, 28, 0.35), 0 14px 32px -14px rgba(2, 8, 28, 0.7);
-}
-
-.brand-mark,
-#sat-brand-mark {
-  forced-color-adjust: none !important;
-  background-color: #095256 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-.brand-mark-text {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
-.nav-practice-tab,
-#sat-nav-practice,
-#sat-nav-practice-mobile {
-  forced-color-adjust: none !important;
-  background-color: #095256 !important;
-  background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-.nav-practice-tab:hover,
-#sat-nav-practice:hover,
-#sat-nav-practice-mobile:hover {
-  background-color: #0b676c !important;
-}
-
-/** Slim animated underline for editorial nav links. */
-.nav-underline {
-  position: relative;
-}
-.nav-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: #8fa9ff;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 180ms ease;
-}
-.nav-underline:hover::after,
-.nav-underline[data-active='true']::after {
-  transform: scaleX(1);
-}
-
-/** Content band sits on a light wash below dark chrome. */
 .app-main {
-  /* svh = the viewport with the mobile toolbar showing, so the page doesn't jump as it hides. */
-  min-height: calc(100svh - 3.5rem);
+  /* svh is the height with the phone toolbar showing, so the page doesn't jump. */
+  min-height: calc(100svh - 4rem);
 }
 
-@media (max-width: 1023px) {
-  .app-main--with-mobile-nav {
-    padding-bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+/* Name of a value ("Accuracy", "Your answer"). Not for decoration above headings. */
+.kicker {
+  @apply text-sm font-medium text-ink-muted;
+}
+
+/* The climb draws once, left to right: a cover the color of the page slides away. */
+@keyframes climb-reveal {
+  to {
+    transform: scaleX(0);
   }
 }
-
-/** Break out of centered main — full viewport-width section backgrounds. */
-.band-bleed {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-}
-
-/* Mona Sans's tabular figures are drawn in a monospace style (slashed zero), which reads as code.
-   Use its normal figures everywhere, including Tailwind's tabular-nums utility. */
-.tabular-nums,
-.stat-num {
-  font-variant-numeric: normal !important;
-  font-feature-settings: normal !important;
-}
-
-/* Text on a solid pop fill: white on dark pops, navy on light ones (newer browsers). */
-@supports (color: oklch(from red l c h)) {
-  :root {
-    --pop-on: oklch(from var(--pop) clamp(0.16, (0.6 - l) * 999, 1) 0.02 264);
-  }
-}
-
-/* Solid dark teal section (#095256). Text sitting directly on the teal turns white
-   (9.7:1); text inside white or tinted cards keeps its normal colors.
-   The accent mark's teal dash would vanish, so it turns white there.
-   Attribute selectors on purpose: Tailwind rewrites rules that name its utility classes. */
-.band-teal :is([class~='text-ink'], h2, h3):not([class~='bg-white'] *, [class~='bg-paper'] *) {
-  color: #ffffff;
-}
-.band-teal [class~='text-mist']:not([class~='bg-white'] *, [class~='bg-paper'] *) {
-  color: rgb(255 255 255 / 0.85);
-}
-.band-teal [data-accent-mark] > :first-child {
-  background-color: #ffffff;
+.climb-cover {
+  transform-origin: right;
+  animation: climb-reveal 700ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }

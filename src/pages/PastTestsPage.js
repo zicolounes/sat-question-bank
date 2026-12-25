@@ -1,298 +1,151 @@
 import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Card } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
-import { DifficultyBadge } from '../components/ui/Badge';
-import { useQuestions } from '../context/QuestionsContext';
-import { FormattedText } from '../components/FormattedText';
+import { Climb } from '../components/Climb';
 import { PageBand, PageIntro } from '../components/PageBand';
-import { getMissedQuestions } from '../lib/testScoring';
+import { TestResults } from '../components/test/TestResults';
+import { Button, buttonClass } from '../components/ui/Button';
+import { Dialog } from '../components/ui/Dialog';
+import { useQuestions } from '../context/QuestionsContext';
 import { deleteFullTestAttempt, getFullTestAttempt, listFullTestAttempts } from '../lib/fullTestHistory';
+import { rangeText, shortDate } from '../lib/labels';
+import { getAttemptScores } from '../lib/testScoring';
 
-function formatDate(iso) {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-  } catch {
-    return String(iso || '');
-  }
-}
-
-/** Longer label for cards (weekday + date). */
-function formatCardDate(iso) {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleDateString(undefined, {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-  } catch {
-    return formatDate(iso);
-  }
-}
-
-function scoreRangeText(range) {
-  if (!range || range.low == null || range.high == null) return '—';
-  return `${range.low}–${range.high}`;
-}
-
-function AttemptCard({ attempt }) {
-  const total = attempt?.results?.total?.range;
-  const rw = attempt?.results?.rw?.range;
-  const math = attempt?.results?.math?.range;
-  const taken = formatCardDate(attempt.completedAt || attempt.createdAt);
-  const rwRoute = attempt?.meta?.route?.rw2Harder ? 'Harder' : 'Easier';
-  const mathRoute = attempt?.meta?.route?.math2Harder ? 'Harder' : 'Easier';
-
-  return (
-    <Link
-      to={`/tests/${attempt.id}`}
-      className="group block h-full rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-    >
-      <Card className="flex h-full min-h-[260px] flex-col overflow-hidden transition-colors duration-200 hover:border-ink">
-        <div className="flex items-start justify-between gap-3 border-b border-rule bg-canvas/60 px-5 py-4">
-          <div className="min-w-0">
-            <div className="kicker">Date taken</div>
-            <div className="mt-1.5 font-display text-lg font-bold leading-snug tracking-tight text-ink sm:text-xl">
-              {taken}
-            </div>
-            <div className="mt-1.5 text-[11.69px] font-medium text-mist">Full-length practice test</div>
-          </div>
-          <span
-            className="shrink-0 pt-6 text-[11.69px] font-semibold text-accent opacity-0 transition-opacity group-hover:opacity-100"
-            aria-hidden
-          >
-            Open →
-          </span>
-        </div>
-
-        <div className="flex flex-1 flex-col items-center justify-center px-5 py-8 text-center">
-          <div className="kicker text-pop-ink">Total score</div>
-          <div className="stat-num mt-2 text-5xl font-bold tabular-nums leading-[0.95] tracking-tight text-ink sm:text-6xl md:text-7xl">
-            {scoreRangeText(total)}
-          </div>
-          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-0 overflow-hidden rounded-sm border border-rule divide-x divide-rule">
-            <div className="bg-paper px-3 py-5 sm:px-4">
-              <div className="kicker text-accent">Reading & Writing</div>
-              <div className="stat-num mt-1.5 text-xl font-semibold tabular-nums text-ink sm:text-2xl">
-                {scoreRangeText(rw)}
-              </div>
-            </div>
-            <div className="bg-paper px-3 py-5 sm:px-4">
-              <div className="kicker text-accent">Math</div>
-              <div className="stat-num mt-1.5 text-xl font-semibold tabular-nums text-ink sm:text-2xl">
-                {scoreRangeText(math)}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-auto border-t border-rule bg-canvas/50 px-5 py-3 text-center text-[10.63px] text-mist">
-          RW M2 {rwRoute} · Math M2 {mathRoute}
-        </div>
-      </Card>
-    </Link>
-  );
+function rightCount(attempt) {
+  return Object.values(attempt.answers ?? {}).filter((a) => a?.correct).length;
 }
 
 function PastTestsIndex({ studentId }) {
   const attempts = React.useMemo(() => listFullTestAttempts({ studentId }), [studentId]);
 
   return (
-    <div className="pb-0">
-      <PageBand tone="navy" flushTop>
+    <>
+      <PageBand space="intro">
         <PageIntro
-          kicker="Practice tests"
-          title="Past practice tests"
-          sub="Your score history. Open an attempt to review missed questions and explanations."
+          title="Practice tests"
+          sub="Every test you finish on this device, with its score and the questions to go over."
           actions={
-            <Link to="/full-test">
-              <Button size="lg">Take a full practice test →</Button>
+            <Link to="/full-test" className={buttonClass({ size: 'lg' })}>
+              Take a practice test
             </Link>
           }
         />
+        <Climb attempts={attempts} className="mt-12" />
       </PageBand>
 
-      <PageBand tone="dark">
-        {attempts.length === 0 ? (
-          <Card>
-            <div className="p-8">
-              <div className="text-sm font-semibold text-ink">No full tests yet</div>
-              <div className="mt-2 text-sm text-mist">
-                Take one from the dashboard. Your completed tests will appear here automatically.
-              </div>
-            </div>
-          </Card>
-        ) : (
-          <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {attempts.map((a) => (
-              <AttemptCard key={a.id} attempt={a} />
-            ))}
-          </div>
-        )}
-      </PageBand>
-    </div>
+      {attempts.length ? (
+        <PageBand tone="tint">
+          <h2 className="text-3xl">All tests</h2>
+          <ul className="mt-6 divide-y divide-line border-y border-line">
+            {attempts.map((a) => {
+              const { rw, math, total } = getAttemptScores(a);
+              const max = a.results?.total?.maxRaw;
+              return (
+                <li key={a.id}>
+                  <Link
+                    to={`/tests/${a.id}`}
+                    className="grid gap-x-8 gap-y-1 rounded px-2 py-4 transition-colors hover:bg-surface-deep sm:grid-cols-[9rem_1fr_auto] sm:items-center"
+                  >
+                    <span className="text-ink-muted">
+                      {shortDate(a.completedAt || a.createdAt, { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </span>
+                    <span>
+                      <span className="block font-bold">
+                        {total ? 'Full test' : math ? 'Math section' : 'Reading and Writing section'}
+                      </span>
+                      <span className="block text-sm text-ink-muted">
+                        {total ? `Reading and Writing ${rangeText(rw)}, Math ${rangeText(math)}. ` : ''}
+                        {max ? `${rightCount(a)} of ${max} right.` : ''}
+                      </span>
+                    </span>
+                    <span className="text-xl font-bold tabular-nums">{rangeText(total ?? math ?? rw)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </PageBand>
+      ) : null}
+    </>
   );
 }
 
-function PastTestDetail({ studentId }) {
-  const { attemptId } = useParams();
+function PastTestDetail({ studentId, attemptId }) {
   const navigate = useNavigate();
-  const { questions } = useQuestions();
-
-  const attempt = React.useMemo(
-    () => getFullTestAttempt({ studentId, attemptId }),
-    [studentId, attemptId]
-  );
-
-  const qById = React.useMemo(() => {
-    const map = new Map();
-    questions.forEach((q) => map.set(String(q.id), q));
-    return map;
-  }, [questions]);
-
-  const allQs = React.useMemo(() => {
-    if (!attempt?.modules) return [];
-    const ids = [
-      ...(attempt.modules.rw1?.questionIds || []),
-      ...(attempt.modules.rw2?.questionIds || []),
-      ...(attempt.modules.math1?.questionIds || []),
-      ...(attempt.modules.math2?.questionIds || []),
-    ];
-    return ids.map((id) => qById.get(String(id))).filter(Boolean);
-  }, [attempt?.modules, qById]);
-
-  const missed = React.useMemo(() => {
-    if (!attempt?.answers) return [];
-    return getMissedQuestions(allQs, attempt.answers);
-  }, [allQs, attempt?.answers]);
+  const { questions, loading } = useQuestions();
+  const [confirming, setConfirming] = React.useState(false);
+  const attempt = React.useMemo(() => getFullTestAttempt({ studentId, attemptId }), [studentId, attemptId]);
 
   if (!attempt) {
     return (
-      <div className="pb-0">
-        <PageBand tone="navy" flushTop>
-          <PageIntro kicker="Practice tests" title="Attempt not found" />
-          <Button variant="secondary" onClick={() => navigate('/tests')}>
-            Back to history
-          </Button>
-        </PageBand>
-      </div>
+      <PageBand space="intro">
+        <PageIntro
+          title="We can't find that test"
+          sub="It may have been deleted, or taken on another device. Tests are saved only where you took them."
+        />
+        <Link to="/tests" className={buttonClass({ className: 'mt-6' })}>
+          See all your tests
+        </Link>
+      </PageBand>
     );
   }
 
-  const total = attempt?.results?.total?.range;
-  const rw = attempt?.results?.rw?.range;
-  const math = attempt?.results?.math?.range;
+  if (loading) {
+    return (
+      <PageBand space="intro">
+        <p className="sr-only" role="status">
+          Loading your results
+        </p>
+        <div className="skeleton h-8 w-56" />
+        <div className="skeleton mt-8 h-16 w-80 max-w-full" />
+        <div className="skeleton mt-8 h-40 w-full" />
+      </PageBand>
+    );
+  }
 
   return (
-    <div className="pb-0">
-      <PageBand tone="navy" flushTop>
-        <PageIntro
-          kicker="Practice test"
-          title="Full-length SAT practice"
-          sub={`Completed ${formatDate(attempt.completedAt || attempt.createdAt)}`}
-          actions={
-            <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => navigate('/tests')}>
-                Back
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  if (!window.confirm('Delete this attempt from your history?')) return;
-                  deleteFullTestAttempt({ studentId, attemptId: attempt.id });
-                  navigate('/tests');
-                }}
-              >
-                Delete
-              </Button>
-            </div>
-          }
-        />
-      </PageBand>
-
-      <PageBand tone="dark">
-        <Card>
-          <div className="p-6">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="text-center">
-                <div className="kicker text-pop-ink">Total</div>
-                <div className="mt-2 text-4xl font-bold text-pop-ink">
-                  {total ? `${total.low}–${total.high}` : '—'}
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="kicker text-accent">Reading & Writing</div>
-                <div className="mt-2 text-3xl font-bold text-ink">
-                  {rw ? `${rw.low}–${rw.high}` : '—'}
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="kicker text-accent">Math</div>
-                <div className="mt-2 text-3xl font-bold text-ink">
-                  {math ? `${math.low}–${math.high}` : '—'}
-                </div>
-              </div>
-            </div>
-            <div className="mt-6 text-center text-xs text-mist">
-              Route · RW {attempt?.meta?.route?.rw2Harder ? 'Harder' : 'Easier'} Module 2 · Math{' '}
-              {attempt?.meta?.route?.math2Harder ? 'Harder' : 'Easier'} Module 2
-            </div>
-          </div>
-        </Card>
-      </PageBand>
-
-      <PageBand tone="light">
-        <Card>
-          <div className="border-b border-rule px-6 py-4">
-            <h2 className="font-display text-lg font-bold text-ink">Review mistakes</h2>
-            <div className="mt-1 text-xs text-mist">Missed questions ({missed.length})</div>
-          </div>
-          {missed.length === 0 ? (
-            <div className="p-6 text-sm text-mist">No missed questions found for this attempt.</div>
-          ) : (
-            <div className="divide-y divide-rule">
-              {missed.map((q) => (
-                <div key={q.id} className="p-6">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-mist">
-                    <span>{q.subject}</span>
-                    <span>·</span>
-                    <span>{q.domain}</span>
-                    <span>·</span>
-                    <DifficultyBadge difficulty={q.difficulty} />
-                  </div>
-                  <div className="mt-3 whitespace-pre-wrap text-ink">
-                    <FormattedText text={q.question_text} />
-                  </div>
-                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    <div className="border border-red-200 bg-red-50 p-3">
-                      <div className="text-xs font-semibold text-red-700">Your Answer</div>
-                      <div className="mt-1 text-red-900">{q.studentAnswer}</div>
-                    </div>
-                    <div className="border border-green-200 bg-green-50 p-3">
-                      <div className="text-xs font-semibold text-green-700">Correct Answer</div>
-                      <div className="mt-1 text-green-900">{q.correctAnswer}</div>
-                    </div>
-                  </div>
-                  {q.explanation ? (
-                    <div className="mt-3 text-sm text-mist">
-                      <span className="font-semibold">Explanation:</span>{' '}
-                      <FormattedText text={q.explanation} />
-                    </div>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      </PageBand>
-    </div>
+    <>
+      <TestResults
+        attempt={attempt}
+        questions={questions}
+        actions={
+          <>
+            <Link to="/tests" className={buttonClass({ variant: 'secondary' })}>
+              See all your tests
+            </Link>
+            <Button variant="tertiary" onClick={() => setConfirming(true)}>
+              Delete this test
+            </Button>
+          </>
+        }
+      />
+      <Dialog open={confirming} onClose={() => setConfirming(false)} title="Delete this test?">
+        <p className="mt-3 text-ink-muted">
+          Its score and results are removed for good. Your answers still count in Progress and Review.
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+          <Button
+            variant="danger"
+            onClick={() => {
+              deleteFullTestAttempt({ studentId, attemptId: attempt.id });
+              navigate('/tests');
+            }}
+          >
+            Delete test
+          </Button>
+          <Button variant="secondary" onClick={() => setConfirming(false)}>
+            Keep it
+          </Button>
+        </div>
+      </Dialog>
+    </>
   );
 }
 
 export function PastTestsPage({ studentId }) {
   const { attemptId } = useParams();
-  return attemptId ? <PastTestDetail studentId={studentId} /> : <PastTestsIndex studentId={studentId} />;
+  return attemptId ? (
+    <PastTestDetail key={attemptId} studentId={studentId} attemptId={attemptId} />
+  ) : (
+    <PastTestsIndex studentId={studentId} />
+  );
 }

@@ -1,5 +1,6 @@
 import React from 'react';
-import { listResponsesForStudentSince } from '../lib/firebase';
+import { listRecentResponses } from '../lib/firebase';
+import { isSkippedResponse, useResponsesVersion } from '../lib/fullTestResponses';
 import {
   readProgressStatsCache,
   writeProgressStatsCache,
@@ -23,6 +24,7 @@ function statsHasSignal(s) {
  */
 export function useStudentProgressStats({ studentId, questions = [] } = {}) {
   const lastGoodRef = React.useRef(null);
+  const responsesVersion = useResponsesVersion();
   const lastParsedRef = React.useRef(null);
   const questionsRef = React.useRef(questions);
   questionsRef.current = questions;
@@ -64,16 +66,10 @@ export function useStudentProgressStats({ studentId, questions = [] } = {}) {
 
       try {
         const now = new Date();
-        const since = new Date(now);
-        since.setDate(since.getDate() - 30);
-        const raw = await listResponsesForStudentSince(
-          studentId,
-          since.toISOString(),
-          3000
-        );
+        const raw = await listRecentResponses(studentId);
         if (cancelled) return;
 
-        const parsed = parseResponses(raw);
+        const parsed = parseResponses(raw.filter((r) => !isSkippedResponse(r)));
         lastParsedRef.current = parsed;
         const base = computeProgressStats(parsed, now);
         const stats = { ...base, coverage: computeCoverage(parsed, questionsRef.current) };
@@ -104,7 +100,7 @@ export function useStudentProgressStats({ studentId, questions = [] } = {}) {
     return () => {
       cancelled = true;
     };
-  }, [studentId]);
+  }, [studentId, responsesVersion]);
 
   /** Re-merge coverage when the question bank finishes loading (no extra network). */
   React.useEffect(() => {

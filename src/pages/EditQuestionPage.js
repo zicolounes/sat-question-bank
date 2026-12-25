@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { QuestionForm } from '../components/QuestionForm';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
-import { Spinner } from '../components/ui/Spinner';
+import { PageIntro } from '../components/PageBand';
+import { buttonClass } from '../components/ui/Button';
+import { LoadError } from '../components/ui/LoadError';
+import { Notice } from '../components/ui/Notice';
 import { useIsAdmin } from '../context/AdminContext';
 import { useQuestions } from '../context/QuestionsContext';
-import { AccentMark } from '../components/PageBand';
 
 export function EditQuestionPage() {
   const isAdmin = useIsAdmin();
@@ -28,60 +28,38 @@ export function EditQuestionPage() {
 
   if (loading) {
     return (
-      <Card className="p-6">
-        <div className="flex items-center gap-3 text-sm text-mist">
-          <Spinner />
-          <span className="text-[11.69px]">Loading</span>
-        </div>
-      </Card>
+      <div>
+        <p role="status" className="text-ink-muted">
+          Loading the question
+        </p>
+        <div className="skeleton mt-6 h-96 max-w-4xl" aria-hidden="true" />
+      </div>
     );
   }
 
-  if (error) {
-    return (
-      <Card className="p-6">
-        <div className="kicker text-accent">Firestore error</div>
-        <div className="mt-2 text-sm text-ink">{error.message}</div>
-      </Card>
-    );
-  }
+  if (error) return <LoadError title="We couldn't load this question" />;
 
   if (!existing) {
     return (
-      <Card className="p-6">
-        <div className="kicker">Not found</div>
-        <div className="mt-2 text-sm font-semibold text-ink">Question not found.</div>
-        <div className="mt-3">
-          <Link to="/browse">
-            <Button variant="secondary">Back to bank</Button>
+      <PageIntro
+        title={`There's no question ${id}`}
+        sub="It may have been deleted."
+        actions={
+          <Link to="/browse" className={buttonClass({ variant: 'secondary' })}>
+            Go to the question bank
           </Link>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 
   return (
-    <div className="space-y-6 pb-8">
-      <div className="mb-6">
-        <AccentMark className="mb-4" />
-        <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
-          Edit question <span className="stat-num text-mist">#{existing.id}</span>
-        </h1>
-        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-mist">
-          Updates the existing document in Firestore.
-        </p>
-      </div>
-
+    <div className="space-y-8">
+      <PageIntro title={`Edit question ${existing.id}`} sub="Students see your changes as soon as you save." />
       {saveError ? (
-        <div className="border border-accent bg-accent-soft p-4">
-          <div className="kicker text-accent">Couldn’t save</div>
-          <div className="mt-2 text-sm text-ink">{saveError.message}</div>
-        </div>
+        <Notice tone="danger">Your changes weren&apos;t saved. Check your connection and try again. ({saveError.message})</Notice>
       ) : null}
-
       <QuestionForm
-        title="Question details"
-        subtitle="Edit the question fields, then save."
         initialValue={existing}
         submitLabel="Save changes"
         submitting={submitting}

@@ -1,29 +1,33 @@
+import React from 'react';
 import clsx from 'clsx';
 
+/** Label, control, then hint or error. The error is tied to the control for screen readers. */
 export function Field({ label, hint, error, children }) {
+  const id = React.useId();
+  const only = React.Children.count(children) === 1 && React.isValidElement(children) ? children : null;
+  const control = only
+    ? React.cloneElement(only, {
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': error || hint ? id : undefined,
+      })
+    : children;
   return (
     <label className="block">
-      {label ? (
-        <div className="mb-1.5 flex items-end justify-between gap-3">
-          <div className="kicker">{label}</div>
-          {hint ? <div className="text-[12.75px] text-mist">{hint}</div> : null}
-        </div>
-      ) : null}
-      {children}
+      {label ? <span className="label mb-2 block">{label}</span> : null}
+      {control}
       {error ? (
-        <div className="mt-1.5 text-[12.75px] font-semibold text-accent">
+        <span id={id} className="mt-2 block text-sm font-medium text-danger">
           {error}
-        </div>
+        </span>
+      ) : hint ? (
+        <span id={id} className="mt-2 block text-sm text-ink-muted">
+          {hint}
+        </span>
       ) : null}
     </label>
   );
 }
 
-export function inputClassName({ hasError } = {}) {
-  return clsx(
-    'block w-full rounded border border-rule bg-paper px-3 py-2 text-sm text-ink',
-    'placeholder:text-mist/70 transition-colors',
-    'focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/40',
-    hasError && 'border-accent focus:border-accent focus:ring-accent/50'
-  );
+export function inputClassName() {
+  return clsx('input');
 }

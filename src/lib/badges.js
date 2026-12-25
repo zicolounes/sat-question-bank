@@ -6,7 +6,7 @@ export const BADGE_DEFS = [
   {
     id: 'grinder',
     title: 'Grinder',
-    description: 'Hit a 7-day practice streak (at least one question each calendar day).',
+    description: 'Practice 7 days in a row, with at least one question each day.',
     minCurrentStreak: 7,
   },
   {
@@ -30,7 +30,7 @@ export const BADGE_DEFS = [
   {
     id: 'centurion',
     title: 'Centurion',
-    description: 'Answer 100 questions total (counts every attempt, including wrong answers).',
+    description: 'Answer 100 questions, right or wrong.',
     minQuestionsAnswered: 100,
   },
   {
@@ -60,7 +60,7 @@ export const BADGE_DEFS = [
   {
     id: 'rw_century',
     title: 'R&W Century',
-    description: '100 correct Reading & Writing (English) questions.',
+    description: '100 correct Reading and Writing questions.',
     minCorrectEnglish: 100,
   },
   {

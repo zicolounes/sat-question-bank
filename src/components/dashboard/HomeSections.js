@@ -1,449 +1,341 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import { Card } from '../ui/Card';
-import { Spinner } from '../ui/Spinner';
-import { GridPattern } from '../ui/GridPattern';
-import { IconFlame } from './DashIcons';
-import { ResumeSessionCard } from './ResumeSessionCard';
-import { useLastSessionCard } from '../../hooks/useLastSessionCard';
-import { listFullTestAttempts } from '../../lib/fullTestHistory';
+import { Climb, fullTestTotals } from '../Climb';
+import { buttonClass } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import { Meter } from '../ui/Meter';
+import { getHeadlineScore } from '../../lib/testScoring';
+import { plural, practiceHref, rangeText, sectionName, shortDate } from '../../lib/labels';
 
-/* ------------------------------------------------------------------ */
-/* Shared bits                                                         */
-/* ------------------------------------------------------------------ */
+const SET_SIZE = 8;
+/** Opens the set straight away instead of the setup page. */
+const START_NOW = { startNow: true };
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2';
-
-/** Main action: deep teal fill, white text (9.7:1). */
-export const BTN_PRIMARY = clsx(
-  'inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-lagoon px-6',
-  'text-lg font-semibold text-white transition-colors hover:bg-lagoon-hover',
-  FOCUS
-);
-
-/** Lower-priority action: outlined. */
-export const BTN_SECONDARY = clsx(
-  'inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-rule bg-white px-5',
-  'text-lg font-semibold text-ink transition-colors hover:border-lagoon/50',
-  FOCUS
-);
-
-/** Small teal + blue + green mark that sits above section headings. */
-export function AccentMark({ className }) {
-  return (
-    <div aria-hidden data-accent-mark className={clsx('flex items-center gap-1.5', className)}>
-      <span className="h-1.5 w-7 rounded-full bg-lagoon" />
-      <span className="h-1.5 w-3 rounded-full bg-cornflower" />
-      <span className="h-1.5 w-3 rounded-full bg-sage" />
-    </div>
-  );
-}
-
-/** Headline with the last word in teal italic, e.g. "Today's SAT *Practice*". */
-function HeroHeadline({ text }) {
-  const str = String(text ?? '').trim();
-  const cut = str.lastIndexOf(' ');
-  if (cut <= 0) return str;
-  return (
-    <>
-      {str.slice(0, cut)}{' '}
-      <em className="whitespace-nowrap italic text-lagoon">{str.slice(cut + 1)}</em>
-    </>
-  );
-}
-
-export function SectionHeading({ id, title, sub, action }) {
-  return (
-    <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-      <div className="min-w-0">
-        <AccentMark className="mb-2.5" />
-        <h2 id={id} className="font-display text-[1.75rem] leading-tight tracking-tight text-ink sm:text-[2rem]">
-          {title}
-        </h2>
-        {sub ? <p className="mt-2 max-w-2xl text-base leading-relaxed text-mist">{sub}</p> : null}
-      </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
-    </div>
-  );
-}
-
-/** Full-width section background; content stays in the page column. */
-export function HomeBand({ tone = 'white', labelledBy, backdrop, children, className }) {
-  return (
-    <section
-      aria-labelledby={labelledBy}
-      className={clsx(
-        'band-bleed',
-        backdrop && 'relative isolate overflow-hidden',
-        tone === 'teal' ? 'band-teal bg-lagoon' : tone === 'tint' ? 'bg-[#F7F9FD]' : 'bg-white',
-        className
-      )}
-    >
-      {backdrop}
-      <div className="relative mx-auto w-full max-w-[76rem] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</div>
-    </section>
-  );
-}
-
-/** Faint dashed teal grid behind the first screen, fading out toward the edges. */
-export function HeroGrid() {
-  return (
-    <GridPattern
-      width={30}
-      height={30}
-      x={-1}
-      y={-1}
-      strokeDasharray="4 2"
-      className="-z-10 stroke-lagoon/[0.22] [mask-image:radial-gradient(ellipse_62%_58%_at_center,white_30%,transparent)]"
-    />
-  );
-}
-
-/** Card that is entirely a link: big tap target, clear hover and focus. */
-function LinkCard({ to, children, className }) {
-  return (
-    <Link
-      to={to}
-      className={clsx(
-        'group flex h-full flex-col rounded-2xl border border-rule bg-white p-6 transition-colors hover:border-ink/40',
-        FOCUS,
-        className
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
-
-function CardCta({ children }) {
-  return (
-    <span className="mt-5 inline-flex items-center gap-1 text-[17px] font-semibold text-lagoon group-hover:underline">
-      {children} <span aria-hidden>→</span>
-    </span>
-  );
-}
-
-function SkeletonLine({ className }) {
-  return <div className={clsx('animate-pulse rounded bg-ink/[0.06]', className)} aria-hidden />;
-}
-
-function formatTestDate(iso) {
-  try {
-    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-  } catch {
-    return '';
-  }
-}
-
-function rangeText(range) {
-  if (!range || range.low == null || range.high == null) return '—';
-  return `${range.low}–${range.high}`;
-}
-
-/** Saved practice tests for this student, newest first (stored on this device). */
-export function useRecentTests(studentId) {
-  return React.useMemo(() => {
-    try {
-      return studentId ? listFullTestAttempts({ studentId }) : [];
-    } catch {
-      return [];
-    }
-  }, [studentId]);
-}
-
-/* ------------------------------------------------------------------ */
-/* Hero                                                                */
-/* ------------------------------------------------------------------ */
-
-function RecentScoresCard({ attempts }) {
-  const recent = attempts.slice(0, 3);
-  return (
-    <Card className="rounded-2xl border border-rule p-6 shadow-none">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-xl tracking-tight text-ink">Recent scores</h2>
-        {attempts.length ? (
-          <Link
-            to="/tests"
-            className={clsx('inline-flex min-h-[44px] items-center rounded-md px-1 text-[17px] font-semibold text-lagoon hover:underline', FOCUS)}
-          >
-            All results
-          </Link>
-        ) : null}
-      </div>
-      {recent.length ? (
-        <ul className="mt-3 divide-y divide-rule/70">
-          {recent.map((a) => (
-            <li key={a.id}>
-              <Link
-                to={`/tests/${a.id}`}
-                className={clsx('flex min-h-[56px] items-center justify-between gap-4 rounded-md py-3 hover:bg-canvas-dim', FOCUS)}
-              >
-                <span className="text-[15px] text-mist">{formatTestDate(a.completedAt || a.createdAt)}</span>
-                <span className="text-right">
-                  <span className="font-display text-xl text-ink">{rangeText(a?.results?.total?.range)}</span>
-                  <span className="ml-1.5 text-sm text-mist">total</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-3 text-[15px] leading-relaxed text-mist">
-          No practice tests yet. Your total score will show here after your first one.
-        </p>
-      )}
-    </Card>
-  );
-}
-
-/** First screen: the headline block, centered vertically and horizontally in the viewport. */
-export function HomeHero({ data }) {
-  return (
-    <div className="flex min-h-[calc(100svh-3.75rem-3.25rem)] flex-col items-center justify-center py-10 text-center lg:min-h-[calc(100svh-3.75rem)]">
-      <AccentMark className="mb-6" />
-      <h1 className="max-w-5xl text-balance font-display text-[clamp(3.25rem,2.37rem+3.75vw,6.875rem)] leading-[1] tracking-[-0.02em] text-ink">
-        <HeroHeadline text={data?.headline || "Today's SAT Practice"} />
-      </h1>
-      <p className="mt-6 max-w-2xl text-xl leading-relaxed text-mist sm:text-[22px]">
-        Take full-length, timed practice tests that adapt as you go, drill any skill from the question bank, and
-        review every mistake.
-      </p>
-      <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
-        <Link to="/full-test" id="sat-nav-practice-hero" className={clsx(BTN_PRIMARY, 'min-h-[56px] px-8 text-xl')}>
-          Start a practice test <span aria-hidden>→</span>
-        </Link>
-        <Link to="/practice" className={clsx(BTN_SECONDARY, 'min-h-[56px] px-7 text-xl')}>
-          Practice questions
-        </Link>
-      </div>
-      <nav aria-label="More ways to study" className="mt-4 flex flex-wrap items-center justify-center gap-x-6">
-        {[
-          { to: '/review', label: 'Review mistakes' },
-          { to: '/tests', label: 'Past results' },
-          { to: '/progress', label: 'Your progress' },
-        ].map((l) => (
-          <Link
-            key={l.to}
-            to={l.to}
-            className={clsx(
-              'inline-flex min-h-[44px] items-center rounded-md text-lg font-medium text-mist underline decoration-rule decoration-2 underline-offset-4 hover:text-ink hover:decoration-lagoon',
-              FOCUS
-            )}
-          >
-            {l.label}
-          </Link>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
-/** Resume card + recent scores, side by side, right under the first screen. */
-export function ContinueAndScores({ data, loading, studentId, questionsAnswered = 0 }) {
-  const lastSession = useLastSessionCard(studentId, {
-    questionsAnswered,
-    responseRows: data?.responseRows,
-    statsLoading: loading,
+/**
+ * Weakest skill first. This week's answers when there are enough of them, otherwise the last 30 days.
+ */
+export function rankWeakSkills(data) {
+  if (data?.weakTopics?.length) return { period: 'this week', skills: data.weakTopics };
+  const bySkill = new Map();
+  (data?.responseRows ?? []).forEach((r) => {
+    if (!r.skill) return;
+    const key = `${r.subject}|${r.skill}`;
+    const s = bySkill.get(key) ?? { subject: r.subject, skill: r.skill, correct: 0, total: 0 };
+    s.total += 1;
+    if (r.is_correct) s.correct += 1;
+    bySkill.set(key, s);
   });
-  const attempts = useRecentTests(studentId);
+  const skills = [...bySkill.values()]
+    .filter((s) => s.total >= 2)
+    .map((s) => ({ ...s, pct: Math.round((s.correct / s.total) * 100) }))
+    .sort((a, b) => a.pct - b.pct || b.total - a.total)
+    .slice(0, 5);
+  return { period: 'in the last 30 days', skills };
+}
+
+function setSize(questions, { subject, skill }) {
+  const available = questions.filter((q) => q.subject === subject && q.skill === skill).length;
+  return Math.min(SET_SIZE, available || SET_SIZE);
+}
+
+/** An unfinished set or test. */
+export function ResumeRow({ session }) {
+  if (!session?.inProgress) return null;
+  const test = session.kind === 'fullTest';
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <ResumeSessionCard session={lastSession} loading={loading} stacked className="h-full" />
-      <RecentScoresCard attempts={attempts} />
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded bg-warning-bg px-4 py-3">
+      <p className="min-w-0">
+        <span className="font-bold">{test ? 'Your practice test is still running.' : 'You have an unfinished set.'}</span>{' '}
+        {session.label}, {session.detail}.
+      </p>
+      <Link to={session.href} state={session.linkState} className={buttonClass({ variant: 'secondary' })}>
+        {test ? 'Go back to the test' : 'Finish the set'}
+      </Link>
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Today                                                               */
-/* ------------------------------------------------------------------ */
+/** Top of Home: the one thing to do next, beside the student's scores. */
+export function NextStep({ data, loading, questions, attempts }) {
+  const { period, skills } = rankWeakSkills(data);
+  const weak = skills[0];
+  const mistakes = data?.mistakeReviewQueueCount ?? 0;
+  const last = attempts[0];
+  const headline = last ? getHeadlineScore(last) : null;
+  const totals = fullTestTotals(attempts).length;
 
-function accuracyTone(pct) {
-  if (pct >= 70) return 'text-sage-ink';
-  if (pct >= 40) return 'text-lagoon';
-  return 'text-ink';
-}
+  let step;
+  if (loading) {
+    step = (
+      <div>
+        <h1 className="sr-only">Home</h1>
+        <p className="sr-only" role="status">
+          Finding your next step
+        </p>
+        <div className="skeleton h-10 w-full max-w-md" />
+        <div className="skeleton mt-3 h-10 w-64" />
+        <div className="skeleton mt-6 h-6 w-80 max-w-full" />
+        <div className="skeleton mt-8 h-[52px] w-48" />
+      </div>
+    );
+  } else if (weak) {
+    const n = setSize(questions, weak);
+    step = (
+      <div>
+        <h1 className="text-4xl">Practice {weak.skill} next</h1>
+        <p className="mt-4 max-w-prose text-lg text-ink-muted">
+          This {sectionName(weak.subject)} skill is your weakest {period}: {weak.correct ?? Math.round((weak.pct * weak.total) / 100)} of{' '}
+          {weak.total} right.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link
+            to={practiceHref({ subject: weak.subject, skill: weak.skill, count: n })}
+            state={START_NOW}
+            className={buttonClass({ size: 'lg' })}
+          >
+            Practice {plural(n, 'question')}
+          </Link>
+          {mistakes ? (
+            <Link to="/review" className="link inline-flex min-h-[44px] items-center">
+              Review {plural(mistakes, 'mistake')}
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    );
+  } else {
+    step = (
+      <div>
+        <h1 className="text-4xl">Start with 10 questions</h1>
+        <p className="mt-4 max-w-prose text-lg text-ink-muted">
+          A mix of Math and Reading and Writing, with the answer explained after each one. After that, this page
+          points you to your weakest skill.
+        </p>
+        <Link to={practiceHref({ count: 10 })} state={START_NOW} className={buttonClass({ size: 'lg', className: 'mt-8' })}>
+          Practice 10 questions
+        </Link>
+      </div>
+    );
+  }
 
-function MixRow({ label, done, target, loading }) {
-  const goal = Math.max(1, Number(target) || 1);
-  const d = Math.min(Math.max(0, Number(done) || 0), goal);
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-2 text-[15px]">
-        <span className="font-medium text-ink">{label}</span>
-        <span className="text-mist">{loading ? '—' : `${d} of ${goal}`}</span>
-      </div>
-      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-cornflower-soft">
-        <div
-          className={clsx('h-2 rounded-full', d >= goal ? 'bg-sage' : 'bg-cornflower')}
-          style={{ width: `${loading ? 0 : (d / goal) * 100}%` }}
-        />
-      </div>
+    <div className="grid gap-x-12 gap-y-12 lg:grid-cols-12 lg:items-center">
+      <div className="lg:col-span-6">{step}</div>
+      <section aria-labelledby="home-scores" className="lg:col-span-6">
+        <h2 id="home-scores" className="text-xl">
+          {headline?.range ? 'Your last score' : 'Your scores'}
+        </h2>
+        {headline?.range ? (
+          <p className="mt-1">
+            <Link to={`/tests/${last.id}`} className="rounded text-3xl font-bold underline-offset-4 hover:underline">
+              {rangeText(headline.range)}
+            </Link>{' '}
+            <span className="text-ink-muted">
+              {headline.label}, {shortDate(last.completedAt || last.createdAt)}
+            </span>
+          </p>
+        ) : null}
+        {totals > 1 || !headline?.range ? (
+          <Climb attempts={attempts} className="mt-4" />
+        ) : totals === 1 ? (
+          // One score isn't a trend, so there's nothing to draw yet.
+          <p className="mt-4 max-w-prose text-ink-muted">
+            <Link to="/full-test" className="link">
+              Take another full test
+            </Link>{' '}
+            to see which way your score is moving.
+          </p>
+        ) : (
+          <p className="mt-4 max-w-prose text-ink-muted">
+            <Link to="/full-test" className="link">
+              Take a full test
+            </Link>{' '}
+            to get a total score out of 1600.
+          </p>
+        )}
+      </section>
     </div>
   );
 }
 
-/** Daily goal, streak and accuracy, and today's mix, in one card. */
+/** Daily goal and streak. */
 export function TodayCard({ data, loading }) {
   const goalRaw = Number(data?.dailyProgress?.goal);
   const doneRaw = Number(data?.dailyProgress?.completed);
   const goal = Number.isFinite(goalRaw) && goalRaw > 0 ? goalRaw : 15;
   const completed = Number.isFinite(doneRaw) ? Math.max(0, doneRaw) : 0;
-  const pct = Math.min(100, Math.round((completed / goal) * 100));
-  const leftToday = Math.max(0, goal - completed);
-  const todayAcc = Number.isFinite(Number(data.todayAccuracyPct)) ? Number(data.todayAccuracyPct) : 0;
-  const weekAcc = Number.isFinite(Number(data.weekAccuracyPct)) ? Number(data.weekAccuracyPct) : 0;
-  const plan = data?.dailyPlan ?? {};
-  const prog = plan.progressToday ?? {};
-  const done = !loading && completed >= goal;
+  const met = !loading && completed >= goal;
+  const left = goal - completed;
+  const streak = Number(data?.currentStreak) || 0;
+  const best = Number(data?.longestStreak) || 0;
 
-  const stats = [
-    {
-      label: 'Streak',
-      value: loading ? '—' : `${data.currentStreak} ${data.currentStreak === 1 ? 'day' : 'days'}`,
-      sub: loading ? '' : `Best ${data.longestStreak}`,
-      icon: <IconFlame className="h-4 w-4 text-lagoon" />,
-      tone: 'text-ink',
-    },
-    { label: 'Today', value: loading ? '—' : `${todayAcc}%`, sub: 'correct', tone: accuracyTone(todayAcc) },
-    { label: 'This week', value: loading ? '—' : `${weekAcc}%`, sub: 'correct', tone: accuracyTone(weekAcc) },
-  ];
-
-  return (
-    <Card className="rounded-2xl border border-rule p-6 shadow-none sm:p-8">
-      <div className="grid gap-8 lg:grid-cols-3 lg:gap-10">
-        <div>
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-display text-xl tracking-tight text-ink">Daily goal</h3>
-            {done ? (
-              <span className="rounded-full bg-sage-soft px-3 py-1 text-sm font-bold text-sage-ink">Complete</span>
-            ) : null}
-          </div>
-          {loading ? (
-            <SkeletonLine className="mt-3 h-10 w-40" />
-          ) : (
-            <p className="mt-2 flex items-baseline gap-2">
-              <span className="font-display text-5xl text-ink">{completed}</span>
-              <span className="text-base text-mist">of {goal} questions</span>
-            </p>
-          )}
-          <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-cornflower-soft">
-            <div
-              className={clsx('h-2.5 rounded-full transition-[width] duration-700', done ? 'bg-sage' : 'bg-cornflower')}
-              style={{ width: `${loading ? 0 : pct}%` }}
-            />
-          </div>
-          <p className="mt-3 text-[15px] text-mist">
-            {loading
-              ? ' '
-              : leftToday > 0
-                ? `${leftToday} more ${leftToday === 1 ? 'question' : 'questions'} to reach today's goal.`
-                : "You've hit today's goal. Nice work."}
-          </p>
-        </div>
-
-        <dl className="grid grid-cols-3 gap-3 self-start lg:grid-cols-1 lg:gap-4">
-          {stats.map((s) => (
-            <div key={s.label} className="rounded-xl bg-canvas-dim px-4 py-3 lg:flex lg:items-baseline lg:justify-between">
-              <dt className="flex items-center gap-1.5 text-sm font-medium text-mist">
-                {s.icon}
-                {s.label}
-              </dt>
-              <dd className="mt-1 lg:mt-0 lg:text-right">
-                <span className={clsx('block text-xl font-bold', s.tone)}>{s.value}</span>
-                <span className="block text-[13px] text-mist">{s.sub}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-
-        <div>
-          <h3 className="font-display text-xl tracking-tight text-ink">Today&apos;s mix</h3>
-          <div className="mt-4 space-y-4">
-            <MixRow label="Math" done={prog.math} target={Number(plan.math) || 5} loading={loading} />
-            <MixRow label="Reading and Writing" done={prog.readingWriting} target={Number(plan.readingWriting) || 5} loading={loading} />
-            <MixRow label="Mixed" done={prog.mixed} target={Number(plan.mixed) || 5} loading={loading} />
-          </div>
-        </div>
+  if (loading) {
+    return (
+      <div className="rounded-card bg-page p-6 shadow-raised" aria-hidden="true">
+        <div className="skeleton h-6 w-32" />
+        <div className="skeleton mt-4 h-10 w-40" />
+        <div className="skeleton mt-4 h-2 w-full" />
       </div>
-    </Card>
-  );
-}
+    );
+  }
 
-/* ------------------------------------------------------------------ */
-/* Feature sections                                                    */
-/* ------------------------------------------------------------------ */
-
-export function PracticeTestsCards({ studentId }) {
-  const attempts = useRecentTests(studentId);
-  const n = attempts.length;
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <LinkCard to="/full-test" className="border-cornflower-line bg-cornflower-soft hover:border-cornflower-ink/50">
-        <h3 className="font-display text-2xl tracking-tight text-ink">Full practice test</h3>
-        <p className="mt-2 flex-1 text-[15px] leading-relaxed text-mist">
-          Both sections, timed like test day. The second module of each section gets harder or easier based on how
-          you did on the first.
-        </p>
-        <ul className="mt-4 flex flex-wrap gap-2 text-sm font-semibold text-ink">
-          {['Full length', 'Timed', 'Adaptive'].map((t) => (
-            <li key={t} className="rounded-full bg-white px-3 py-1">
-              {t}
-            </li>
-          ))}
-        </ul>
-        <CardCta>Start a practice test</CardCta>
-      </LinkCard>
-      <LinkCard to="/tests">
-        <h3 className="font-display text-2xl tracking-tight text-ink">Past results</h3>
-        <p className="mt-2 flex-1 text-[15px] leading-relaxed text-mist">
-          {n
-            ? `${n} ${n === 1 ? 'test' : 'tests'} taken. Open any attempt to see your score and review the questions you missed.`
-            : 'Your score history. After a test, open it here to review the questions you missed.'}
-        </p>
-        <CardCta>See past results</CardCta>
-      </LinkCard>
+    <div className="rounded-card bg-page p-6 shadow-raised">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-xl">Today&apos;s goal</h2>
+        {met ? (
+          <span className="flex items-center gap-1 font-bold text-success">
+            <Icon name="check" />
+            <span>Goal met</span>
+          </span>
+        ) : null}
+      </div>
+      <p className="mt-2 flex items-baseline gap-2">
+        <span className="text-4xl font-bold">{Math.min(completed, goal)}</span>
+        <span className="text-ink-muted">of {goal} questions</span>
+      </p>
+      <Meter value={completed} max={goal} className="mt-3" />
+      <p className="mt-3 text-ink-muted">
+        {met ? 'Anything more today is extra.' : `${plural(left, 'more question')} to go.`}
+      </p>
+      <dl className="mt-6 flex justify-between gap-4 border-t border-line pt-4">
+        <div>
+          <dt className="text-sm text-ink-muted">Streak</dt>
+          <dd className="font-bold tabular-nums">{plural(streak, 'day')}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-ink-muted">Longest streak</dt>
+          <dd className="font-bold tabular-nums">{plural(best, 'day')}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-ink-muted">Right this week</dt>
+          <dd className="font-bold tabular-nums">{Number(data?.weekAccuracyPct) || 0}%</dd>
+        </div>
+      </dl>
     </div>
   );
 }
 
-/** Small count card for the bank and progress sections. */
-export function CountCard({ loading, count, unit, detail, cta, to, tone = 'blue' }) {
-  const empty = !loading && !count;
+/** The next weakest skills, each one tap from a set. */
+export function OtherSkills({ data, loading, questions }) {
+  const { period, skills } = rankWeakSkills(data);
+  const others = skills.slice(1, 5);
   return (
-    <LinkCard to={to}>
+    <div>
+      <h2 className="text-3xl">After that</h2>
       {loading ? (
-        <div className="flex h-24 items-center">
-          <Spinner />
+        <div className="mt-6 space-y-4" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="skeleton h-14 w-full" />
+          ))}
         </div>
       ) : (
         <>
-          <span
-            aria-hidden
-            className={clsx('mb-4 h-1.5 w-8 rounded-full', tone === 'green' ? 'bg-sage' : 'bg-cornflower')}
-          />
-          {count != null ? (
-            <p className="flex items-baseline gap-2">
-              <span className={clsx('font-display text-4xl', empty ? 'text-mist' : 'text-ink')}>{count}</span>
-              <span className="text-base font-semibold text-ink">{unit}</span>
-            </p>
-          ) : (
-            <h3 className="font-display text-xl tracking-tight text-ink">{unit}</h3>
-          )}
-          <p className="mt-2 flex-1 text-[15px] leading-relaxed text-mist">{detail}</p>
-          <CardCta>{cta}</CardCta>
+          <p className="mt-2 text-ink-muted">
+            {others.length ? `Your next weakest skills ${period}.` : 'Answer more questions to see your weakest skills here.'}
+          </p>
+          <ul className="mt-6 divide-y divide-line border-y border-line">
+            {others.map((s) => (
+              <li key={`${s.subject}|${s.skill}`} className="flex items-center gap-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">{s.skill}</p>
+                  <p className="text-sm text-ink-muted">
+                    {sectionName(s.subject)}, {s.pct}% of {s.total} right
+                  </p>
+                </div>
+                <Link
+                  to={practiceHref({ subject: s.subject, skill: s.skill, count: setSize(questions, s) })}
+                  state={START_NOW}
+                  className={buttonClass({ variant: 'secondary' })}
+                >
+                  Practice<span className="sr-only"> {s.skill}</span>
+                </Link>
+              </li>
+            ))}
+            <li className="flex items-center gap-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="font-bold">A bit of everything</p>
+                <p className="text-sm text-ink-muted">10 questions from both sections</p>
+              </div>
+              <Link to={practiceHref({ count: 10 })} state={START_NOW} className={buttonClass({ variant: 'secondary' })}>
+                Practice<span className="sr-only"> a mixed set</span>
+              </Link>
+            </li>
+          </ul>
         </>
       )}
-    </LinkCard>
+    </div>
   );
 }
 
-export function SectionLoading({ label }) {
+/** Links into parts of the bank, with how many questions each holds. */
+export function MorePractice({ questions, mistakes }) {
+  const hard = questions.filter((q) => q.difficulty === 'Hard').length;
+  const visual = questions.filter(
+    (q) =>
+      String(q.image_url ?? '').trim() ||
+      /\b(graph|table|chart|figure|diagram)\b/.test(String(q.question_text ?? '').toLowerCase())
+  ).length;
+  const rows = [
+    { to: '/practice', label: 'Pick your own topics', count: questions.length },
+    { to: practiceHref({ difficulty: 'Hard', count: 10 }), label: 'Hard questions', count: hard },
+    { to: '/practice?visual=1&count=10', label: 'Graphs and tables', count: visual },
+    { to: '/review', label: 'Mistakes to review', count: mistakes },
+  ];
   return (
-    <div className="flex items-center gap-3 py-6 text-[15px] text-mist">
-      <Spinner />
-      <span>{label}</span>
+    <div>
+      <h2 className="text-3xl">More practice</h2>
+      <ul className="mt-6 divide-y divide-line border-y border-line">
+        {rows.map((r) => (
+          <li key={r.label}>
+            <Link
+              to={r.to}
+              className="flex min-h-[56px] items-center justify-between gap-4 rounded px-2 py-3 transition-colors hover:bg-surface"
+            >
+              <span className="font-bold">{r.label}</span>
+              <span className="flex items-center gap-2 tabular-nums text-ink-muted">
+                {r.count.toLocaleString()}
+                <Icon name="chevronRight" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Today's challenges, unfinished ones first. */
+export function Challenges({ challenges, className }) {
+  const list = [...(challenges ?? [])].sort((a, b) => (a.status === 'complete') - (b.status === 'complete'));
+  if (!list.length) return null;
+  return (
+    <div className={className}>
+      <h2 className="text-xl">Today&apos;s challenges</h2>
+      <ul className="mt-4 space-y-4">
+        {list.map((c) => {
+          const done = c.status === 'complete';
+          return (
+            <li key={c.id}>
+              <div className="flex justify-between gap-4">
+                <span className={clsx(done && 'text-ink-muted')}>{c.description}</span>
+                <span className={clsx('flex shrink-0 items-center gap-1 font-bold tabular-nums', done && 'text-success')}>
+                  {done ? (
+                    <>
+                      <Icon name="check" size={16} /> Done
+                    </>
+                  ) : (
+                    c.target === 1
+                      ? 'Not yet'
+                      : `${c.status === 'locked' ? 0 : Math.min(c.current, c.target)} of ${c.target}`
+                  )}
+                </span>
+              </div>
+              <Meter value={c.status === 'locked' ? 0 : c.current} max={c.target} className="mt-2" />
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

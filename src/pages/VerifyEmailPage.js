@@ -1,26 +1,25 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { Notice } from '../components/ui/Notice';
 import { resendVerificationEmail, reloadCurrentUser } from '../lib/firebase';
-import { AccentMark } from '../components/PageBand';
 
 export function VerifyEmailPage({ email, isAdmin, isVerified, onVerified }) {
   const [sending, setSending] = React.useState(false);
   const [checking, setChecking] = React.useState(false);
-  const [status, setStatus] = React.useState('');
+  const [status, setStatus] = React.useState(null);
 
   if (isAdmin) return <Navigate to="/" replace />;
   if (isVerified) return <Navigate to="/" replace />;
 
   async function handleResend() {
     setSending(true);
-    setStatus('');
+    setStatus(null);
     try {
       await resendVerificationEmail();
-      setStatus('Verification email sent. Check your inbox (and spam).');
+      setStatus({ tone: 'success', text: 'Sent. It can take a minute to arrive.' });
     } catch (e) {
-      setStatus(String(e?.message ?? e));
+      setStatus({ tone: 'danger', text: 'That didn’t work. Wait a minute and try again.' });
     } finally {
       setSending(false);
     }
@@ -28,58 +27,42 @@ export function VerifyEmailPage({ email, isAdmin, isVerified, onVerified }) {
 
   async function handleIVerified() {
     setChecking(true);
-    setStatus('');
+    setStatus(null);
     try {
       const user = await reloadCurrentUser();
       if (user?.emailVerified) {
         onVerified?.(user);
-        setStatus('Verified. Redirecting…');
+        setStatus({ tone: 'success', text: 'You’re verified.' });
       } else {
-        setStatus('Not verified yet. Open the verification email and click the link, then try again.');
+        setStatus({ tone: 'warning', text: 'We can’t see it yet. Open the link in the email, then try again.' });
       }
     } catch (e) {
-      setStatus(String(e?.message ?? e));
+      setStatus({ tone: 'danger', text: 'That didn’t work. Wait a minute and try again.' });
     } finally {
       setChecking(false);
     }
   }
 
   return (
-    <div className="mx-auto max-w-xl py-12">
-      <AccentMark className="mb-4" />
-      <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
-        Verify your email
-      </h1>
-      <p className="mt-3 text-sm text-mist">
-        We sent a verification link to{' '}
-        <span className="font-semibold text-ink">{email}</span>. Open the message and use
-        the link (or copy the URL into your browser if your mail app doesn’t make it clickable).
+    <div className="max-w-xl">
+      <h1 className="text-4xl">Check your email</h1>
+      <p className="mt-3 text-lg text-ink-muted">
+        We sent a link to <strong className="break-words text-ink">{email}</strong>. Open it, then come back
+        here to start practicing.
       </p>
-
-      <Card className="mt-6 p-6">
-        {status ? (
-          <div className="mb-4 border-l-2 border-accent bg-accent-soft px-4 py-2 text-sm font-medium text-ink">
-            {status}
-          </div>
-        ) : null}
-
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button variant="secondary" className="w-full" disabled={sending} onClick={handleResend}>
-            {sending ? 'Sending…' : 'Resend email'}
-          </Button>
-          <Button className="w-full" disabled={checking} onClick={handleIVerified}>
-            {checking ? 'Checking…' : 'I verified my email'}
-          </Button>
-        </div>
-
-        <div className="mt-4 space-y-1.5 text-[11.69px] text-mist">
-          <p>Tip · if the link isn’t tappable, copy the full URL line instead.</p>
-          <p>
-            Customize the message in Firebase Console → Authentication → Templates → Email
-            verification.
-          </p>
-        </div>
-      </Card>
+      {status ? <Notice tone={status.tone} className="mt-6">{status.text}</Notice> : null}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button size="lg" loading={checking} onClick={handleIVerified}>
+          I opened the link
+        </Button>
+        <Button size="lg" variant="secondary" loading={sending} onClick={handleResend}>
+          Send the email again
+        </Button>
+      </div>
+      <p className="mt-8 text-ink-muted">
+        Can&apos;t find it? Look in spam. If the link isn&apos;t clickable, copy the whole address into your
+        browser.
+      </p>
     </div>
   );
 }

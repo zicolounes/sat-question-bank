@@ -1,59 +1,49 @@
 import React from 'react';
 import clsx from 'clsx';
-import { Card } from '../ui/Card';
 import { filterQuestions } from '../../lib/filtering';
-import { difficultyMultiSelectClasses } from '../ui/Badge';
+import { plural, sectionName } from '../../lib/labels';
+import { PageIntro } from '../PageBand';
+import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import { Notice } from '../ui/Notice';
 
-const SUBJECT_CHOICES = [
-  { value: 'Both', label: 'Both sections', sub: 'Math and Reading and Writing' },
-  { value: 'Math', label: 'Math', sub: 'Algebra, data, geometry and more' },
-  { value: 'English', label: 'Reading and Writing', sub: 'Reading, grammar and expression' },
+const SUBJECTS = [
+  { value: 'Both', label: 'Both sections' },
+  { value: 'English', label: 'Reading and Writing' },
+  { value: 'Math', label: 'Math' },
 ];
-
-const DIFFICULTY_CHOICES = ['Easy', 'Medium', 'Hard'];
-const LENGTH_PRESETS = [5, 10, 15, 20];
-
-function subjectName(subject) {
-  if (subject === 'English') return 'Reading and Writing';
-  if (subject === 'Math') return 'Math';
-  return '';
-}
+const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
+const LENGTHS = [5, 10, 15, 20];
 
 function isVisualQuestion(q) {
   if (String(q?.image_url ?? '').trim()) return true;
-  const t = String(q?.question_text ?? '').toLowerCase();
-  return /\b(graph|table|chart|figure|diagram)\b/.test(t);
+  return /\b(graph|table|chart|figure|diagram)\b/.test(String(q?.question_text ?? '').toLowerCase());
 }
 
 function listPhrase(items) {
   if (items.length <= 1) return items[0] ?? '';
-  if (items.length === 2) return `${items[0]} and ${items[1]}`;
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
-function Step({ n, title, hint, children }) {
+function toggle(list, value) {
+  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+}
+
+function Choices({ title, hint, children }) {
+  const id = React.useId();
   return (
-    <section className="py-7 first:pt-0 last:pb-0">
-      <div className="flex items-baseline gap-3">
-        <span
-          aria-hidden
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white"
-        >
-          {n}
-        </span>
-        <div className="min-w-0">
-          <h3 className="font-display text-lg font-bold tracking-tight text-ink">{title}</h3>
-          {hint ? <p className="mt-0.5 text-sm text-mist">{hint}</p> : null}
-        </div>
-      </div>
-      <div className="mt-4 sm:pl-10">{children}</div>
+    <section aria-labelledby={id}>
+      <h2 id={id} className="text-xl">
+        {title}
+      </h2>
+      {hint ? <p className="mt-1 text-ink-muted">{hint}</p> : null}
+      <div className="mt-4 flex flex-wrap gap-2">{children}</div>
     </section>
   );
 }
 
-/** Toggle chip with an optional match count. `tone` = Easy | Medium | Hard | any for difficulty colors. */
-function Chip({ active, disabled, count, onClick, tone, children }) {
-  const toneClass = tone && !(disabled && !active) ? difficultyMultiSelectClasses(tone, active) : null;
+/** On/off choice. The check mark shows it's on without relying on color. */
+function Choice({ active, disabled, count, onClick, children }) {
   return (
     <button
       type="button"
@@ -61,45 +51,25 @@ function Chip({ active, disabled, count, onClick, tone, children }) {
       disabled={disabled}
       onClick={onClick}
       className={clsx(
-        'inline-flex min-h-[2.5rem] items-center gap-2 rounded-md border px-3.5 py-2 text-left text-sm font-medium transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-        toneClass
-          ? toneClass
-          : active
-          ? 'border-accent bg-accent text-white'
-          : disabled
-            ? 'cursor-not-allowed border-rule bg-paper text-mist/70'
-            : 'border-rule bg-paper text-ink hover:border-ink'
+        'inline-flex min-h-[44px] items-center gap-2 rounded border px-4 py-2 text-left font-medium transition-colors',
+        active
+          ? 'border-brand bg-brand text-white hover:bg-brand-hover'
+          : 'border-line-control bg-page hover:border-ink hover:bg-surface disabled:cursor-not-allowed disabled:border-line disabled:bg-page disabled:text-ink-faint'
       )}
     >
-      {active ? (
-        <span aria-hidden className="text-xs">
-          ✓
-        </span>
-      ) : null}
-      <span>{children}</span>
+      {active ? <Icon name="check" size={16} /> : null}
+      {children}
       {count != null ? (
-        <span
-          className={clsx(
-            'text-xs font-semibold',
-            !active ? 'opacity-70' : tone === 'Medium' ? 'text-ink/65' : 'text-white/75'
-          )}
-        >
+        <span className={clsx('text-sm tabular-nums', !active && 'text-ink-muted')}>
           {count}
+          <span className="sr-only"> questions</span>
         </span>
       ) : null}
     </button>
   );
 }
 
-function toggle(list, value) {
-  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
-}
-
-/**
- * Practice setup: four numbered steps on the left, a live summary with the Start button on the right
- * (below the steps on phones). Every option shows how many questions it would leave.
- */
+/** Practice setup: choices on the left, the resulting set and its start button on the right. */
 export function PracticeSetBuilder({
   questions,
   visualOnly = false,
@@ -125,247 +95,139 @@ export function PracticeSetBuilder({
     [questions, visualOnly]
   );
   const countFor = React.useCallback(
-    (filters) =>
-      filterQuestions(base, { subject, domains, skills, difficulties, keyword: '', ...filters }).length,
+    (filters) => filterQuestions(base, { subject, domains, skills, difficulties, keyword: '', ...filters }).length,
     [base, subject, domains, skills, difficulties]
   );
 
-  const sessionSize = Math.max(1, Math.min(Number(count) || 1, poolSize || 1));
-  const minutes = Math.max(1, Math.round(sessionSize * 1.4));
-  const lengthOptions = Array.from(new Set([...LENGTH_PRESETS, Number(count) || 10])).sort((a, b) => a - b);
-  const hasFilters = subject !== 'Both' || domains.length || skills.length || difficulties.length;
+  const size = Math.max(1, Math.min(Number(count) || 1, poolSize || 1));
+  const minutes = Math.max(1, Math.round(size * 1.4));
+  const lengths = Array.from(new Set([...LENGTHS, Number(count) || 10])).sort((a, b) => a - b);
+  const changed = subject !== 'Both' || domains.length || skills.length || difficulties.length || fixedCount != null || visualOnly;
+  const topics = skills.length ? skills : domains;
 
-  const topicWords = skills.length ? skills : domains;
-  // Summary is three fixed lines (count, section · difficulty, topics) so the card keeps the same
-  // height whichever section or filters are picked.
-  const summaryTitle = `${sessionSize} ${sessionSize === 1 ? 'question' : 'questions'}`;
-  const summaryMeta = [
-    subject === 'Both' ? 'Both sections' : subjectName(subject),
-    difficulties.length && difficulties.length < 3 ? listPhrase(difficulties) : 'Any difficulty',
-  ].join(' · ');
-  const summaryTopics = topicWords.length ? listPhrase(topicWords) : 'All topics';
+  const facts = [
+    ['Section', subject === 'Both' ? 'Both' : sectionName(subject)],
+    ['Topics', topics.length ? listPhrase(topics) : 'All'],
+    ['Difficulty', difficulties.length && difficulties.length < 3 ? listPhrase(difficulties) : 'Any'],
+    ['Time', `About ${minutes} min`],
+  ];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
-      <Card className="px-5 py-7 sm:px-8 sm:py-8">
-        {fixedCount != null ? (
-          <div className="mb-7 rounded-md bg-accent-soft px-4 py-3 text-sm text-ink">
-            You&apos;re set up to practice <span className="font-semibold">{fixedCount} questions picked for you</span>.
-            Choose anything below to build your own set instead.
-          </div>
-        ) : null}
+    <div>
+      <PageIntro
+        title="Practice questions"
+        sub="Pick what to work on, or start with a mix. You'll see the answer explained after each question."
+      />
+      <div className="mt-8 grid gap-x-12 gap-y-8 lg:mt-12 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-8 lg:col-span-8">
+          {fixedCount != null ? (
+            <Notice>{plural(fixedCount, 'question')} picked for you. Change anything below to build your own set.</Notice>
+          ) : visualOnly ? (
+            <Notice>Only questions with a graph, table or figure.</Notice>
+          ) : null}
 
-        <div className="divide-y divide-rule">
-          <Step n={1} title="Pick a section">
-            <div className="grid gap-2.5 sm:grid-cols-3">
-              {SUBJECT_CHOICES.map((s) => {
-                const active = subject === s.value;
+          <Choices title="Section">
+            {SUBJECTS.map((s) => (
+              <Choice key={s.value} active={subject === s.value} onClick={() => onSubjectChange(s.value)}>
+                {s.label}
+              </Choice>
+            ))}
+          </Choices>
+
+          {subject === 'Both' ? null : (
+            <Choices title="Topics" hint="Leave blank for all of them.">
+              {domainOptions.map((d) => {
+                const n = countFor({ domains: [d], skills: [] });
+                const active = domains.includes(d);
                 return (
-                  <button
-                    key={s.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onSubjectChange(s.value)}
-                    className={clsx(
-                      'rounded-md border px-4 py-3.5 text-left transition-colors',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-                      active ? 'border-accent bg-accent-soft ring-1 ring-accent' : 'border-rule bg-paper hover:border-ink'
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-ink">{s.label}</span>
-                      <span
-                        aria-hidden
-                        className={clsx(
-                          'h-4 w-4 shrink-0 rounded-full border-2',
-                          active ? 'border-accent bg-accent shadow-[inset_0_0_0_2px_#fff]' : 'border-ruleStrong'
-                        )}
-                      />
-                    </div>
-                    <div className="mt-1 text-[13px] leading-snug text-mist">{s.sub}</div>
-                  </button>
+                  <Choice key={d} active={active} count={n} disabled={!active && !n} onClick={() => onDomainsChange(toggle(domains, d))}>
+                    {d}
+                  </Choice>
                 );
               })}
-            </div>
-          </Step>
+            </Choices>
+          )}
 
-          <Step
-            n={2}
-            title="Choose topics"
-            hint={
-              subject === 'Both'
-                ? 'Optional. Leave blank to mix every topic, or pick a section above to narrow it down.'
-                : 'Optional. Leave blank to mix every topic.'
-            }
-          >
-            {subject === 'Both' ? (
-              <p className="text-sm text-mist">All topics from both sections are included.</p>
+          {subject !== 'Both' && domains.length ? (
+            <Choices title="Skills" hint={`Leave blank for every skill in ${listPhrase(domains)}.`}>
+              {skillOptions.map((s) => {
+                const n = countFor({ skills: [s] });
+                const active = skills.includes(s);
+                return (
+                  <Choice key={s} active={active} count={n} disabled={!active && !n} onClick={() => onSkillsChange(toggle(skills, s))}>
+                    {s}
+                  </Choice>
+                );
+              })}
+            </Choices>
+          ) : null}
+
+          <Choices title="Difficulty">
+            <Choice active={!difficulties.length} onClick={() => onDifficultiesChange([])}>
+              Any
+            </Choice>
+            {DIFFICULTIES.map((d) => {
+              const n = countFor({ difficulties: [d] });
+              const active = difficulties.includes(d);
+              return (
+                <Choice
+                  key={d}
+                  active={active}
+                  count={n}
+                  disabled={!active && !n}
+                  onClick={() => onDifficultiesChange(toggle(difficulties, d))}
+                >
+                  {d}
+                </Choice>
+              );
+            })}
+          </Choices>
+
+          <Choices title="Number of questions">
+            {lengths.map((n) => (
+              <Choice key={n} active={Number(count) === n} disabled={n > poolSize && Number(count) !== n} onClick={() => onCountChange(n)}>
+                {n}
+              </Choice>
+            ))}
+          </Choices>
+        </div>
+
+        <aside aria-label="Your set" className="lg:sticky lg:top-24 lg:col-span-4">
+          <div className="rounded-card bg-page p-6 shadow-popover">
+            {poolSize ? (
+              <>
+                <p className="text-2xl font-bold">{plural(size, 'question')}</p>
+                <p className="mt-1 text-ink-muted" role="status">
+                  Picked from {poolSize.toLocaleString()} that match
+                </p>
+                <dl className="mt-4 divide-y divide-line border-y border-line">
+                  {facts.map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-6 py-2">
+                      <dt className="text-ink-muted">{k}</dt>
+                      <dd className="text-right font-medium">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
             ) : (
               <>
-                <div className="flex flex-wrap gap-2">
-                  {domainOptions.map((d) => {
-                    const n = countFor({ domains: [d], skills: [] });
-                    const active = domains.includes(d);
-                    return (
-                      <Chip
-                        key={d}
-                        active={active}
-                        count={n}
-                        disabled={!active && n === 0}
-                        onClick={() => onDomainsChange(toggle(domains, d))}
-                      >
-                        {d}
-                      </Chip>
-                    );
-                  })}
-                </div>
-
-                {domains.length ? (
-                  <div className="mt-5 rounded-md bg-canvas-dim p-4">
-                    <div className="text-sm font-semibold text-ink">
-                      Narrow to specific skills <span className="font-normal text-mist">(optional)</span>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {skillOptions.map((s) => {
-                        const n = countFor({ skills: [s] });
-                        const active = skills.includes(s);
-                        return (
-                          <Chip
-                            key={s}
-                            active={active}
-                            count={n}
-                            disabled={!active && n === 0}
-                            onClick={() => onSkillsChange(toggle(skills, s))}
-                          >
-                            {s}
-                          </Chip>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : null}
+                <p className="text-2xl font-bold">No questions match</p>
+                <p className="mt-2 text-ink-muted" role="status">
+                  Remove a topic or a difficulty to see more.
+                </p>
               </>
             )}
-          </Step>
-
-          <Step n={3} title="Set the difficulty" hint="Pick one or more. Leave blank for a mix.">
-            <div className="flex flex-wrap gap-2">
-              <Chip
-                tone="any"
-                active={!difficulties.length}
-                count={countFor({ difficulties: [] })}
-                onClick={() => onDifficultiesChange([])}
-              >
-                Any
-              </Chip>
-              {DIFFICULTY_CHOICES.map((d) => {
-                const n = countFor({ difficulties: [d] });
-                const active = difficulties.includes(d);
-                return (
-                  <Chip
-                    key={d}
-                    tone={d}
-                    active={active}
-                    count={n}
-                    disabled={!active && n === 0}
-                    onClick={() => onDifficultiesChange(toggle(difficulties, d))}
-                  >
-                    {d}
-                  </Chip>
-                );
-              })}
-            </div>
-          </Step>
-
-          <Step n={4} title="How many questions?">
-            <div className="flex flex-wrap gap-2">
-              {lengthOptions.map((n) => {
-                const tooMany = n > poolSize;
-                return (
-                  <Chip
-                    key={n}
-                    active={Number(count) === n}
-                    disabled={tooMany && Number(count) !== n}
-                    onClick={() => onCountChange(n)}
-                  >
-                    {n}
-                  </Chip>
-                );
-              })}
-            </div>
-            {poolSize > 0 && Number(count) > poolSize ? (
-              <p className="mt-3 text-sm text-mist">
-                Only {poolSize} {poolSize === 1 ? 'question matches' : 'questions match'}, so your set will have{' '}
-                {poolSize}.
-              </p>
+            <Button size="lg" className="mt-6 w-full" disabled={!poolSize} onClick={onStart}>
+              Start practicing
+            </Button>
+            {changed ? (
+              <Button variant="tertiary" className="mt-2 w-full" onClick={onClear}>
+                Clear all choices
+              </Button>
             ) : null}
-          </Step>
-        </div>
-      </Card>
-
-      <aside className="lg:sticky lg:top-24">
-        <Card className="overflow-hidden">
-          <div className="bg-lagoon px-6 py-5 text-white">
-            <div className="text-sm font-medium text-white/75">Your set</div>
-            <div className="mt-1 truncate font-display text-3xl font-bold leading-tight tracking-tight">
-              {poolSize ? summaryTitle : 'No questions match'}
-            </div>
-            <div className="mt-1 truncate text-base font-semibold text-white" title={summaryMeta}>
-              {summaryMeta}
-            </div>
-            <div className="mt-0.5 truncate text-sm text-white/75" title={summaryTopics}>
-              {summaryTopics}
-            </div>
           </div>
-          <div className="px-6 py-5">
-            <div className="flex min-h-[4.25rem] flex-col justify-center">
-            {poolSize ? (
-              <dl className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <dt className="text-mist">Questions that match</dt>
-                  <dd className="mt-0.5 text-xl font-semibold text-ink">{poolSize}</dd>
-                </div>
-                <div>
-                  <dt className="text-mist">Time</dt>
-                  <dd className="mt-0.5 text-xl font-semibold text-ink">About {minutes} min</dd>
-                </div>
-              </dl>
-            ) : (
-              <p className="text-sm leading-relaxed text-ink">
-                Nothing in the bank fits all of these choices. Remove a topic or difficulty to see more.
-              </p>
-            )}
-            </div>
-            <p className="mt-4 text-[13px] leading-snug text-mist">You&apos;ll see the answer and explanation after each question.</p>
-            <button
-              type="button"
-              onClick={onStart}
-              disabled={!poolSize}
-              className={clsx(
-                'mt-5 inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md text-base font-semibold transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-                poolSize ? 'bg-accent text-white hover:bg-accent-hover' : 'cursor-not-allowed bg-canvas-deep text-mist'
-              )}
-            >
-              Start practicing →
-            </button>
-            {/* Always takes up its space (hidden when there's nothing to reset) so the card never changes height. */}
-            <button
-              type="button"
-              onClick={onClear}
-              disabled={!hasFilters}
-              aria-hidden={!hasFilters}
-              tabIndex={hasFilters ? 0 : -1}
-              className={clsx(
-                'mt-3 w-full rounded py-1.5 text-sm font-medium text-mist underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-                !hasFilters && 'invisible'
-              )}
-            >
-              Reset choices
-            </button>
-          </div>
-        </Card>
-      </aside>
+        </aside>
+      </div>
     </div>
   );
 }

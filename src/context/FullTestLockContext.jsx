@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
+import { Dialog } from '../components/ui/Dialog';
 
 const FullTestLockContext = React.createContext(null);
 
@@ -22,40 +23,20 @@ export function useFullTestLockOptional() {
   return React.useContext(FullTestLockContext);
 }
 
-function LeaveTestModal({ open, canSubmitModule, onStay, onSubmitModule, onExitTest }) {
-  if (!open) return null;
-
+function LeaveTestModal({ open, onStay, onExitTest }) {
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="leave-test-title"
-    >
-      <div className="w-full max-w-md rounded border border-rule bg-paper p-6 shadow-lg">
-        <div className="kicker text-accent">Test in progress</div>
-        <h2 id="leave-test-title" className="font-display mt-2 text-xl font-bold text-ink">
-          Leave this test?
-        </h2>
-        <p className="mt-3 text-sm text-mist">
-          Navigation is locked while you are in a timed section. Submit your current module, or
-          exit the test — exiting discards your in-progress attempt.
-        </p>
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-          <Button variant="secondary" className="w-full sm:w-auto" onClick={onStay}>
-            Keep testing
-          </Button>
-          {canSubmitModule ? (
-            <Button variant="secondary" className="w-full sm:w-auto" onClick={onSubmitModule}>
-              Submit module
-            </Button>
-          ) : null}
-          <Button className="w-full sm:w-auto" onClick={onExitTest}>
-            Exit test
-          </Button>
-        </div>
+    <Dialog open={open} onClose={onStay} title="Leave this test?">
+      <p className="mt-3 text-ink-muted">
+        Your answers so far will be deleted and this test won&apos;t get a score. To keep it, go back and
+        finish. The timer is still running.
+      </p>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+        <Button onClick={onStay}>Keep testing</Button>
+        <Button variant="secondary" onClick={onExitTest}>
+          Leave and delete answers
+        </Button>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -87,18 +68,12 @@ export function FullTestLockProvider({ children }) {
   const [locked, setLocked] = React.useState(false);
   const [modalOpen, setModalOpen] = React.useState(false);
   const actionsRef = React.useRef({
-    canSubmitModule: false,
-    submitModule: null,
     exitTest: null,
   });
   const pendingNavRef = React.useRef(null);
-  const [canSubmitModule, setCanSubmitModule] = React.useState(false);
 
   const registerTestActions = React.useCallback((actions) => {
-    setCanSubmitModule(Boolean(actions?.canSubmitModule));
     actionsRef.current = {
-      canSubmitModule: Boolean(actions?.canSubmitModule),
-      submitModule: actions?.submitModule ?? null,
       exitTest: actions?.exitTest ?? null,
     };
   }, []);
@@ -170,12 +145,6 @@ export function FullTestLockProvider({ children }) {
     setModalOpen(false);
   }, [clearPendingNav]);
 
-  const handleSubmitModule = React.useCallback(() => {
-    clearPendingNav();
-    actionsRef.current.submitModule?.();
-    setModalOpen(false);
-  }, [clearPendingNav]);
-
   const handleExitTest = React.useCallback(() => {
     const pending = pendingNavRef.current;
     clearPendingNav();
@@ -204,9 +173,7 @@ export function FullTestLockProvider({ children }) {
       {children}
       <LeaveTestModal
         open={modalOpen}
-        canSubmitModule={canSubmitModule}
         onStay={handleStay}
-        onSubmitModule={handleSubmitModule}
         onExitTest={handleExitTest}
       />
     </FullTestLockContext.Provider>
