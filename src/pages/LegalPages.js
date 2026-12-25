@@ -12,7 +12,7 @@ function Legal({ title, sub, sections }) {
     <>
       <PageBand space="intro">
         <PageIntro title={title} sub={sub} />
-        <p className="mt-6 text-ink-muted">Takes effect TODO(zico): launch date.</p>
+        <p className="mt-6 text-ink-muted">Takes effect December 25, 2026.</p>
       </PageBand>
       <PageBand space="tight">
         <div className="space-y-8">

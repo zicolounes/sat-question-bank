@@ -6,6 +6,9 @@ import { PAGE_COLUMN, PageBand } from '../components/PageBand';
 import { SiteFooter } from '../components/SiteFooter';
 import { Button } from '../components/ui/Button';
 
+/** Off until there is real student proof to show. Replace the placeholder text, then turn it on. */
+const SHOW_PROOF = false;
+
 function Shot({ name, alt, width, height, eager = false, className }) {
   return (
     <picture>
@@ -170,14 +173,16 @@ export function LandingPage({ onAuthenticated }) {
           </div>
         </PageBand>
 
-        <PageBand space="tight">
-          {/* TODO(zico): real proof goes here, such as a named student's words or result, shared with consent. */}
-          <div className="border-y-2 border-dashed border-line-control py-8">
-            <p className="text-lg text-ink-muted">
-              TODO(zico): real proof from a student goes here. First name, grade, and what changed.
-            </p>
-          </div>
-        </PageBand>
+        {SHOW_PROOF ? (
+          <PageBand space="tight">
+            {/* TODO(zico): real proof goes here, such as a named student's words or result, shared with consent. */}
+            <div className="border-y-2 border-dashed border-line-control py-8">
+              <p className="text-lg text-ink-muted">
+                TODO(zico): real proof from a student goes here. First name, grade, and what changed.
+              </p>
+            </div>
+          </PageBand>
+        ) : null}
 
         <PageBand tone="tint">
           <div className="grid gap-x-16 gap-y-6 lg:grid-cols-12">
