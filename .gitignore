@@ -52,3 +52,6 @@ yarn-error.log*
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# Redesign screenshots show College Board questions (not mine to publish)
+/redesign-screens/
