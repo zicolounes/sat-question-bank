@@ -4,8 +4,10 @@ status: approved 2026-12-25 (Direction 1, "The climb")
 colors:
   bg: "#FFFFFF"
   surface: "#F3F7F7"
+  surface-deep: "#E6EEEE"    # bar tracks, disabled buttons
   surface-raised: "#FFFFFF"
   ink: "#0E2324"
+  ink-faint: "#5B7172"       # placeholders and disabled text
   ink-muted: "#465C5D"
   border: "#D3DFDF"          # dividers only, never the edge of a control
   border-control: "#6F8687"  # inputs, answer choices, outline buttons
@@ -98,7 +100,8 @@ in the SAT Summit wordmark and are what the Lounes Learning site uses. They repl
 and Crimson Pro.
 
 Eight sizes replace the 48 in use. Nothing is smaller than 14px. The desktop root-size bump goes, so
-spacing lands on whole pixels. Numbers that change or get compared use tabular figures.
+spacing lands on whole pixels. Numbers that change or get compared use tabular figures. Large single
+scores use normal figures, since nothing lines up under them.
 
 ## Space, shape and depth
 
@@ -119,6 +122,11 @@ distinct or clickable, and never sits inside another card.
 
 120ms for hover and press, 220ms for menus and dialogs. The climb draws once on load. Nothing else
 moves on its own, and with reduced motion the climb is simply there.
+
+## Text buttons
+
+A tertiary button has 8px of side padding for its pressed state. When it stands alone on a text edge,
+pull it out by 8px (`-mx-2`) so its words line up with the text.
 
 ## Test screen
 

@@ -56,7 +56,7 @@ export function PracticeResults({ correct, total, domains, xp, levelUp, missCoun
           ))}
         </ul>
         {weakest ? (
-          <Button variant="tertiary" className="mt-4 !whitespace-normal text-left" onClick={() => onPracticeWeakest(weakest)}>
+          <Button variant="tertiary" className="-mx-2 mt-4 !whitespace-normal text-left" onClick={() => onPracticeWeakest(weakest)}>
             Practice {plural(Math.min(10, Math.max(1, total)), 'more question')} on {weakest.domain}
           </Button>
         ) : null}

@@ -94,7 +94,7 @@ function Feedback({ question, answered, frq }) {
         )}
       </div>
       <div className="mt-6 max-w-prose">
-        <h3 className="font-sans text-base font-bold">Why</h3>
+        <h2 className="font-sans text-base font-bold">Why</h2>
         <div className="mt-1 whitespace-pre-wrap">
           <FormattedText
             text={question.explanation?.trim() || 'This question has no explanation yet. Ask your tutor about it.'}
@@ -151,7 +151,7 @@ export function PracticeSession({
             {showId ? `, id ${q.id}` : ''}
           </p>
         </div>
-        <Button variant="tertiary" onClick={onStop}>
+        <Button variant="tertiary" className="-mx-2" onClick={onStop}>
           Stop for now
         </Button>
       </div>
@@ -208,7 +208,7 @@ export function PracticeSession({
           )}
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-            <div className="flex flex-wrap gap-x-4">
+            <div className="-ml-2 flex flex-wrap gap-x-4">
               {!answered && !frq ? (
                 <Button variant="tertiary" aria-pressed={crossOut} onClick={() => setCrossOut((v) => !v)}>
                   {crossOut ? 'Stop crossing out' : 'Cross out answers'}
