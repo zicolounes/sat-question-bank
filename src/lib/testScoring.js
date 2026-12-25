@@ -282,7 +282,7 @@ function calculateDifficultyBreakdown(questions, answers) {
 }
 
 /**
- * Get all missed questions with details.
+ * Get all wrong and skipped questions with details.
  * @param {Array} questions - All questions
  * @param {object} answers - Answer map
  * @returns {Array} Missed questions with student answer, correct answer, etc.
@@ -291,7 +291,7 @@ export function getMissedQuestions(questions, answers) {
   const missed = [];
   for (const q of questions) {
     const ans = answers[q.id];
-    if (ans && !ans.correct) {
+    if (!ans?.correct) {
       missed.push({
         id: q.id,
         subject: q.subject,
@@ -299,7 +299,8 @@ export function getMissedQuestions(questions, answers) {
         skill: q.skill,
         difficulty: q.difficulty,
         question_text: q.question_text,
-        studentAnswer: ans.selected,
+        studentAnswer: ans?.selected ?? null,
+        skipped: !ans,
         correctAnswer: q.correct_answer,
         explanation: q.explanation,
         choice_a: q.choice_a,

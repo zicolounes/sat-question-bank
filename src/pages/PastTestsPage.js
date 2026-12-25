@@ -253,10 +253,10 @@ function PastTestDetail({ studentId }) {
         <Card>
           <div className="border-b border-rule px-6 py-4">
             <h2 className="font-display text-lg font-bold text-ink">Review mistakes</h2>
-            <div className="mt-1 text-xs text-mist">Missed questions ({missed.length})</div>
+            <div className="mt-1 text-xs text-mist">Wrong or skipped ({missed.length})</div>
           </div>
           {missed.length === 0 ? (
-            <div className="p-6 text-sm text-mist">No missed questions found for this attempt.</div>
+            <div className="p-6 text-sm text-mist">Nothing wrong or skipped on this test.</div>
           ) : (
             <div className="divide-y divide-rule">
               {missed.map((q) => (
@@ -273,8 +273,8 @@ function PastTestDetail({ studentId }) {
                   </div>
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
                     <div className="border border-red-200 bg-red-50 p-3">
-                      <div className="text-xs font-semibold text-red-700">Your Answer</div>
-                      <div className="mt-1 text-red-900">{q.studentAnswer}</div>
+                      <div className="text-xs font-semibold text-red-700">{q.skipped ? 'Skipped' : 'Your Answer'}</div>
+                      <div className="mt-1 text-red-900">{q.skipped ? 'No answer' : q.studentAnswer}</div>
                     </div>
                     <div className="border border-green-200 bg-green-50 p-3">
                       <div className="text-xs font-semibold text-green-700">Correct Answer</div>
