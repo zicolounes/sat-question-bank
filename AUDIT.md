@@ -280,3 +280,36 @@ Both came from the redesign and never reached the live site.
 - Six pages left open for 40 seconds, on the old and new builds, stayed at 3 to 15 MB of memory with no crash.
 
 The cause isn't proven. If a student reports "Aw, Snap!" in Chrome, start here.
+
+## 14. Firestore and hosting use (December 25, 2026)
+
+Measured against the local emulator with a 463-question bank. Limits on the free Spark plan: 50,000 reads and 20,000 writes a day, and 360 MB a day of hosting transfer.
+
+| Step | Reads before | Reads now | Writes now | MB before | MB now |
+|---|---|---|---|---|---|
+| Landing page, first visit | 0 | 0 | 0 | 0.36 | 0.37 |
+| First login on a device, new student | 469 | 469 | 4 | 0.04 | 0.04 |
+| 10-question set | 503 | 46 | 42 | 0.25 | 0.06 |
+| Reopen Home | 479 | 6 | 1 | 0.002 | 0.002 |
+| Full test, 98 questions | 469 | 6 | 99 | 2.10 | 0.46 |
+| Student with about 500 recent answers, reopen Home | 1,517 | 6 | 1 | 0.002 | 0.002 |
+
+"Now" assumes the question bank is already saved on the device. It is read again once a day, for 463 reads. MB depends on which questions have pictures.
+
+What a student costs on a day with two Home visits and one 10-question set: about 520 reads, 45 writes and at most 0.5 MB. That supports roughly 95 students a day. Before, the same day cost about 1,460 reads, or 34 students. Reads are the limit; writes allow about 440 and transfer about 700. With a full test added, writes rise to about 145, which allows about 135 students, so reads still run out first.
+
+**Next step if usage grows:** keep the bank for a week instead of a day, which brings the average to about 125 reads and 400 students. The cost is that edits to a question take up to a week to reach students who already have it.
+
+## 15. Final checks (December 25, 2026)
+
+| Check | Result |
+|---|---|
+| Tests, lint, production build | 38 of 38 pass, clean, compiles |
+| Google sign-in age check | New account from log in is removed; unticked is blocked; ticked works; returning student works |
+| Lighthouse, mobile, logged-out page | Performance 87 (was 73, target 90), accessibility 100, best practices 100, SEO 100, layout shift 0, largest paint 3.2s |
+| 200% zoom | No sideways scrolling on 13 pages |
+| Keyboard | Visible focus on the first 45 stops of 10 pages, none hidden, skip link first |
+| Internal links | 47 checked, none dead, no console errors |
+| axe | Two errors on the question bank page, one cause, fixed |
+| Impeccable detector | Advisory notes only, all in archived files and the untracked `Breadcrumbs.js` |
+| Web interface guidelines | Pattern search only; nothing broken |

@@ -152,9 +152,11 @@ export function BrowsePage({ canEdit }) {
             </div>
           ) : (
             <>
-              <h2 role="status" className="text-xl">
+              <div role="status">
+                <h2 className="text-xl">
                 {filtered.length === 1 ? '1 question matches' : filtered.length ? `${filtered.length} questions match` : 'No questions match'}
               </h2>
+              </div>
               {filtered.length ? null : <p className="mt-2 text-ink-muted">Clear a filter or change the search.</p>}
               <ul className="mt-4 divide-y divide-line border-y border-line">
                 {ordered.slice(0, shown).map((q) => (
