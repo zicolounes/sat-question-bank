@@ -1,6 +1,6 @@
 ---
 name: SAT Summit
-status: proposed (Direction 1, "The climb"); waiting for Zico's choice, nothing is built from this yet
+status: approved 2026-12-25 (Direction 1, "The climb")
 colors:
   bg: "#FFFFFF"
   surface: "#F3F7F7"
