@@ -2,7 +2,7 @@
   "name": "sat-question-bank",
   "version": "0.1.0",
   "private": true,
-  "homepage": ".",
+  "homepage": "/",
   "dependencies": {
     "@fontsource-variable/brygada-1918": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",
