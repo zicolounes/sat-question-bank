@@ -98,7 +98,7 @@ export function Climb({ attempts, className }) {
                 )}
               >
                 <span className="text-sm">{shortDate(p.date)}</span>
-                <span className="text-sm font-bold tabular-nums sm:text-base">{rangeText(p.range)}</span>
+                <span className="text-sm font-bold sm:text-base">{rangeText(p.range)}</span>
               </Link>
             </li>
           ))}

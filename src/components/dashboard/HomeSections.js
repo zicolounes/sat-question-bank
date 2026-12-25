@@ -62,7 +62,7 @@ export function NextStep({ data, loading, questions, attempts }) {
   const mistakes = data?.mistakeReviewQueueCount ?? 0;
   const last = attempts[0];
   const headline = last ? getHeadlineScore(last) : null;
-  const hasTotal = fullTestTotals(attempts).length > 0;
+  const totals = fullTestTotals(attempts).length;
 
   let step;
   if (loading) {
@@ -84,8 +84,8 @@ export function NextStep({ data, loading, questions, attempts }) {
       <div>
         <h1 className="text-4xl">Practice {weak.skill} next</h1>
         <p className="mt-4 max-w-prose text-lg text-ink-muted">
-          It&apos;s your weakest skill {period}: {weak.pct}% right over {plural(weak.total, 'question')}.{' '}
-          {sectionName(weak.subject)}.
+          This {sectionName(weak.subject)} skill is your weakest {period}: {weak.correct ?? Math.round((weak.pct * weak.total) / 100)} of{' '}
+          {weak.total} right.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link
@@ -127,7 +127,7 @@ export function NextStep({ data, loading, questions, attempts }) {
         </h2>
         {headline?.range ? (
           <p className="mt-1">
-            <Link to={`/tests/${last.id}`} className="rounded text-3xl font-bold tabular-nums underline-offset-4 hover:underline">
+            <Link to={`/tests/${last.id}`} className="rounded text-3xl font-bold underline-offset-4 hover:underline">
               {rangeText(headline.range)}
             </Link>{' '}
             <span className="text-ink-muted">
@@ -135,8 +135,16 @@ export function NextStep({ data, loading, questions, attempts }) {
             </span>
           </p>
         ) : null}
-        {hasTotal || !headline?.range ? (
+        {totals > 1 || !headline?.range ? (
           <Climb attempts={attempts} className="mt-4" />
+        ) : totals === 1 ? (
+          // One score isn't a trend, so there's nothing to draw yet.
+          <p className="mt-4 max-w-prose text-ink-muted">
+            <Link to="/full-test" className="link">
+              Take another full test
+            </Link>{' '}
+            to see which way your score is moving.
+          </p>
         ) : (
           <p className="mt-4 max-w-prose text-ink-muted">
             <Link to="/full-test" className="link">
@@ -183,7 +191,7 @@ export function TodayCard({ data, loading }) {
         ) : null}
       </div>
       <p className="mt-2 flex items-baseline gap-2">
-        <span className="text-4xl font-bold tabular-nums">{Math.min(completed, goal)}</span>
+        <span className="text-4xl font-bold">{Math.min(completed, goal)}</span>
         <span className="text-ink-muted">of {goal} questions</span>
       </p>
       <Meter value={completed} max={goal} className="mt-3" />
@@ -317,7 +325,9 @@ export function Challenges({ challenges, className }) {
                       <Icon name="check" size={16} /> Done
                     </>
                   ) : (
-                    `${c.status === 'locked' ? 0 : Math.min(c.current, c.target)} of ${c.target}`
+                    c.target === 1
+                      ? 'Not yet'
+                      : `${c.status === 'locked' ? 0 : Math.min(c.current, c.target)} of ${c.target}`
                   )}
                 </span>
               </div>

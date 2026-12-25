@@ -39,7 +39,7 @@ function ToolButton({ icon, active, children, className, ...props }) {
     <button
       type="button"
       className={clsx(
-        'flex min-h-[44px] items-center gap-2 rounded px-3 font-medium transition-colors hover:bg-surface-deep',
+        'flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded px-2 font-medium transition-colors hover:bg-surface-deep sm:gap-2 sm:px-3',
         active && 'bg-brand-tint text-brand',
         className
       )}
@@ -138,7 +138,7 @@ function QuestionGrid({ questions, answers, flagged, currentIndex, onPick }) {
   );
 }
 
-function QuestionView({ question, number, answer, onAnswer, marked, onToggleMark, crossOut, onToggleCrossOut, eliminated, onEliminate, onReport, reference }) {
+function QuestionView({ question, number, answer, onAnswer, marked, onToggleMark, crossOut, onToggleCrossOut, eliminated, onEliminate, onReport, reference, wide }) {
   const { passage, stem } = React.useMemo(() => splitPassage(question), [question]);
   const frq = isFrq(question);
   const isMath = question.subject === 'Math';
@@ -157,7 +157,7 @@ function QuestionView({ question, number, answer, onAnswer, marked, onToggleMark
     <div className={clsx(split ? 'lg:grid lg:grid-cols-2 lg:divide-x lg:divide-line' : 'mx-auto max-w-3xl')}>
       {split ? (
         <section aria-label={reference ? 'Reference sheet' : 'Passage'} className="pb-8 lg:pb-0 lg:pr-8">
-          <div className="lg:sticky lg:top-24 lg:max-h-[calc(100svh-11rem)] lg:overflow-y-auto" tabIndex={-1}>
+          <div className="lg:sticky lg:top-24 lg:max-h-[calc(100svh-11rem)] lg:overflow-y-auto" tabIndex={wide ? 0 : undefined}>
             {reference || (
               <>
                 {figure}
@@ -171,7 +171,7 @@ function QuestionView({ question, number, answer, onAnswer, marked, onToggleMark
       ) : null}
 
       <section aria-label={`Question ${number}`} className={clsx(split && 'border-t border-line pt-8 lg:border-t-0 lg:pl-8 lg:pt-0')}>
-        <div className="mb-6 flex flex-wrap items-center gap-x-2 rounded bg-surface pr-1">
+        <div className="mb-6 flex flex-wrap items-center rounded bg-surface sm:gap-x-2 sm:pr-1">
           <h2 className="flex h-11 min-w-[44px] items-center justify-center rounded bg-ink px-2 font-sans text-lg font-bold text-white">
             <span className="sr-only">Question </span>
             {number}
@@ -223,7 +223,7 @@ function QuestionView({ question, number, answer, onAnswer, marked, onToggleMark
             onEliminate={onEliminate}
           />
         )}
-        <button type="button" onClick={onReport} className="btn btn-tertiary mt-6 text-sm">
+        <button type="button" onClick={onReport} className="btn btn-tertiary -ml-2 mt-6 text-sm">
           Report a problem with this question
         </button>
       </section>
@@ -360,6 +360,7 @@ export function TestScreen({
             eliminated={eliminated[q.id]}
             onEliminate={(letter) => onEliminate(q.id, letter)}
             onReport={() => setReportOpen(true)}
+            wide={wide}
             reference={isMath && referenceOpen && wide ? <ReferenceSheet /> : null}
           />
         ) : null}

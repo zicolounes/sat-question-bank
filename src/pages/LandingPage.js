@@ -109,7 +109,8 @@ export function LandingPage({ onAuthenticated }) {
           </div>
         </section>
 
-        <PageBand space="tight">
+        {/* flow-root keeps the negative margin inside, so the screenshot rides up over the teal. */}
+        <PageBand space="tight" className="flow-root">
           <figure className="relative -mt-20">
             <Shot
               name="test"

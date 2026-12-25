@@ -265,3 +265,18 @@ The brief says to ask before changing test behavior.
 
 - `src/components/Breadcrumbs.js`, `src/pages/NotFoundPage.js`, `public/Wordmark, teal@1x.png` and `.claude/` were already untracked when this started. They were left alone.
 - `PRODUCT.md` gives the product name as "Lounes Learning". The app and the brief say "SAT Summit". The redesign uses SAT Summit by Lounes Learning.
+
+## 13. Crashes found during the build (December 25, 2026)
+
+**Fixed: blank page in current Chrome.** `window.scrollTo` now returns a promise (seen in Chrome 159). Two effects returned that value, so React tried to run it as a cleanup and the page went blank. The test setup now copies Chrome's behavior, which made 3 tests fail before the fix.
+
+**Fixed: test restarting in a loop.** Hiding the site header during a test swapped the whole layout, which restarted the test and brought the header back, endlessly. The page now keeps one layout. Covered by `src/components/__tests__/appShellLock.test.js`.
+
+Both came from the redesign and never reached the live site.
+
+**Not explained: automated Chrome crashing.** Before and just after those fixes, headless Chrome's page process crashed several times, on Home and Profile as well as the test screen. What is known:
+- It happened while the screenshot script waited up to 30 seconds for the network to go quiet. Firestore keeps a connection open, so that never happens.
+- With that wait removed, it has not happened again.
+- Six pages left open for 40 seconds, on the old and new builds, stayed at 3 to 15 MB of memory with no crash.
+
+The cause isn't proven. If a student reports "Aw, Snap!" in Chrome, start here.

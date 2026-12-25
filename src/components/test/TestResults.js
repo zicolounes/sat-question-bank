@@ -59,7 +59,8 @@ function MissedQuestion({ row }) {
         <span className="min-w-0 flex-1">
           <span className="block font-bold">{q.skill}</span>
           <span className="block text-sm text-ink-muted">
-            {row.place}. {skipped ? 'Skipped' : 'Wrong'}. {q.difficulty}.
+            {row.place}, {q.difficulty.toLowerCase()}
+            <span className="sr-only">, {skipped ? 'skipped' : 'wrong'}</span>
           </span>
         </span>
         <Icon name="chevronDown" className="text-ink-muted transition-transform group-open:rotate-180" />
@@ -154,14 +155,14 @@ export function TestResults({ attempt, questions, actions }) {
             </p>
             <p className="mt-6">
               <span className="block text-ink-muted">Estimated {total ? 'total score' : 'section score'}</span>
-              <span className="mt-1 block text-5xl font-bold tabular-nums">{rangeText(total ?? math ?? rw)}</span>
+              <span className="mt-1 block text-5xl font-bold">{rangeText(total ?? math ?? rw)}</span>
             </p>
             {total ? (
               <dl className="mt-6 flex flex-wrap gap-x-12 gap-y-4">
                 {sections.map((s) => (
                   <div key={s.subject}>
                     <dt className="text-ink-muted">{sectionName(s.subject)}</dt>
-                    <dd className="text-2xl font-bold tabular-nums">{rangeText(s.range)}</dd>
+                    <dd className="text-2xl font-bold">{rangeText(s.range)}</dd>
                   </div>
                 ))}
               </dl>

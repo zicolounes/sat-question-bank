@@ -34,7 +34,7 @@ function ReviewItem({ item, question, onRetry, onSimilar }) {
         <span className="min-w-0 flex-1">
           <span className="block font-bold">{question.skill}</span>
           <span className="block text-sm text-ink-muted">
-            {sectionName(question.subject)}. {question.difficulty}. {formatWhen(item.ts)}.
+            {sectionName(question.subject)}, {question.difficulty.toLowerCase()}, {formatWhen(item.ts).replace(/^(Today|Yesterday)/, (w) => w.toLowerCase())}
           </span>
         </span>
         <Icon name="chevronDown" className="text-ink-muted transition-transform group-open:rotate-180" />
