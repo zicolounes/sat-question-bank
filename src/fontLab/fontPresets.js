@@ -11,10 +11,10 @@
 export const FONT_LAB_PRESETS = [
   {
     id: 'll-serif',
-    label: 'DM Serif Display + Crimson Pro (default)',
+    label: 'Cabinet Grotesk + Satoshi (default)',
     googleHref: '',
-    cssFamily: "'Crimson Pro', Georgia, 'Times New Roman', serif",
-    displayFamily: "'DM Serif Display', Georgia, 'Times New Roman', serif",
+    cssFamily: "'Satoshi', 'Satoshi Fallback', sans-serif",
+    displayFamily: "'Cabinet Grotesk', 'Cabinet Fallback', sans-serif",
   },
   {
     id: 'brand',

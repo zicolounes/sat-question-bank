@@ -48,14 +48,14 @@ export function StudentAvatar({
   size = 36,
   className,
   title,
-  rounded = 'rounded-2xl',
+  rounded = 'rounded-card',
 }) {
   const { avatarColor: bg, avatarSymbol: sym } = sanitizeAvatar({ avatarColor, avatarSymbol });
 
   return (
     <div
       className={clsx(
-        'flex shrink-0 items-center justify-center shadow-sm ring-1 ring-black/10',
+        'flex shrink-0 items-center justify-center shadow-raised ring-1 ring-ink/10',
         rounded,
         className
       )}

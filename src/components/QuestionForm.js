@@ -7,7 +7,6 @@ import {
   getSkillsForSubjectDomain,
 } from '../constants/satTaxonomy';
 import { Button } from './ui/Button';
-import { Card, CardContent, CardHeader } from './ui/Card';
 import { Field } from './ui/Field';
 import { Input } from './ui/Input';
 import { Select } from './ui/Select';
@@ -37,8 +36,6 @@ function emptyDraft() {
 }
 
 export function QuestionForm({
-  title,
-  subtitle,
   initialValue,
   submitLabel = 'Save',
   onSubmit,
@@ -94,36 +91,29 @@ export function QuestionForm({
   }
 
   const errors = {};
-  if (!draft.subject) errors.subject = 'Required';
-  if (!draft.domain) errors.domain = 'Required';
-  if (!draft.skill) errors.skill = 'Required';
-  if (!draft.difficulty) errors.difficulty = 'Required';
-  if (!draft.question_text?.trim()) errors.question_text = 'Required';
+  if (!draft.subject) errors.subject = 'Fill this in';
+  if (!draft.domain) errors.domain = 'Fill this in';
+  if (!draft.skill) errors.skill = 'Fill this in';
+  if (!draft.difficulty) errors.difficulty = 'Fill this in';
+  if (!draft.question_text?.trim()) errors.question_text = 'Fill this in';
   if (format === 'MCQ') {
-    if (!draft.choice_a?.trim()) errors.choice_a = 'Required';
-    if (!draft.choice_b?.trim()) errors.choice_b = 'Required';
-    if (!draft.choice_c?.trim()) errors.choice_c = 'Required';
-    if (!draft.choice_d?.trim()) errors.choice_d = 'Required';
-    if (!draft.correct_answer) errors.correct_answer = 'Required';
+    if (!draft.choice_a?.trim()) errors.choice_a = 'Fill this in';
+    if (!draft.choice_b?.trim()) errors.choice_b = 'Fill this in';
+    if (!draft.choice_c?.trim()) errors.choice_c = 'Fill this in';
+    if (!draft.choice_d?.trim()) errors.choice_d = 'Fill this in';
+    if (!draft.correct_answer) errors.correct_answer = 'Fill this in';
   } else {
     if (!normalizeFrqCorrectAnswerText(draft.correct_answer)) {
-      errors.correct_answer = 'Required';
+      errors.correct_answer = 'Fill this in';
     }
   }
 
   const canSubmit = Object.keys(errors).length === 0 && !submitting;
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="kicker">Question</div>
-        <h2 className="font-display mt-1 text-xl font-bold tracking-tight text-ink">{title}</h2>
-        {subtitle ? <p className="mt-1.5 text-sm text-mist">{subtitle}</p> : null}
-      </CardHeader>
-
-      <CardContent>
         <form
-          className="space-y-6"
+          className="max-w-4xl space-y-8"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             setTouched({
@@ -138,7 +128,12 @@ export function QuestionForm({
               choice_d: format === 'MCQ',
               correct_answer: true,
             });
-            if (!canSubmit) return;
+            if (!canSubmit) {
+              // Take the instructor to the first field that needs fixing.
+              const form = e.currentTarget;
+              window.setTimeout(() => form.querySelector('[aria-invalid="true"]')?.focus(), 0);
+              return;
+            }
             const tier = tierFromDifficultyWord(draft.difficulty);
             if (format === 'FRQ') {
               onSubmit?.({
@@ -183,11 +178,11 @@ export function QuestionForm({
                 }}
               >
                 <option value="MCQ">Multiple choice</option>
-                <option value="FRQ">Free response (FRQ)</option>
+                <option value="FRQ">Typed answer</option>
               </Select>
             </Field>
 
-            <Field label="Subject" error={touched.subject ? errors.subject : null}>
+            <Field label="Section" error={touched.subject ? errors.subject : null}>
               <Select
                 value={draft.subject}
                 onChange={(e) => {
@@ -201,16 +196,16 @@ export function QuestionForm({
                 }}
                 onBlur={() => markTouched('subject')}
               >
-                <option value="">Select…</option>
+                <option value="">Choose one</option>
                 {SUBJECTS.map((s) => (
                   <option key={s} value={s}>
-                    {s}
+                    {s === 'English' ? 'Reading and Writing' : s}
                   </option>
                 ))}
               </Select>
             </Field>
 
-            <Field label="Domain" error={touched.domain ? errors.domain : null}>
+            <Field label="Topic" error={touched.domain ? errors.domain : null}>
               <Select
                 value={draft.domain}
                 onChange={(e) => {
@@ -224,7 +219,7 @@ export function QuestionForm({
                 onBlur={() => markTouched('domain')}
                 disabled={!draft.subject}
               >
-                <option value="">{draft.subject ? 'Select…' : 'Select subject first'}</option>
+                <option value="">{draft.subject ? 'Choose one' : 'Choose a section first'}</option>
                 {domains.map((d) => (
                   <option key={d} value={d}>
                     {d}
@@ -240,7 +235,7 @@ export function QuestionForm({
                 onBlur={() => markTouched('skill')}
                 disabled={!draft.domain}
               >
-                <option value="">{draft.domain ? 'Select…' : 'Select domain first'}</option>
+                <option value="">{draft.domain ? 'Choose one' : 'Choose a topic first'}</option>
                 {skills.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -255,7 +250,7 @@ export function QuestionForm({
                 onChange={(e) => setField('difficulty', e.target.value)}
                 onBlur={() => markTouched('difficulty')}
               >
-                <option value="">Select…</option>
+                <option value="">Choose one</option>
                 {DIFFICULTIES.map((d) => (
                   <option key={d} value={d}>
                     {d}
@@ -267,21 +262,19 @@ export function QuestionForm({
 
           <Field
             label="Question text"
-            hint="Write the full question body."
             error={touched.question_text ? errors.question_text : null}
           >
             <Textarea
               value={draft.question_text}
               onChange={(e) => setField('question_text', e.target.value)}
               onBlur={() => markTouched('question_text')}
-              placeholder="Enter the question..."
               className="min-h-40"
             />
           </Field>
 
           <Field
             label="Question image (optional)"
-            hint="Paste a public image URL (e.g. Imgur, Cloudinary, etc.)."
+            hint="Paste a public link to the picture."
           >
             <div className="space-y-3">
               <Input
@@ -294,10 +287,10 @@ export function QuestionForm({
                 placeholder="https://..."
               />
               {imagePreviewUrl ? (
-                <div className="flex justify-center border border-rule bg-paper">
+                <div className="flex justify-center rounded bg-surface p-4">
                   <img
                     src={imagePreviewUrl}
-                    alt="Question"
+                    alt="Preview"
                     className="max-h-40 w-auto max-w-full object-contain"
                     loading="lazy"
                   />
@@ -308,7 +301,6 @@ export function QuestionForm({
                   <Button
                     type="button"
                     variant="secondary"
-                    size="sm"
                     onClick={() => {
                       setImagePreviewUrl('');
                       setField('image_url', '');
@@ -328,7 +320,6 @@ export function QuestionForm({
                   value={draft.choice_a}
                   onChange={(e) => setField('choice_a', e.target.value)}
                   onBlur={() => markTouched('choice_a')}
-                  placeholder="Answer choice A"
                 />
               </Field>
               <Field label="Choice B" error={touched.choice_b ? errors.choice_b : null}>
@@ -336,7 +327,6 @@ export function QuestionForm({
                   value={draft.choice_b}
                   onChange={(e) => setField('choice_b', e.target.value)}
                   onBlur={() => markTouched('choice_b')}
-                  placeholder="Answer choice B"
                 />
               </Field>
               <Field label="Choice C" error={touched.choice_c ? errors.choice_c : null}>
@@ -344,7 +334,6 @@ export function QuestionForm({
                   value={draft.choice_c}
                   onChange={(e) => setField('choice_c', e.target.value)}
                   onBlur={() => markTouched('choice_c')}
-                  placeholder="Answer choice C"
                 />
               </Field>
               <Field label="Choice D" error={touched.choice_d ? errors.choice_d : null}>
@@ -352,7 +341,6 @@ export function QuestionForm({
                   value={draft.choice_d}
                   onChange={(e) => setField('choice_d', e.target.value)}
                   onBlur={() => markTouched('choice_d')}
-                  placeholder="Answer choice D"
                 />
               </Field>
             </div>
@@ -360,7 +348,8 @@ export function QuestionForm({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
-              label={format === 'FRQ' ? 'Expected answer (FRQ)' : 'Correct answer'}
+              label={format === 'FRQ' ? 'Answer' : 'Correct answer'}
+              hint={format === 'FRQ' ? 'Separate more than one accepted answer with ||, like 0.5||1/2.' : null}
               error={touched.correct_answer ? errors.correct_answer : null}
             >
               {format === 'MCQ' ? (
@@ -369,7 +358,7 @@ export function QuestionForm({
                   onChange={(e) => setField('correct_answer', e.target.value)}
                   onBlur={() => markTouched('correct_answer')}
                 >
-                  <option value="">Select…</option>
+                  <option value="">Choose one</option>
                   {ANSWER_CHOICES.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -381,7 +370,6 @@ export function QuestionForm({
                   value={draft.correct_answer}
                   onChange={(e) => setField('correct_answer', e.target.value)}
                   onBlur={() => markTouched('correct_answer')}
-                  placeholder='Example: "42" (use "||" for multiple acceptable answers)'
                 />
               )}
             </Field>
@@ -390,20 +378,15 @@ export function QuestionForm({
               <Textarea
                 value={draft.explanation}
                 onChange={(e) => setField('explanation', e.target.value)}
-                placeholder="Optional explanation..."
                 className="min-h-24"
               />
             </Field>
           </div>
 
-          <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-            <Button type="submit" disabled={!canSubmit}>
-              {submitting ? 'Saving…' : submitLabel}
-            </Button>
-          </div>
+          <Button type="submit" size="lg" loading={submitting}>
+            {submitLabel}
+          </Button>
         </form>
-      </CardContent>
-    </Card>
   );
 }
 

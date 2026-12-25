@@ -10,7 +10,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { useQuestions } from '../../context/QuestionsContext';
 import { useStudentDashboardStats } from '../../hooks/useStudentDashboardStats';
 import { useUserProfile } from '../../context/UserProfileContext';
-import { DashProgressBar } from '../../components/dashboard/DashProgressBar';
+import { DashProgressBar } from './DashProgressBar';
 import { BADGE_DEFS, getBadgeProgress } from '../../lib/badges';
 
 function achievement(title, description, current, target) {

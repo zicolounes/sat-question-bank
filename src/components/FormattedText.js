@@ -167,9 +167,9 @@ function parseRootsToNodes(input) {
       }
       const innerNodes = parseCaretsToNodes(parsed.inner);
       nodes.push(
-        <span key={nextKey()} className="inline-flex items-end gap-0.5 align-bottom">
+        <span key={nextKey()} className="inline-flex items-end gap-1 align-bottom">
           <span className="text-[1.05em] leading-none">√</span>
-          <span className="border-t border-current px-0.5 leading-none">
+          <span className="border-t border-current px-1 leading-none">
             {innerNodes}
           </span>
         </span>
@@ -198,12 +198,12 @@ function parseRootsToNodes(input) {
 
     const innerNodes = parseCaretsToNodes(parsed.inner);
     nodes.push(
-      <span key={nextKey()} className="inline-flex items-end gap-0.5 align-bottom">
-        <sup key={nextKey()} className="-mr-0.5 text-[0.65em] leading-none">
+      <span key={nextKey()} className="inline-flex items-end gap-1 align-bottom">
+        <sup key={nextKey()} className="-mr-1 text-[0.65em] leading-none">
           {parseCaretsToNodes(indexText)}
         </sup>
         <span className="text-[1.05em] leading-none">√</span>
-        <span className="border-t border-current px-0.5 leading-none">
+        <span className="border-t border-current px-1 leading-none">
           {innerNodes}
         </span>
       </span>

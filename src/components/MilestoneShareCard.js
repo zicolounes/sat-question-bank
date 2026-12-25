@@ -12,32 +12,32 @@ export const MilestoneShareCard = React.forwardRef(function MilestoneShareCard(
     <div
       ref={ref}
       className={clsx(
-        'box-border w-[540px] rounded-3xl border border-ink/10 border-t-8 border-t-pop bg-paper p-10 text-ink shadow-lift'
+        'box-border w-[540px] rounded-card border border-ink/10 border-t-8 border-t-brand bg-page p-12 text-ink shadow-popover'
       )}
     >
-      <div className="font-display text-xs font-bold text-mist">SAT Summit by Lounes Learning</div>
-      <div className="mt-6 font-display text-4xl font-extrabold tracking-tight text-pop-ink">Level {milestone}</div>
-      <div className="mt-2 text-lg font-semibold text-mist">Milestone unlocked</div>
+      <div className="font-display text-sm font-bold text-ink-muted">SAT Summit by Lounes Learning</div>
+      <div className="mt-6 font-display text-4xl font-extrabold text-brand">Level {milestone}</div>
+      <div className="mt-2 text-lg font-semibold text-ink-muted">Milestone reached</div>
       <div className="mt-8 border-t border-ink/10 pt-8">
-        <div className="text-sm font-semibold text-mist">Learner</div>
-        <div className="mt-1 font-display text-2xl font-bold text-ink">{username || 'Student'}</div>
+        <div className="text-sm font-semibold text-ink-muted">Student</div>
+        <div className="mt-1 font-display text-2xl text-ink">{username || 'Student'}</div>
         {activeTitle ? (
-          <div className="mt-2 inline-flex rounded-full border border-pop-ring bg-pop-soft px-3 py-1 text-xs font-bold text-pop-ink">
+          <div className="mt-2 inline-flex rounded-full border border-line-control bg-brand-tint px-3 py-1 text-sm font-bold text-brand">
             {activeTitle}
           </div>
         ) : null}
       </div>
       <div className="mt-8 grid grid-cols-2 gap-4">
-        <div className="rounded-2xl bg-ink p-4 text-paper">
-          <div className="text-[10.63px] font-bold text-paper/60">Current level</div>
+        <div className="rounded-card bg-ink p-4 text-page">
+          <div className="text-sm font-bold text-page">Current level</div>
           <div className="mt-1 font-display text-3xl font-bold tabular-nums">{level}</div>
         </div>
-        <div className="rounded-2xl border border-jade/25 bg-jade-soft p-4">
-          <div className="text-[10.63px] font-bold text-jade">Strongest subject</div>
-          <div className="mt-1 text-lg font-bold text-ink">{strongestSubject || '—'}</div>
+        <div className="rounded-card border border-success/25 bg-success-bg p-4">
+          <div className="text-sm font-bold text-success">Strongest subject</div>
+          <div className="mt-1 text-lg font-bold text-ink">{strongestSubject === 'English' ? 'Reading and Writing' : strongestSubject || 'Not enough answers yet'}</div>
         </div>
       </div>
-      <div className="mt-10 text-center text-xs text-mist">sat-bank · keep the reps rolling</div>
+      <div className="mt-12 text-center text-sm text-ink-muted">ll-sat-project.web.app</div>
     </div>
   );
 });

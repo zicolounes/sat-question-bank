@@ -5,7 +5,7 @@ export function Select({ className, ...props }) {
   return (
     <select
       {...props}
-      className={clsx(inputClassName(), 'pr-9', className)}
+      className={clsx(inputClassName(), 'pr-8', className)}
     />
   );
 }

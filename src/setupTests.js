@@ -8,3 +8,6 @@ import { TextDecoder, TextEncoder } from 'util';
 // react-router v7 needs these; Jest 27's jsdom doesn't provide them.
 if (!global.TextEncoder) global.TextEncoder = TextEncoder;
 if (!global.TextDecoder) global.TextDecoder = TextDecoder;
+
+// jsdom has no scrolling. Current Chrome returns a promise here, so an effect must not return it.
+window.scrollTo = () => Promise.resolve();

@@ -1,7 +1,5 @@
 /** Empty analytics shape — no placeholder numbers; used until Firestore stats load. */
 export const emptyStudentDashboard = {
-  headline: "Today's SAT Practice",
-  subtitle: 'Answer questions to see your stats here.',
   dailyProgress: { completed: 0, goal: 15 },
   todayAccuracyPct: 0,
   weekAccuracyPct: 0,

@@ -3,9 +3,9 @@ export const FONT_LAB_STORAGE_KEY = 'satBank.fontLab.v1';
 
 export function defaultFontStacks() {
   return {
-    sans: "'Crimson Pro', Georgia, 'Times New Roman', serif",
-    display: "'DM Serif Display', Georgia, 'Times New Roman', serif",
-    mono: "'Crimson Pro', Georgia, 'Times New Roman', serif",
+    sans: "'Satoshi', 'Satoshi Fallback', sans-serif",
+    display: "'Cabinet Grotesk', 'Cabinet Fallback', sans-serif",
+    mono: "'Satoshi', 'Satoshi Fallback', sans-serif",
   };
 }
 

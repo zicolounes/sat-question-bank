@@ -1,12 +1,12 @@
 import React from 'react';
-import { Card } from '../components/ui/Card';
-import { Spinner } from '../components/ui/Spinner';
-import { DashProgressBar } from '../components/dashboard/DashProgressBar';
+import { PageIntro } from '../components/PageBand';
+import { LoadError } from '../components/ui/LoadError';
+import { Notice } from '../components/ui/Notice';
+import { plural } from '../lib/labels';
 import { listResponsesForAdminSince } from '../lib/firebase';
 import { isSkippedResponse } from '../lib/fullTestResponses';
 import { coerceFirestoreDate } from '../lib/firestoreDates';
 import { computeCurrentStreak, formatDayKey } from '../lib/practiceStreaks';
-import { AccentMark } from '../components/PageBand';
 
 function toPct(n, d) {
   if (!d) return 0;
@@ -23,7 +23,7 @@ function computeWeekAccuracy(responses, now) {
 
 function formatLastActive(ts) {
   const d = new Date(ts);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return 'Unknown';
   const now = new Date();
   const sameDay = formatDayKey(d) === formatDayKey(now);
   if (sameDay) return 'Today';
@@ -31,22 +31,6 @@ function formatLastActive(ts) {
   y.setDate(y.getDate() - 1);
   if (formatDayKey(d) === formatDayKey(y)) return 'Yesterday';
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
-
-function StatCell({ label, value, sub, tone = 'ink' }) {
-  const toneClass =
-    tone === 'jade' ? 'text-jade' : tone === 'accent' ? 'text-accent' : tone === 'pop' ? 'text-pop-ink' : 'text-mist';
-  return (
-    <div className="px-3 py-3">
-      <div className={`kicker ${toneClass}`}>{label}</div>
-      <div className="mt-1 stat-num text-base font-semibold text-ink">{value}</div>
-      {sub ? (
-        <div className="mt-1 text-[10.63px] text-mist">
-          {sub}
-        </div>
-      ) : null}
-    </div>
-  );
 }
 
 export function AdminStudentsPage() {
@@ -148,107 +132,72 @@ export function AdminStudentsPage() {
     };
   }, []);
 
-  if (loading) {
-    return (
-      <Card className="p-6">
-        <div className="flex items-center gap-3 text-sm text-mist">
-          <Spinner />
-          <span className="text-[11.69px]">
-            Loading practice logs
-          </span>
-        </div>
-      </Card>
-    );
-  }
+  if (error) return <LoadError title="We couldn't load the student list" />;
 
-  if (error) {
-    return (
-      <Card className="p-6">
-        <div className="kicker text-accent">Error</div>
-        <div className="mt-2 text-sm font-semibold text-ink">Couldn’t load student progress.</div>
-        <div className="mt-2 text-sm text-mist">{String(error?.message ?? error)}</div>
-      </Card>
-    );
-  }
-
+  const num = 'px-3 py-4 text-right tabular-nums';
   return (
-    <div className="space-y-8 pb-8">
-      <div className="mb-6">
-        <AccentMark className="mb-4" />
-        <h1 className="text-balance font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
-          Class activity
-        </h1>
-        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-mist">
-          Everyone who logged practice in the last 30 days from the Firestore{' '}
-          <span className="text-ink">responses</span> collection.
-        </p>
-      </div>
-
+    <div className="space-y-8">
+      <PageIntro
+        title="Students"
+        sub={
+          loading
+            ? 'Loading the last 30 days'
+            : rows.length
+              ? `${plural(rows.length, 'student')} practiced in the last 30 days. Most recent first.`
+              : 'No one has practiced in the last 30 days. Students show up here after their first answer.'
+        }
+      />
       {hitLimit ? (
-        <Card className="p-4">
-          <div className="kicker text-accent">Limit reached</div>
-          <div className="mt-2 text-sm text-mist">
-            Showing the latest <span className="font-semibold text-ink">10,000</span> response
-            rows from this window. If your class is larger, totals may be slightly truncated.
-          </div>
-        </Card>
+        <Notice tone="warning">Only the latest 10,000 answers are counted, so older totals may be low.</Notice>
       ) : null}
 
-      {!rows.length ? (
-        <Card className="p-8">
-          <div className="kicker">Empty</div>
-          <div className="mt-2 text-sm text-ink">
-            No responses in the last 30 days yet. When students practice, their rows show up here.
-          </div>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {rows.map((r) => (
-            <Card key={r.studentId} className="overflow-hidden transition-colors hover:border-ink">
-              <div className="flex flex-col gap-4 p-5 lg:flex-row lg:items-start lg:justify-between">
-                <div className="min-w-0">
-                  <div className="kicker">Student</div>
-                  <div className="font-display mt-1 text-lg font-bold text-ink">{r.name}</div>
-                  <div className="mt-0.5 truncate text-sm text-mist">{r.email}</div>
-                  <div className="mt-2 text-[10.63px] text-mist">
-                    Last · {formatLastActive(r.lastActive)} · uid {r.studentId.slice(0, 8)}…
-                  </div>
-                </div>
-
-                <div className="grid w-full grid-cols-2 divide-x divide-y divide-rule border border-rule sm:grid-cols-3 lg:w-auto lg:min-w-[600px] lg:grid-cols-6 lg:divide-y-0">
-                  <StatCell label="Today Q" value={r.todayDone} sub="unique" />
-                  <StatCell label="Today try" value={r.todayAttempts} sub="attempts" />
-                  <StatCell label="Wrong tdy" value={r.todayWrong} sub="misses" tone="accent" />
-                  <StatCell label="Streak" value={`${r.streak}d`} tone="pop" />
-                  <StatCell
-                    label="30d"
-                    value={`${r.monthRight}/${r.monthRight + r.monthWrong}`}
-                    sub="right / total"
-                    tone="jade"
-                  />
-                  <div className="px-3 py-3">
-                    <div className="kicker">Week acc</div>
-                    <div className="mt-1 flex items-center gap-2">
-                      <div className="min-w-0 flex-1 pt-1">
-                        <DashProgressBar
-                          value={r.weekAcc}
-                          max={100}
-                          height="h-px"
-                          palette="accent"
-                        />
-                      </div>
-                      <span className="stat-num text-sm text-ink">{r.weekAcc}%</span>
-                    </div>
-                    <div className="mt-1 text-[10.63px] text-mist">
-                      {r.weekTotal} tries
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Card>
+      {loading ? (
+        <div className="space-y-3" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-16 w-full" />
           ))}
         </div>
-      )}
+      ) : rows.length ? (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- lets keyboard users scroll the table sideways
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Students">
+          <table className="w-full min-w-[760px] text-left">
+            <thead className="border-b border-line-control text-sm text-ink-muted">
+              <tr>
+                <th scope="col" className="py-2 pr-3 font-medium">Student</th>
+                <th scope="col" className="px-3 py-2 font-medium">Last practiced</th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">Streak</th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">Today</th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">Last 7 days</th>
+                <th scope="col" className="py-2 pl-3 text-right font-medium">Last 30 days</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {rows.map((r) => (
+                <tr key={r.studentId} className="align-top hover:bg-surface">
+                  <th scope="row" className="max-w-[280px] py-4 pr-3 font-normal">
+                    <span className="block truncate font-bold">{r.name}</span>
+                    <span className="block truncate text-sm text-ink-muted">{r.email}</span>
+                  </th>
+                  <td className="px-3 py-4">{formatLastActive(r.lastActive)}</td>
+                  <td className={num}>{plural(r.streak, 'day')}</td>
+                  <td className={num}>
+                    {r.todayAttempts ? `${r.todayAcc}%` : 'None'}
+                    {r.todayAttempts ? <span className="block text-sm text-ink-muted">{r.todayAttempts - r.todayWrong} of {r.todayAttempts} right</span> : null}
+                  </td>
+                  <td className={num}>
+                    {r.weekTotal ? `${r.weekAcc}%` : 'None'}
+                    {r.weekTotal ? <span className="block text-sm text-ink-muted">{r.weekTotal - r.weekWrong} of {r.weekTotal} right</span> : null}
+                  </td>
+                  <td className="py-4 pl-3 text-right tabular-nums">
+                    {toPct(r.monthRight, r.totalAttempts)}%
+                    <span className="block text-sm text-ink-muted">{r.monthRight} of {r.totalAttempts} right</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
     </div>
   );
 }

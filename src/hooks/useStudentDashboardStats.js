@@ -43,42 +43,6 @@ function seededRng(seedStr) {
   return mulberry32(seed);
 }
 
-/** Shown under the hub headline; one line per local calendar day (deterministic). */
-const DASH_SUBTITLE_NO_PROGRESS = [
-  'No practice logged yet today.',
-  'Your daily goal is 15 questions.',
-  'Start a practice set when you are ready.',
-  'Pick a subject and skill from Practice, or browse the bank.',
-  'Short sessions still count toward your daily goal.',
-  'Full-length tests and quick sets are both available.',
-  'Your streak updates when you answer at least one question today.',
-  'You can review missed questions anytime.',
-  'Progress saves automatically as you go.',
-  'Stats below update once you start answering.',
-];
-
-const DASH_SUBTITLE_HAS_PROGRESS = [
-  'You have practiced today. Keep going or stop anytime.',
-  'Progress toward your daily goal updates as you answer.',
-  'You can do another set or pick this up later.',
-  'Today’s accuracy and streak are reflected in the stats below.',
-  'You are working toward today’s 15-question goal.',
-  'Your answers today are already counted.',
-  'Continue now or come back later.',
-  'Come back tomorrow to keep your streak going.',
-  'More questions today will move your stats further.',
-  'You are partway through today’s goal.',
-  'Weekly accuracy is based on your last seven days.',
-  'Nice start today. Add another set if you have time.',
-];
-
-function pickDashboardSubtitle(todayKey, hasProgressToday) {
-  const list = hasProgressToday ? DASH_SUBTITLE_HAS_PROGRESS : DASH_SUBTITLE_NO_PROGRESS;
-  const rng = seededRng(`${todayKey}|dash-subtitle|${hasProgressToday ? 'p' : 'z'}`);
-  const idx = Math.floor(rng() * list.length);
-  return list[idx] ?? list[0];
-}
-
 function startOfWeekMonday(date) {
   const d = startOfLocalDay(date);
   const day = d.getDay(); // 0 Sun, 1 Mon
@@ -258,7 +222,7 @@ function buildDailyChallenges({
     {
       id: 'c-hard',
       title: 'Hard streak',
-      description: 'Get 5 Hard questions correct in a row.',
+      description: 'Get 5 hard questions right in a row.',
       current: Math.min(todayHardCorrectStreak, 5),
       target: 5,
       xp: xpBase + 20,
@@ -267,7 +231,7 @@ function buildDailyChallenges({
     {
       id: 'c-volume',
       title: 'Complete 15 today',
-      description: 'Finish your daily goal: 15 questions.',
+      description: 'Answer 15 questions.',
       current: Math.min(todayCompleted, dailyTarget),
       target: dailyTarget,
       xp: xpBase + 10,
@@ -276,7 +240,7 @@ function buildDailyChallenges({
     {
       id: 'c-algebra',
       title: 'Algebra 80%+',
-      description: 'Score 80%+ on Algebra practice today.',
+      description: 'Get 80% right on at least 5 Algebra questions.',
       current: algebraToday.length >= 5 && algebraPct >= 80 ? 1 : 0,
       target: 1,
       xp: xpBase + 15,
@@ -285,7 +249,7 @@ function buildDailyChallenges({
     {
       id: 'c-review',
       title: 'Review 3 misses',
-      description: 'Revisit 3 questions you previously missed.',
+      description: 'Retry 3 questions you missed before.',
       current: Math.min(reviewedCount, 3),
       target: 3,
       xp: xpBase,
@@ -293,8 +257,8 @@ function buildDailyChallenges({
     },
     {
       id: 'c-rw',
-      title: 'R&W drill',
-      description: 'Answer 10 Reading & Writing questions today.',
+      title: 'Reading and Writing drill',
+      description: 'Answer 10 Reading and Writing questions.',
       current: Math.min(englishTodayCount, 10),
       target: 10,
       xp: xpBase,
@@ -582,10 +546,7 @@ export function useStudentDashboardStats({ studentId, streakGraceDayKey } = {}) 
 
         const activity = deriveRecentActivity(todayCompleted, weekCorrect, weekTotal, currentStreak);
 
-        // headline/subtitle derived but kept simple
         const stats = {
-          headline: "Today's SAT Practice",
-          subtitle: pickDashboardSubtitle(todayKey, todayCompleted > 0),
           dailyProgress: { completed: todayCompleted, goal: dailyGoal },
           todayAccuracyPct,
           weekAccuracyPct,

@@ -1,17 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import { Card } from '../components/ui/Card';
+import { MilestoneShareCard } from '../components/MilestoneShareCard';
+import { PageBand } from '../components/PageBand';
+import { StudentAvatar } from '../components/StudentAvatar';
 import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
 import { Field } from '../components/ui/Field';
-import { Spinner } from '../components/ui/Spinner';
-import { DashProgressBar } from '../components/dashboard/DashProgressBar';
+import { Icon } from '../components/ui/Icon';
+import { Input } from '../components/ui/Input';
+import { LoadError } from '../components/ui/LoadError';
+import { Meter } from '../components/ui/Meter';
+import { Select } from '../components/ui/Select';
 import { useUserProfile } from '../context/UserProfileContext';
 import { useStudentDashboardStats } from '../hooks/useStudentDashboardStats';
-import { levelFromTotalXp, levelProgressFromTotalXp } from '../lib/xpLevel';
 import { BADGE_DEFS } from '../lib/badges';
 import { pickClosestAchievementOrChallenge } from '../lib/nextFocus';
+import { AVATAR_PRESET_COLORS, AVATAR_SYMBOL_IDS } from '../lib/studentAvatar';
 import {
   setActiveTitle,
   setAvatarAppearance,
@@ -19,18 +23,7 @@ import {
   setStrongestSubject,
   syncBadgesFromMetrics,
 } from '../lib/userProfile';
-import { AVATAR_PRESET_COLORS, AVATAR_SYMBOL_IDS } from '../lib/studentAvatar';
-import { StudentAvatar } from '../components/StudentAvatar';
-import { MilestoneShareCard } from '../components/MilestoneShareCard';
-import { AccentMark, PageBand } from '../components/PageBand';
-import { BTN_SECONDARY, SectionHeading } from '../components/dashboard/HomeSections';
-
-/** Column span for the badge summary tile, keyed by (badge count % columns), so the last row is full. */
-const SUMMARY_SPAN = {
-  sm: ['sm:col-span-2', 'sm:col-span-1'],
-  lg: ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1'],
-  xl: ['xl:col-span-4', 'xl:col-span-3', 'xl:col-span-2', 'xl:col-span-1'],
-};
+import { levelFromTotalXp, levelProgressFromTotalXp } from '../lib/xpLevel';
 
 export function ProfilePage({ studentId }) {
   const { publicProfile, loading, error } = useUserProfile();
@@ -50,6 +43,7 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
   const [captureMilestone, setCaptureMilestone] = React.useState(10);
   const [nameDraft, setNameDraft] = React.useState('');
   const [nameSaving, setNameSaving] = React.useState(false);
+  const [nameStatus, setNameStatus] = React.useState({});
 
   React.useEffect(() => {
     if (publicProfile?.displayName != null) setNameDraft(String(publicProfile.displayName));
@@ -106,9 +100,9 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
       const { default: html2canvas } = await import('html2canvas');
       const el = cardRef.current;
       if (!el) return;
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#F5F8FF', logging: false });
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#FFFFFF', logging: false });
       const a = document.createElement('a');
-      a.download = `sat-bank-milestone-${milestone}.png`;
+      a.download = `sat-summit-level-${milestone}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
     } finally {
@@ -116,17 +110,20 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
     }
   }
 
-  async function saveDisplayName() {
+  async function saveDisplayName(e) {
+    e.preventDefault();
     const next = String(nameDraft ?? '').trim();
     if (!next) {
-      window.alert('Enter a name (or use “Student”).');
+      setNameStatus({ error: 'Enter a name.' });
       return;
     }
     setNameSaving(true);
+    setNameStatus({});
     try {
       await setDisplayName(studentId, next);
-    } catch (e) {
-      window.alert(e?.message ?? String(e));
+      setNameStatus({ saved: true });
+    } catch {
+      setNameStatus({ error: 'Your name wasn’t saved. Check your connection and try again.' });
     } finally {
       setNameSaving(false);
     }
@@ -134,29 +131,24 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
 
   if (loading && !publicProfile) {
     return (
-      <div className="pb-0">
-        <PageBand tone="light" flushTop>
-          <Card className="p-8">
-            <div className="flex items-center gap-3 text-sm text-mist">
-              <Spinner />
-              <span className="text-[11.69px]">Loading profile</span>
-            </div>
-          </Card>
-        </PageBand>
-      </div>
+      <PageBand space="intro">
+        <p className="sr-only" role="status">
+          Loading your profile
+        </p>
+        <div className="flex items-center gap-6" aria-hidden="true">
+          <div className="skeleton h-24 w-24 !rounded-full" />
+          <div className="skeleton h-12 w-64" />
+        </div>
+        <div className="skeleton mt-8 h-64 w-full" aria-hidden="true" />
+      </PageBand>
     );
   }
 
   if (error) {
     return (
-      <div className="pb-0">
-        <PageBand tone="light" flushTop>
-          <Card className="p-6">
-            <div className="kicker text-accent">Profile error</div>
-            <div className="mt-2 text-xs text-mist">{String(error?.message ?? error)}</div>
-          </Card>
-        </PageBand>
-      </div>
+      <PageBand space="intro">
+        <LoadError title="We couldn't load your profile" />
+      </PageBand>
     );
   }
 
@@ -166,304 +158,182 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
   const xpInto = Math.floor(prog.xpIntoLevel);
   const xpNeed = Math.round(prog.xpToNextLevel);
   const earned = new Set(publicProfile?.badges ?? []);
-  const earnedCount = BADGE_DEFS.filter((b) => earned.has(b.id)).length;
-  const sortedBadges = [...BADGE_DEFS].sort((a, b) => Number(earned.has(b.id)) - Number(earned.has(a.id)));
+  const got = BADGE_DEFS.filter((b) => earned.has(b.id));
+  const toGet = BADGE_DEFS.filter((b) => !earned.has(b.id));
   const displayName = String(publicProfile?.displayName ?? '').trim() || 'Student';
 
+  const color = String(publicProfile?.avatarColor || '').toUpperCase();
+  const symbol = String(publicProfile?.avatarSymbol || '').toLowerCase();
+
   return (
-    <div className="pb-0">
-      <PageBand tone="navy" flushTop>
-        <div className="grid gap-8 py-2 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center lg:gap-12">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+    <>
+      <PageBand space="intro">
+        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-12 lg:items-center">
+          <div className="flex items-center gap-6 lg:col-span-7">
             <StudentAvatar
               avatarColor={publicProfile?.avatarColor}
               avatarSymbol={publicProfile?.avatarSymbol}
-              size={112}
-              rounded="rounded-2xl"
-              title="Your avatar"
+              size={96}
+              rounded="rounded-full"
             />
             <div className="min-w-0 flex-1">
-              <AccentMark className="mb-3" />
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="max-w-full break-words font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
-                  {displayName}
-                </h1>
-                {publicProfile?.activeTitle ? (
-                  <span className="rounded-full bg-lagoon-soft px-3 py-1 text-sm font-semibold text-lagoon">
-                    {publicProfile.activeTitle}
-                  </span>
-                ) : null}
-              </div>
-              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span className="font-display text-2xl text-lagoon">Level {prog.level}</span>
-                <span className="text-sm text-mist">{xp.toLocaleString()} XP total</span>
-              </div>
-              <div
-                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-lagoon-soft"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={xpNeed}
-                aria-valuenow={xpInto}
-                aria-label={`XP toward level ${prog.level + 1}`}
-              >
-                <div
-                  className="h-2 rounded-full bg-lagoon"
-                  style={{ width: `${Math.min(100, (xpInto / Math.max(1, xpNeed)) * 100)}%` }}
-                />
-              </div>
-              <div className="mt-1.5 text-sm text-mist">
-                {xpInto.toLocaleString()} / {xpNeed.toLocaleString()} XP to Level {prog.level + 1}
-              </div>
-              <Link to="/leaderboard" className={clsx(BTN_SECONDARY, 'mt-5')}>
-                See the leaderboard <span aria-hidden>→</span>
-              </Link>
+              <h1 className="break-words text-4xl">{displayName}</h1>
+              {publicProfile?.activeTitle ? <p className="mt-1 text-lg">{publicProfile.activeTitle}</p> : null}
+              <p className="mt-3">
+                <strong>Level {prog.level}</strong>{' '}
+                <span className="text-ink-muted">
+                  {xpInto.toLocaleString()} of {xpNeed.toLocaleString()} XP to level {prog.level + 1}
+                </span>
+              </p>
+              <Meter value={xpInto} max={Math.max(1, xpNeed)} className="mt-2" />
             </div>
           </div>
-
-          <Card className="p-6">
-            <div className="text-sm font-semibold text-mist">
-              {closestFocus?.kind === 'challenge' ? "Today's closest goal" : 'Closest badge'}
-            </div>
-            {closestFocus ? (
-              <>
-                <div className="mt-1 font-display text-2xl tracking-tight text-ink">{closestFocus.title}</div>
-                <p className="mt-1 text-sm leading-snug text-mist line-clamp-2">{closestFocus.description}</p>
-                <div className="mt-4 flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-mist">Progress</span>
-                  <span className="text-lg font-semibold text-ink">
-                    {closestFocus.current.toLocaleString()}
-                    <span className="text-sm font-normal text-mist"> / {closestFocus.target.toLocaleString()}</span>
-                  </span>
-                </div>
-                <div className="mt-1.5">
-                  <DashProgressBar
-                    value={closestFocus.current}
-                    max={Math.max(1, closestFocus.target)}
-                    height="h-2"
-                    className="rounded-full"
-                    palette="jade"
-                  />
-                </div>
-              </>
-            ) : (
-              <p className="mt-2 text-sm leading-relaxed text-ink">
-                You&apos;ve earned every badge in reach for now. Keep practicing from{' '}
-                <Link to="/" className="font-semibold text-accent underline-offset-2 hover:underline">
-                  Home
-                </Link>{' '}
-                to level up.
+          {closestFocus ? (
+            <div className="border-t border-line pt-6 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
+              <h2 className="text-xl">Almost there: {closestFocus.title}</h2>
+              <p className="mt-1 text-ink-muted">{closestFocus.description}</p>
+              <p className="mt-3 font-bold tabular-nums">
+                {closestFocus.current.toLocaleString()} of {closestFocus.target.toLocaleString()}
               </p>
-            )}
-          </Card>
+              <Meter value={closestFocus.current} max={Math.max(1, closestFocus.target)} className="mt-2" />
+            </div>
+          ) : null}
         </div>
       </PageBand>
 
-      <PageBand tone="light">
-        <section>
-          <SectionHeading
-            title="Badges"
-            sub="Earned from streaks, total questions, correct answers and levels. Each one unlocks a title for your name."
-          />
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {sortedBadges.map((b) => {
-              const has = earned.has(b.id);
-              return (
-                <li
-                  key={b.id}
-                  className={clsx(
-                    'flex gap-3 rounded-2xl border p-5',
-                    has ? 'border-sage-line bg-sage-soft' : 'border-rule bg-paper'
-                  )}
-                >
-                  <span
-                    aria-hidden
+      <PageBand tone="tint">
+        <h2 className="text-3xl">Edit your profile</h2>
+        <p className="mt-2 text-lg text-ink-muted">
+          Other students see your name, title and avatar on the <Link to="/leaderboard" className="link">leaderboard</Link>.
+        </p>
+        <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-5">
+            <form onSubmit={saveDisplayName} noValidate>
+              <Field label="Name" error={nameStatus.error}>
+                <Input
+                  value={nameDraft}
+                  onChange={(e) => {
+                    setNameDraft(e.target.value);
+                    setNameStatus({});
+                  }}
+                  maxLength={80}
+                  autoComplete="nickname"
+                />
+              </Field>
+              <div className="mt-3 flex items-center gap-4">
+                <Button type="submit" loading={nameSaving}>
+                  Save name
+                </Button>
+                <span role="status" className="font-medium text-success">
+                  {nameStatus.saved ? 'Saved' : ''}
+                </span>
+              </div>
+            </form>
+            <Field label="Title" hint="Each badge you earn unlocks a title.">
+              <Select
+                value={publicProfile?.activeTitle ?? ''}
+                onChange={(e) => setActiveTitle(studentId, e.target.value || null).catch(() => {})}
+              >
+                <option value="">None</option>
+                {got.map((b) => (
+                  <option key={b.id} value={b.title}>
+                    {b.title}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+
+          <div className="space-y-6 lg:col-span-7">
+            <fieldset>
+              <legend className="label">Avatar color</legend>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {AVATAR_PRESET_COLORS.map((c, i) => {
+                  const active = color === c.toUpperCase();
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-label={`Color ${i + 1}`}
+                      aria-pressed={active}
+                      onClick={() =>
+                        setAvatarAppearance(studentId, { avatarColor: c, avatarSymbol: publicProfile?.avatarSymbol }).catch(() => {})
+                      }
+                      className={clsx(
+                        'flex h-11 w-11 items-center justify-center rounded-full text-white hover:ring-2 hover:ring-line-control hover:ring-offset-2',
+                        active && 'ring-2 ring-ink ring-offset-2'
+                      )}
+                      style={{ backgroundColor: c }}
+                    >
+                      {active ? <Icon name="check" size={24} /> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="label">Avatar symbol</legend>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {AVATAR_SYMBOL_IDS.map((sym) => (
+                  <button
+                    key={sym}
+                    type="button"
+                    aria-label={sym}
+                    aria-pressed={symbol === sym}
+                    onClick={() =>
+                      setAvatarAppearance(studentId, { avatarColor: publicProfile?.avatarColor, avatarSymbol: sym }).catch(() => {})
+                    }
                     className={clsx(
-                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold',
-                      has ? 'bg-sage text-ink' : 'border border-dashed border-ruleStrong text-mist'
+                      'rounded-full hover:ring-2 hover:ring-line-control hover:ring-offset-2',
+                      symbol === sym && 'ring-2 ring-ink ring-offset-2'
                     )}
                   >
-                    {has ? '✓' : b.title.charAt(0)}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-semibold text-ink">{b.title}</span>
-                      <span className={clsx('text-xs font-semibold', has ? 'text-sage-ink' : 'text-mist')}>
-                        {has ? 'Earned' : 'Locked'}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[13px] leading-snug text-mist">{b.description}</p>
-                  </div>
-                </li>
-              );
-            })}
-            {/* Summary tile fills out the last row so the grid never ends on a lone badge. */}
-            <li
-              className={clsx(
-                'flex flex-col justify-center rounded-2xl border border-lagoon-line bg-lagoon-soft p-5 text-ink',
-                SUMMARY_SPAN.sm[BADGE_DEFS.length % 2],
-                SUMMARY_SPAN.lg[BADGE_DEFS.length % 3],
-                SUMMARY_SPAN.xl[BADGE_DEFS.length % 4]
-              )}
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-display text-2xl">
-                  {earnedCount} of {BADGE_DEFS.length} earned
+                    <StudentAvatar avatarColor={publicProfile?.avatarColor} avatarSymbol={sym} size={44} rounded="rounded-full" />
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        </div>
+      </PageBand>
+
+      <PageBand>
+        <h2 className="text-3xl">
+          {got.length} of {BADGE_DEFS.length} badges
+        </h2>
+        <ul className="mt-6 grid gap-x-12 sm:grid-cols-2">
+          {[...got, ...toGet].map((b) => {
+            const has = earned.has(b.id);
+            return (
+              <li key={b.id} className="flex items-start justify-between gap-4 border-t border-line py-3">
+                <span>
+                  <span className={clsx('block font-bold', !has && 'text-ink-muted')}>{b.title}</span>
+                  <span className="block text-sm text-ink-muted">{b.description}</span>
                 </span>
-                <span className="text-sm text-mist">{BADGE_DEFS.length - earnedCount} to go</span>
-              </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white">
-                <div
-                  className="h-2 rounded-full bg-lagoon"
-                  style={{ width: `${(earnedCount / Math.max(1, BADGE_DEFS.length)) * 100}%` }}
-                />
-              </div>
-            </li>
-          </ul>
-        </section>
+                {has ? (
+                  <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-success">
+                    <Icon name="check" size={16} /> Earned
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       </PageBand>
 
-      <PageBand tone="teal">
-        <section>
-          <SectionHeading title="Edit profile" sub="Your name, title and avatar, as other students see them on the leaderboard." />
-          <Card className="grid gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:gap-12">
-            <div className="space-y-6">
-              <div>
-                <Field label="Display name" hint="Shown on the leaderboard">
-                  <div className="flex gap-3">
-                    <Input
-                      className="!rounded-lg !text-base"
-                      value={nameDraft}
-                      onChange={(e) => setNameDraft(e.target.value)}
-                      maxLength={80}
-                      placeholder="Your name"
-                      autoComplete="nickname"
-                    />
-                    <Button type="button" disabled={nameSaving} onClick={() => saveDisplayName()}>
-                      {nameSaving ? 'Saving…' : 'Save'}
-                    </Button>
-                  </div>
-                </Field>
-              </div>
-              <div>
-                <Field label="Title" hint="Shown next to your name">
-                  <select
-                    className="block min-h-[44px] w-full rounded-lg border border-rule bg-paper px-3 py-2 text-base font-medium text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
-                    value={publicProfile?.activeTitle ?? ''}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      setActiveTitle(studentId, v || null).catch(() => {});
-                    }}
-                  >
-                    <option value="">None</option>
-                    {BADGE_DEFS.filter((b) => earned.has(b.id)).map((b) => (
-                      <option key={b.id} value={b.title}>
-                        {b.title}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <p className="mt-1.5 text-[13px] text-mist">Earn badges to unlock more titles.</p>
-              </div>
-            </div>
-
-            <div>
-              <div className="kicker">Avatar</div>
-              <div className="mt-3 flex gap-5">
-                <StudentAvatar
-                  avatarColor={publicProfile?.avatarColor}
-                  avatarSymbol={publicProfile?.avatarSymbol}
-                  size={72}
-                  rounded="rounded-md"
-                  title="Avatar preview"
-                />
-                <div className="min-w-0 flex-1 space-y-4">
-                  <div>
-                    <div className="text-[13px] font-medium text-mist">Color</div>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {AVATAR_PRESET_COLORS.map((c) => {
-                        const active = String(publicProfile?.avatarColor || '').toUpperCase() === c.toUpperCase();
-                        return (
-                          <button
-                            key={c}
-                            type="button"
-                            aria-label={`Avatar color ${c}`}
-                            aria-pressed={active}
-                            onClick={() =>
-                              setAvatarAppearance(studentId, {
-                                avatarColor: c,
-                                avatarSymbol: publicProfile?.avatarSymbol,
-                              }).catch(() => {})
-                            }
-                            className={clsx(
-                              'h-8 w-8 rounded-full border-2 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-                              active ? 'scale-110 border-white ring-2 ring-ink' : 'border-transparent hover:scale-105'
-                            )}
-                            style={{ backgroundColor: c }}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[13px] font-medium text-mist">Symbol</div>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {AVATAR_SYMBOL_IDS.map((sym) => {
-                        const active = String(publicProfile?.avatarSymbol || '').toLowerCase() === sym;
-                        return (
-                          <button
-                            key={sym}
-                            type="button"
-                            aria-label={`Avatar symbol ${sym}`}
-                            aria-pressed={active}
-                            onClick={() =>
-                              setAvatarAppearance(studentId, {
-                                avatarColor: publicProfile?.avatarColor,
-                                avatarSymbol: sym,
-                              }).catch(() => {})
-                            }
-                            className={clsx(
-                              'rounded-md border-2 p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-                              active ? 'border-ink' : 'border-transparent hover:border-rule'
-                            )}
-                          >
-                            <StudentAvatar
-                              avatarColor={publicProfile?.avatarColor}
-                              avatarSymbol={sym}
-                              size={36}
-                              rounded="rounded"
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </section>
-      </PageBand>
       {prog.level >= 10 ? (
-        <PageBand tone="light">
-        <section>
-          <SectionHeading title="Share a milestone" sub="Download a card for each level milestone you have reached." />
-          <Card className="p-6">
-            <div className="flex flex-wrap gap-2">
-              {[10, 25, 50].map((m) =>
-                prog.level >= m ? (
-                  <Button
-                    key={m}
-                    size="sm"
-                    disabled={shareBusy}
-                    onClick={() => downloadMilestonePng(m)}
-                  >
-                    Lv {m} card
-                  </Button>
-                ) : null
-              )}
-            </div>
-          </Card>
-        </section>
+        <PageBand tone="tint">
+          <h2 className="text-3xl">Share a milestone</h2>
+          <p className="mt-2 text-lg text-ink-muted">Download a picture for each milestone you&apos;ve reached.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {[10, 25, 50]
+              .filter((m) => prog.level >= m)
+              .map((m) => (
+                <Button key={m} variant="secondary" loading={shareBusy && captureMilestone === m} disabled={shareBusy} onClick={() => downloadMilestonePng(m)}>
+                  Download level {m}
+                </Button>
+              ))}
+          </div>
         </PageBand>
       ) : null}
 
@@ -477,6 +347,6 @@ export function ProfileView({ studentId, publicProfile, loading, error, stats })
           strongestSubject={publicProfile?.strongestSubject}
         />
       </div>
-    </div>
+    </>
   );
 }
